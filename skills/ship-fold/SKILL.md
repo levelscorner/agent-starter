@@ -9,7 +9,7 @@ Ship means deployed, with every "Done when" check passing on the live app; "all 
 
 **Wraps:** nothing in Matt Pocock's set; his flow ends when `implement-spec` merges. **Where ours differs:** that merge is not the end here. The fold writes the change back to the area page, and the issues close only after it.
 
-**Who:** any agent, after claiming the spec. The owner confirms the epic is done.
+**Who:** any agent, after claiming the spec. The owner confirms the epic is done, asked through `owner.channel`.
 
 ## Steps
 
