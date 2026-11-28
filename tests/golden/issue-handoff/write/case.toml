@@ -1,0 +1,2 @@
+script = "issue-handoff/handoff.py"
+args = ["write", "--agent", "Claude Code (ticket10)", "--stage", "4", "--done", "four skills and 18 golden cases, on a local branch", "--next", "open the PR once the ticket 7 and 8 drafts merge", "--read", "https://github.com/example-org/docs/issues/37", "--read", "skills/build-ticket/SKILL.md", "--skill", "chotu-flow", "--skill", "build-ticket", "--waits", "the owner's merge of two docs PRs"]

@@ -1,0 +1,26 @@
+[
+  {
+    "number": 12,
+    "url": "https://github.com/example-org/docs/pull/12",
+    "title": "Three plans",
+    "body": "areas: money/plans-and-prices (Now, 1. What the user gets)\n"
+  },
+  {
+    "number": 13,
+    "url": "https://github.com/example-org/app/pull/13",
+    "title": "Retry backoff",
+    "body": "Closes #51\n\nareas: backend/generation-queue (2. How it works)\n"
+  },
+  {
+    "number": 14,
+    "url": "https://github.com/example-org/app/pull/14",
+    "title": "Typo",
+    "body": "areas: none\n"
+  },
+  {
+    "number": 15,
+    "url": "https://github.com/example-org/app/pull/15",
+    "title": "Mascot",
+    "body": "areas: lab/mascot (Now)\n"
+  }
+]

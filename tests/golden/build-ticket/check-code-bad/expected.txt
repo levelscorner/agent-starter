@@ -1,0 +1,6 @@
+note: the PR uses invalidates:; areas: replaces it
+- no ticket link: write 'Closes #<n>' or the ticket's URL, so the generated lists reach this PR
+- B1: blank; tick it or write 'n/a: <reason>'
+- T1: a code PR never marks this line n/a
+BLOCK: 8 of 9 definition-of-done lines answered
+exit: 1

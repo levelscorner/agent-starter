@@ -1,0 +1,4 @@
+gaps: 2
+- https://github.com/example-org/app/pull/13 changed backend/generation-queue, but its changelog does not name it
+- https://github.com/example-org/app/pull/15 names lab/mascot, which has no area page
+exit: 1

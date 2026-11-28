@@ -1,0 +1,2 @@
+script = "build-ticket/build.py"
+args = ["check", "body.md"]

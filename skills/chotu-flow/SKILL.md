@@ -59,7 +59,7 @@ There are no fixed roles: any agent may do any job it claims. All agents may sha
 
 1. **Check.** Get the issue and every open issue in the repos this job touches (`repos` in the config), each as JSON with `number,title,body,state,url`: `gh issue list --repo <repo> --state open --limit 500 --json number,title,body,state,url > open-<repo>.json`.
 2. **Claim.** `python3 <this skill's folder>/flow.py claim issue.json open-*.json --agent "<agent> (<session>)"`. ALLOW prints the new top line (`Working now: <agent> (<session>) since <YYYY-MM-DD HH:MM> <zone>`, for example `Working now: Claude Code (docs-system) since 2026-12-01 10:30 IST`) and the comment. Assign yourself, write that line into the body, and post `<agent> (<session>) · stage <n> · claimed`, all before the first change. A board field that mirrors Working now gets the same value.
-3. **Release.** On finishing: `python3 flow.py release issue.json --agent "<agent> (<session>)"`, write its top line (`Working now: none`) into the body, and post `<agent> (<session>) · stage <n> · done`, in the same step.
+3. **Release.** On finishing: `python3 flow.py release issue.json --agent "<agent> (<session>)" --status "<new status>"`. In one step, write its top line (`Working now: none`, the new status such as `draft ready`) into the body and post `<agent> (<session>) · stage <n> · done`; a "done" comment under a top line that still says in progress misleads every reader.
 
 `--agent` is the full `<agent> (<session>)`; a claim is yours only when that whole name matches.
 
@@ -105,14 +105,13 @@ A PR is docs-only when every changed file is a text doc (`gates.docs_files`) or 
 
 A gate passed at an older head is missing: re-read every review and every blocking PR at its current head. The last review from each reviewer at this head counts, and one objection blocks even when a later review approves. A comment counts only when `author.login` is in `owner.logins` (the example login is a placeholder); the repo is public, so any other comment is ignored. When `gates.ci_checks` lists names, those checks must be green. A secret scanner does not stand in for them. `gates.merge_flags` is only `--squash`, `--merge` or `--rebase`. Every bot may post under one GitHub login, so the owner's yes is the owner's own words, quoted with a date, never inferred from a login. The script cannot see who wrote a PR; checking that the reviewer is someone else is yours.
 
-## Build and ship until their skills exist
+## The other skills
 
-- Cut a branch from the repo's default branch, which is not always `main`.
-- A draft can be built before its blocker merges: `git merge-tree --write-tree HEAD <blocker head>` shows conflicts without touching the tree.
-- Run the docs repo's own checks (`commands.check` in the config) on the area page before calling the page done. A generic router may suggest another test runner; run these.
-- Choose a file format by its reason, and check the CI runtime has a reader for it before fixing it.
-- The sync line in the state file (`paths.state`) is written after the merge, never before: many open PRs edit that file. It records a merge, not a decision; under the shared docs rule, decisions reach the state file only through the owner's approved digest. A ticket with no docs PR of its own puts its line in the next docs PR and says where it went.
-- "Ship" means deployed and every "Done when" check passing on the live app, not "all PRs merged".
+- `build-ticket`, stage 4: the code, the definition of done, the `areas:` line and the docs twin PR.
+- `ship-fold`, stage 5: proof on the live app, then the spec folded into the area page.
+- `issue-handoff`, any stage: passing a job to the next agent as an issue comment.
+- `docs-librarian`, after every merge and once a week: the sync steps and the sweep for docs with no home.
+- Every check runs the docs repo's own commands (`commands.check` in the config). A generic router may suggest another test runner; run these.
 
 ## Who does what
 

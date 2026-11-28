@@ -8,8 +8,8 @@ file, so the skill text is their one home.
                                             # gh pr view N --json number,url,headRefOid,labels,files,body,comments,statusCheckRollup
   python3 flow.py claim issue.json open-issues.json [...] --agent "Claude Code (session)"
                                             # before work: is it free, and does any claimed job touch the same files?
-  python3 flow.py release issue.json --agent "Claude Code (session)"
-                                            # on finish: Working now back to none
+  python3 flow.py release issue.json --agent "Claude Code (session)" [--status "draft ready"]
+                                            # on finish: Working now back to none, the status updated
   python3 flow.py size tiny --touches money
   python3 flow.py lessons                   # every lesson in LESSONS.md has a home in a skill
 """
@@ -83,6 +83,13 @@ def set_field(line, name, value):
 def stage_num(line):
     parsed = parse_stage(line)
     return parsed[0] if parsed else "?"
+
+
+def set_status(line, status):
+    m = re.search(r"(\*\*Stage:\*\*\s*\d\s+[A-Za-z]+)((?:\s*·\s*[^·*]+?)?)(?=\s*·\s*\*\*|\s*$)", line)
+    if not m:
+        return line
+    return line[:m.start(2)] + f" · {status}" + line[m.end(2):]
 
 
 def holder(working):
@@ -300,8 +307,12 @@ def cmd_release(args, conf):
     elif holder(working) != me:
         print(f"BLOCK: claimed by {working}, not by {me}; only that agent, or the owner, releases it")
         return 1
-    print(f"top line: {set_field(line, 'Working now', 'none')}")
+    new = set_field(line, "Working now", "none")
+    if args.status:
+        new = set_status(new, args.status)
+    print(f"top line: {new}")
     print(f"comment: {me} · stage {stage_num(line)} · done")
+    print("then: write the top line into the body and post the comment in the same step")
     return 0
 
 
@@ -579,6 +590,7 @@ def main(argv=None):
     c = sub.add_parser("claim"); c.add_argument("issue"); c.add_argument("open_issues", nargs="*")
     c.add_argument("--agent", required=True); c.add_argument("--now", help="'<YYYY-MM-DD HH:MM> <zone>' for 'since' (default: now, with the local zone)")
     r = sub.add_parser("release"); r.add_argument("issue"); r.add_argument("--agent", required=True)
+    r.add_argument("--status", help="the status the top line takes now, for example 'draft ready'")
     z = sub.add_parser("size"); z.add_argument("size"); z.add_argument("--touches")
     sub.add_parser("lessons")
     args = ap.parse_args(argv)

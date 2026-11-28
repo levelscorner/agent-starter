@@ -22,6 +22,10 @@ Every skill copied from another project keeps its licence file in its folder. Ve
 | record-decision | ours; wraps mattpocock/skills `grilling` and `domain-modeling` (MIT) by name | MIT (ours) | 1.0 | written by us |
 | area-spec | ours; wraps mattpocock/skills `to-spec` (MIT) by name; the template is the docs repo's own | MIT (ours) | 1.0 | written by us |
 | area-tickets | ours; wraps mattpocock/skills `to-tickets` (MIT): its slicing rules in our own words | MIT (ours) | 1.0 | written by us |
+| build-ticket | ours; wraps mattpocock/skills `implement`, `implement-spec`, `tdd`, `code-review` (MIT) by name | MIT (ours) | 1.0 | written by us |
+| ship-fold | ours | MIT (ours) | 1.0 | written by us |
+| issue-handoff | ours; wraps mattpocock/skills `handoff` (MIT) by name | MIT (ours) | 1.0 | written by us |
+| docs-librarian | ours | MIT (ours) | 1.0 | written by us |
 | web-quality | adapted from https://github.com/affaan-m/everything-claude-code (rules/web) | MIT (notice in LICENSE here) | 25278e7 | adapted by us |
 
 ## Ideas borrowed into rules and skills

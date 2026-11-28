@@ -1,0 +1,5 @@
+2. How it works: D1, D3, B1
+6. Tests: T1, T5
+7. Run it: O1  (not in the areas: line; add it, or say why it does not change)
+9. In flight: R2  (not in the areas: line; add it, or say why it does not change)
+exit: 0

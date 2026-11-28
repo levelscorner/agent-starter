@@ -1,0 +1,2 @@
+script = "docs-librarian/librarian.py"
+args = ["state-line", "--date", "2026-11-28", "--what", "retry backoff live on the generation queue", "--link", "https://github.com/example-org/app/pull/13"]

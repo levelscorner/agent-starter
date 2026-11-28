@@ -1,0 +1,8 @@
+- first line: '<agent> (<session>) · stage <n> · handoff'
+- no '**Next:**' line: the next agent's first step
+- Read item is not a link or path: the notes in my scratch folder
+- 28 lines (most 25): the content belongs in what you link
+- line 7: looks like a secret; remove it
+- line 8: an email address is personal data; remove it
+BLOCK: 6 problems
+exit: 1

@@ -1,0 +1,14 @@
+[
+  {
+    "number": 51,
+    "title": "Backoff in the retry loop",
+    "state": "closed",
+    "html_url": "https://github.com/example-org/app/issues/51"
+  },
+  {
+    "number": 52,
+    "title": "Retry alert",
+    "state": "closed",
+    "html_url": "https://github.com/example-org/app/issues/52"
+  }
+]

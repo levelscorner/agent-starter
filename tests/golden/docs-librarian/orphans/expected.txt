@@ -1,0 +1,3 @@
+orphans: 1
+- plans/old-pricing.md: no area: header and no link from an area page; place it, or move it to lab/scouting
+exit: 1
