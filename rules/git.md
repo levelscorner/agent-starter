@@ -19,7 +19,7 @@ cursor:
 
 - Say what changed, why, and how it was checked (the command and its result).
 - A change that alters behaviour updates its document in the same PR.
-- List what the change could make wrong in an `invalidates:` line: docs, public pages, other repos. Write `invalidates: none` after checking.
+- List what the change could make wrong in an `invalidates:` line: docs, public pages, other repos. Write `invalidates: none` after checking. In a code repo whose docs live in an area map, a code PR writes `areas: <umbrella>/<area> (<sections>)` (or `areas: none`) instead; see how-we-write-docs, section 6.
 - Every code PR gets at least one Claude review before it merges; any agent may break it.
 - Before merge, run the speed check in [how-we-code](https://github.com/levelscorner/agent-starter/blob/main/rules/how-we-code.md).
 - Always squash-merge: `gh pr merge <n> --squash`, in every repo, even where the history shows merge commits. One PR becomes one commit on the main branch.
