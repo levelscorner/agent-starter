@@ -62,3 +62,11 @@ status: stable
 - Weekly: a digest accounts for every note from the week. Each one is rolled in or carried forward with a reason. The no-loss check fails if one is missing or counted twice.
 - Monthly: a review compares active decisions with newer notes and flags contradictions. The owner settles them. A new decision supersedes the old one; the old one is marked `deprecated`, never deleted.
 - Agents add notes and draft digests. Only the owner's approved digest changes `STATE.md` or an ADR.
+
+## 6. Area first
+
+In a repo with an `areas/` map (one living page per topic, as in chotu-docs):
+
+- Edit the area page, never a new dated file. A talk, a decision or a change about a topic updates that topic's page and adds one line to its changelog.
+- A topic with no area yet goes to the map's scouting area until it has one. A new umbrella needs the owner's yes.
+- A code PR names the area sections it changes in its `areas:` line, or writes `areas: none` after checking.
