@@ -61,7 +61,7 @@ status: stable
 - Each line has a time, a source, a kind (decision, question, task, fact), a project and one sentence of text.
 - Weekly: a digest accounts for every note from the week. Each one is rolled in or carried forward with a reason. The no-loss check fails if one is missing or counted twice.
 - Monthly: a review compares active decisions with newer notes and flags contradictions. The owner settles them. A new decision supersedes the old one; the old one is marked `deprecated`, never deleted.
-- Agents add notes and draft digests. Only the owner's approved digest changes `STATE.md` or an ADR.
+- Agents add notes and draft digests. Of the inbox notes, only the owner's approved digest changes `STATE.md` or an ADR. A repo's sync after merge may still add its one timeline line per merge to `STATE.md`.
 
 ## 6. Area first
 
@@ -69,4 +69,4 @@ In a repo with an `areas/` map (one living page per topic, as in chotu-docs):
 
 - Edit the area page, never a new dated file. A talk, a decision or a change about a topic updates that topic's page and adds one line to its changelog.
 - A topic with no area yet goes to the map's scouting area until it has one. A new umbrella needs the owner's yes.
-- A code PR names the area sections it changes in its `areas:` line, or writes `areas: none` after checking.
+- A code PR names the area sections it changes as `areas: <umbrella>/<area> (<sections>)`, or writes `areas: none` after checking. A docs PR keeps its `invalidates:` line.
