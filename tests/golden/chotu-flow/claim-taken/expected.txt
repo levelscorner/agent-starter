@@ -1,4 +1,4 @@
 issue: example-org/docs#36 a ticket
-- claimed by Grok bot (cursor) since 28 Nov 2026 18:00. Leave it and its files alone until it says done. To take it over, ask on the issue; only the owner's yes, quoted in the takeover comment, frees it
+- claimed by Agent B (bot) since 28 Nov 2026 18:00. Leave it and its files alone until it says done. To take it over, ask on the issue; only the owner's yes, quoted in the takeover comment, frees it
 BLOCK: 1 problem
 exit: 1

@@ -44,7 +44,7 @@ Format: `- **L<n>** <stage>. <lesson> → \`<skill>\`: "<phrase>"`
 - **L38** Build. A merge into a public repo stamped a personal email on its commit. → `chotu-flow`: "--author-email"
 - **L39** Build. The owner ruled that every code PR gets at least one Claude review; any agent may break it. → `chotu-flow`: "at least one review by a Claude agent"
 - **L40** Decide. Most rulings in the coordinator's record were paraphrases; the confirm comment became the only record of the owner's words. Quote them at the moment of the ruling. → `record-decision`: "verbatim at the moment"
-- **L41** Tickets. A ticket said "R1 to R22" while the record already had R30. → `area-tickets`: "every one in the record at build time"
+- **L41** Tickets. A ticket named a fixed range of rulings while the record already held more. → `area-tickets`: "every one in the record at build time"
 - **L42** Spec. A ticket asked CI to read a private repo, which its token cannot. A spec or ticket names how its data crosses repos. → `area-spec`: "how it crosses"
 - **L43** Any. An issue body changed between one agent's read and its write; `gh issue edit` has no compare-and-set. → `chotu-flow`: "Re-read the body right before writing"
 - **L44** Decide. A replaced rule was still written in six places across repos. → `record-decision`: "grep every repo"

@@ -1,4 +1,4 @@
 issue: example-org/docs#39 CI change
-- example-org/docs#34 is claimed by Grok bot (cursor) since 28 Nov 2026 18:00 and touches .github/ISSUE_TEMPLATE; wait for its done
+- example-org/docs#34 is claimed by Agent B (bot) since 28 Nov 2026 18:00 and touches .github/ISSUE_TEMPLATE; wait for its done
 BLOCK: 1 problem
 exit: 1

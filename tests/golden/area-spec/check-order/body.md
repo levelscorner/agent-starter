@@ -14,7 +14,7 @@ One price list, quoted by tag.
 
 ## Decisions so far
 
-- "one list everywhere" (owner, 28 Nov 2026)
+- "keep one price page" (owner, 28 Nov 2026)
 
 ## User Stories
 

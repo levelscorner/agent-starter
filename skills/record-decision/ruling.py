@@ -6,8 +6,8 @@ Settings come from the docs repo's docs/agents/flow.toml (defaults: chotu-flow/c
 
   python3 ruling.py next --root <docs repo>
   python3 ruling.py new --number 34 --title "..." --date 2026-11-28 --area <umbrella>/<area> \
-      --words "the owner's exact words" [--words ...] --source "where they said it" [--replaces "RUL-13 (...)"]
-  python3 ruling.py replace --root <docs repo> --number 13 --by "RUL-34, 28 Nov 2026"
+      --words "the owner's exact words" [--words ...] --source "where they said it" [--replaces "RUL-04 (...)"]
+  python3 ruling.py replace --root <docs repo> --number 4 --by "RUL-09, 28 Nov 2026"
 """
 import argparse
 import re
@@ -121,7 +121,7 @@ def main(argv=None):
     for name in ("title", "date", "area", "source"):
         w.add_argument(f"--{name}", required=True)
     w.add_argument("--words", action="append", required=True, help="the owner's exact words; repeat for more")
-    w.add_argument("--replaces", help="what it replaces, for example 'RUL-13 (the per-plan numbers)'")
+    w.add_argument("--replaces", help="what it replaces, for example 'RUL-04 (the old rule)'")
     r = sub.add_parser("replace"); r.add_argument("--root", default=".")
     r.add_argument("--number", type=int, required=True); r.add_argument("--by", required=True)
     args = ap.parse_args(argv)

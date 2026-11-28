@@ -3,7 +3,7 @@
   "title": "a ticket",
   "state": "OPEN",
   "url": "https://github.com/example-org/docs/issues/36",
-  "body": "> **Stage:** 3 Tickets · ready · **Working now:** Grok bot (cursor) since 28 Nov 2026 18:00 · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 3 h · **Touches:** `skills/`\n\n## Parent\n\n#27\n",
+  "body": "> **Stage:** 3 Tickets · ready · **Working now:** Agent B (bot) since 28 Nov 2026 18:00 · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 3 h · **Touches:** `skills/`\n\n## Parent\n\n#27\n",
   "labels": [
     {
       "color": "C2E0C6",
