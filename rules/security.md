@@ -35,8 +35,8 @@ cursor:
 
 ## Scans
 
-- **Every new build:** before a PR merges, run one security review of what it adds (for example Claude Code's built-in `/security-review` on the branch). Split findings into bugs (fix before merge when high or critical) and enhancements (file as issues). Paste the result line in the PR.
-- **Every week:** a full security audit of each active repo, filed the same way.
+- **Every new build:** before a PR merges, run the tool's security review on what the PR adds (for example `/security-review` in Claude Code). Split findings into bugs (fix before merge when high or critical) and enhancements (file as issues). Put one result line in the PR, in this form: `Security review: <tool>, <date>. Bugs: <n> (<n> high or critical, fixed). Enhancements: <n> (issues #<n>).` With nothing found: `Security review: <tool>, <date>. No findings.`
+- **Every week (a target, not yet a routine):** a full security audit of each active repo, filed the same way. An active repo is one that had a PR merged that week. It becomes a scheduled task once the owner approves the audit tool.
 
 ## Deploys
 
