@@ -1,0 +1,2 @@
+lessons: 27, with a home: 27
+exit: 0

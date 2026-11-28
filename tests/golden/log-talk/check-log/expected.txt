@@ -1,0 +1,3 @@
+line 9: not a 3-line entry (time · who · source · area, said, outcome)
+problems: 1 bad, 2 good entries in 2026-11-28.md
+exit: 1

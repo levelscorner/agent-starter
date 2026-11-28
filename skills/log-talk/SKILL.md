@@ -1,0 +1,38 @@
+---
+name: log-talk
+description: Stage 0 of chotu-flow. Use when a discussion, an owner message or an idea about the product should be kept: writes a 3-line log entry with its source and finds the topic's area page.
+---
+
+# log-talk
+
+A talk is written down before anything is decided: three lines in the day's log, with the source and the area that is its home. Decisions wait for `record-decision`. Stage map, comment format and settings: `chotu-flow`.
+
+**Wraps:** nothing in Matt Pocock's set. His `grill-with-docs` may run during the talk; this skill runs after it. **Where ours differs:** `grill-with-docs` writes the glossary and ADRs as it goes; here a talk only writes the log, and every decision goes through `record-decision` so it gets a ruling and a `replaces:` link.
+
+**Doer:** `doers.talk` in the config (to confirm).
+
+## Steps
+
+1. **Find the area.** `python3 <this skill's folder>/talk.py area --root <docs repo> "<the talk's key words>"`. It matches the words against each area page's `area:`, title and `aliases:`. One match is the home. A tie: pick by the talk's main subject and name the others in the outcome. No match: the `paths.no_home` area; the weekly sweep places it later.
+2. **Write the entry.** Quote the owner's exact words inside quotes; your own summary stays outside them.
+
+   ```
+   python3 talk.py line --time HH:MM --who <who spoke> --source "<chat, call, issue or PR link>" \
+     --area <area id> --said '"<the words>"' --outcome "<decision needed: what | no decision | ruled: <ruling id>>"
+   ```
+
+   Append its output to `<paths.log>/<YYYY-MM-DD>.md`. A new day's file starts with `# <YYYY-MM-DD>`.
+3. **Check the file.** `python3 talk.py check <the day's file>` prints `ok`.
+4. **Act on the outcome.** `decision needed` waits for the owner, then `record-decision`. Work on a topic that already has an open spec is a comment on that spec. `no decision` ends here.
+
+Done when the entry is in the day's log, `talk.py check` prints ok, and the log change is in the day's docs PR.
+
+## When the log does not exist yet
+
+Until the docs repo has its log folder, the talk is a comment on its spec issue: first line `<agent> (<session>) · stage 0 (talk) · <topic>`, then the same three lines.
+
+## Rules
+
+- One entry per talk, however long the talk was.
+- The source is where a reader can find the talk again: a link, or the place and the date.
+- Secrets and personal data stay out of the log.

@@ -1,0 +1,2 @@
+area: none (no alias matched); use lab/scouting
+exit: 0

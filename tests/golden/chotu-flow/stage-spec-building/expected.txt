@@ -1,0 +1,10 @@
+issue: #27 Spec: one docs system
+stage: 4 Build
+status: in progress
+kind: spec
+waits on: nobody
+next: stage 4 Build
+skill: build-ticket (not installed: do its row of the stage table in chotu-flow by hand)
+gate: the gates check prints ALLOW; the owner merges
+doer: to confirm
+exit: 0

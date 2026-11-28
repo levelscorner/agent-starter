@@ -1,0 +1,2 @@
+area: money/plans-and-prices (matched: credits a month, yearly plan)
+exit: 0

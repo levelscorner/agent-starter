@@ -1,0 +1,2 @@
+script = "log-talk/talk.py"
+args = ["area", "--root", "../../fixture-docs", "write a spec for the jobs that time out"]

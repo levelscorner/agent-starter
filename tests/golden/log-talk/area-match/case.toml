@@ -1,0 +1,2 @@
+script = "log-talk/talk.py"
+args = ["area", "--root", "../../fixture-docs", "the owner wants the yearly plan to roll over unused credits a month"]

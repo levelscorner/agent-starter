@@ -1,0 +1,20 @@
+{
+  "number": 27,
+  "title": "Spec: one docs system",
+  "state": "OPEN",
+  "body": "> **Stage:** 4 Build · **Spec approved:** 28 Nov 2026 · **Tickets:** 11 published · **Next:** the first full slice\n>\n> This issue is the first run of the flow on itself.\n\n## Problem Statement\n\nEvery talk makes a new file.\n",
+  "labels": [
+    {
+      "color": "C2E0C6",
+      "description": "",
+      "id": "LA_x",
+      "name": "ready-for-agent"
+    },
+    {
+      "color": "C2E0C6",
+      "description": "",
+      "id": "LA_x",
+      "name": "area:docs-system"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+--- stderr
+error: not a valid log line:   - outcome: maybe later
+outcome is 'decision needed: <what>', 'no decision' or 'ruled: <ruling id>'; time is HH:MM
+exit: 1

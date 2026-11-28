@@ -1,0 +1,318 @@
+"""chotu-flow helper: which stage an issue is in, whether a PR's gates are present, a change's path by size.
+
+Standard library only, Python 3.11+. The stage and size tables are read from SKILL.md next to this
+file, so the skill text is their one home.
+
+  python3 flow.py stage issue.json          # gh issue view N --json number,title,body,labels,state
+  python3 flow.py gates pr.json [--owner-yes "words, date"]
+                                            # gh pr view N --json number,url,headRefOid,labels,files,body,comments,statusCheckRollup
+  python3 flow.py size tiny --touches money
+  python3 flow.py lessons                   # every lesson in LESSONS.md has a home in a skill
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ beside a synced skill
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import flowconf  # noqa: E402
+
+SKILL_MD = flowconf.HERE / "SKILL.md"
+NEVER_TINY = {"money", "safety", "security", "personal-data", "privacy"}
+
+
+def table(heading):
+    """Rows of the first Markdown table under '## <heading>' in SKILL.md, as lists of cells."""
+    text = SKILL_MD.read_text(encoding="utf-8")
+    m = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not m:
+        sys.exit(f"error: SKILL.md has no '## {heading}' section")
+    rows = [ln.strip().strip("|").split("|") for ln in m.group(1).splitlines() if ln.startswith("|")]
+    return [[c.strip() for c in r] for r in rows[2:]]  # skip header and divider
+
+
+def stages():
+    out = {}
+    for cells in table("The stages"):
+        num, name = cells[0].split(" ", 1)
+        skill = re.search(r"`([^`]+)`", cells[1]).group(1)
+        out[int(num)] = {"name": name, "skill": skill, "gate": cells[3]}
+    return out
+
+
+# ---------- stage ----------
+
+STAGE_RE = re.compile(r"\*\*Stage:\*\*\s*(\d)\s+([A-Za-z]+)((?:\s*·\s*[^·*]+?)?)\s*(?:·\s*\*\*|$)", re.M)
+
+
+def parse_stage(body):
+    first = next((ln for ln in body.splitlines() if "**Stage:**" in ln), "")
+    m = STAGE_RE.search(first)
+    if not m:
+        return None
+    status = m.group(3).strip().lstrip("·").strip().lower()
+    return int(m.group(1)), m.group(2), status
+
+
+def skill_label(name):
+    if flowconf.sibling_skill(name):
+        return name
+    return f"{name} (not installed: do its row of the stage table in chotu-flow by hand)"
+
+
+def cmd_stage(args, conf):
+    issue = json.loads(Path(args.issue).read_text(encoding="utf-8"))
+    body = issue.get("body", "")
+    labels = {lab["name"] for lab in issue.get("labels", [])}
+    table_ = stages()
+    print(f"issue: #{issue.get('number')} {issue.get('title', '')}")
+    parsed = parse_stage(body)
+    if not parsed:
+        print("stage: none (the body has no stage block)")
+        print("next: add the stage block as the body's first line (see chotu-flow), choosing the stage with the size table")
+        return 1
+    num, name, status = parsed
+    kind = "ticket" if "## Parent" in body else "spec" if "## Problem Statement" in body else "other"
+    print(f"stage: {num} {name}")
+    print(f"status: {status or 'in progress'}")
+    print(f"kind: {kind}")
+    if issue.get("state", "OPEN").upper() == "CLOSED":
+        print("waits on: nobody")
+        print("next: none, the issue is closed; a new change starts again at stage 0")
+        return 0
+    if conf["labels"]["waiting_on_owner"] in labels or status.startswith("waiting on the owner"):
+        print("waits on: the owner")
+        print(f"next: ping the owner with the issue link, nothing more; the gate is: {table_[num]['gate']}")
+        return 0
+    if status == "blocked":
+        print("waits on: its blockers")
+        print("next: read each blocker at its current head; build a draft only if git merge-tree shows no conflict")
+        return 0
+    if status == "draft ready":
+        print("waits on: the gates")
+        print("next: run the gates check on its PR (chotu-flow); the owner merges")
+        return 0
+    target = num + 1 if status == "ready" and num < 6 else num
+    row = table_[target]
+    doer_key = ["talk", "decide", "spec", "tickets", "build", "ship", "ship"][target]
+    print("waits on: nobody")
+    print(f"next: stage {target} {row['name']}")
+    print(f"skill: {skill_label(row['skill'])}")
+    print(f"gate: {row['gate']}")
+    print(f"doer: {conf['doers'].get(doer_key, 'to confirm')}")
+    return 0
+
+
+# ---------- gates ----------
+
+SHA = r"([0-9a-f]{7,40})"
+
+
+def at_head(sha, head):
+    return bool(sha) and len(sha) >= 7 and head.lower().startswith(sha.lower())
+
+
+def first_line(body):
+    return body.strip().splitlines()[0] if body.strip() else ""
+
+
+def decision_check(comments, head):
+    found = None
+    for c in comments:
+        m = re.match(rf"Breaker:\s*([^·]+?)\s*·\s*decision check\s*·\s*head\s+`?{SHA}", first_line(c["body"]), re.I)
+        if m:
+            found = (m.group(1), m.group(2), bool(re.search(r"\bno mismatch", c["body"], re.I)))
+    if not found:
+        return False, 'no "Breaker: <bot> · decision check · head <sha>" comment'
+    bot, sha, clean = found
+    if not at_head(sha, head):
+        return False, f"the decision check is at head {sha}, not the current head"
+    if not clean:
+        return False, f"{bot} found a mismatch at head {sha}"
+    return True, f"{bot}, head {sha}, no mismatch"
+
+
+def signed_review(comments, head):
+    found = None
+    for c in comments:
+        body = c["body"]
+        m = re.match(rf"Reviewer:\s*([^·\n]+?)\s*(?:·\s*head\s+`?{SHA}`?)?\s*$", first_line(body), re.I)
+        if not m:
+            continue
+        sha = m.group(2)
+        if not sha:
+            h = re.search(rf"^Head reviewed:\s*`?{SHA}", body, re.I | re.M)
+            sha = h.group(1) if h else None
+        d = re.search(r"\*\*Decision:\*\*\s*(\w+)|^Verdict:\s*(\w+)", body, re.I | re.M)
+        decision = (d.group(1) or d.group(2)).lower() if d else ""
+        found = (m.group(1), sha, decision)
+    if not found:
+        return False, 'no "Reviewer: <bot> · head <sha>" comment'
+    bot, sha, decision = found
+    if not at_head(sha, head):
+        return False, f"{bot}'s review is at head {sha or '(none named)'}, not the current head"
+    if not decision.startswith("approve"):
+        return False, f"{bot} did not approve (decision: {decision or 'none written'})"
+    return True, f"{bot}, head {sha}, approve"
+
+
+def breaker_rounds(comments, head, rounds_max):
+    rounds = []
+    for c in comments:
+        m = re.match(rf"Breaker:\s*([^·]+?)\s*·\s*(?:round|run)\s+(\d+)[^·]*·\s*head\s+`?{SHA}", first_line(c["body"]), re.I)
+        if m:
+            clean = bool(re.search(r"\*\*Severity:\*\*\s*(none|S4)\b", c["body"], re.I))
+            rounds.append((int(m.group(2)), m.group(1), m.group(3), clean))
+    if not rounds:
+        return False, "no breaker round yet; post a break request on the PR"
+    top = max(r[0] for r in rounds)
+    last = [r for r in rounds if r[0] == top]
+    if all(at_head(r[2], head) and r[3] for r in last):
+        return True, f"round {top} clean at this head"
+    if top >= rounds_max:
+        return True, f"{top} rounds done (the most allowed); what is left goes to the owner"
+    return False, f"round {top} is not clean at this head; round {top + 1} at the current head"
+
+
+def claude_review(comments):
+    for c in comments:
+        line = first_line(c["body"])
+        m = re.match(r"(Breaker|Reviewer):\s*([^·\n]*Claude[^·\n]*?)\s*(?:·|$)", line, re.I)
+        if m and "decision check" not in line.lower():
+            return True, f"{m.group(2)}, as {m.group(1).lower()}"
+    return False, "no Breaker: or Reviewer: comment from a Claude agent"
+
+
+def proof_run(comments, head):
+    found = None
+    for c in comments:
+        m = re.match(rf"Proof run:\s*([^·]+?)\s*·\s*head\s+`?{SHA}`?\s*·\s*(pass|fail)", first_line(c["body"]), re.I)
+        if m:
+            found = m.groups()
+    if not found:
+        return False, 'no "Proof run: sandbox · head <sha> · pass" comment'
+    where, sha, result = found
+    if not at_head(sha, head):
+        return False, f"the proof run is at head {sha}, not the current head"
+    if result.lower() != "pass":
+        return False, f"the proof run at head {sha} failed"
+    return True, f"{where}, head {sha}, pass"
+
+
+def ci(rollup, required):
+    if not rollup:
+        return (not required), "no CI checks ran" if required else "no CI checks (not required)"
+    bad = []
+    for chk in rollup:
+        name = chk.get("name") or chk.get("context") or "?"
+        result = (chk.get("conclusion") or chk.get("state") or chk.get("status") or "").upper()
+        if result not in {"SUCCESS", "NEUTRAL", "SKIPPED"}:
+            bad.append(f"{name} {result.lower() or 'pending'}")
+    if bad:
+        return False, "; ".join(bad)
+    return True, f"{len(rollup)} check{'s' if len(rollup) > 1 else ''} passed"
+
+
+def is_docs_only(pr, conf):
+    paths = [f["path"] for f in pr.get("files", [])]
+    exts = tuple(conf["gates"]["docs_files"])
+    code = [p for p in paths if not p.lower().endswith(exts) or p.startswith((".github/", "scripts/", "tools/"))]
+    labelled = conf["labels"]["docs_only"] in {lab["name"] for lab in pr.get("labels", [])}
+    return (labelled or bool(paths)) and not code, code
+
+
+def cmd_gates(args, conf):
+    pr = json.loads(Path(args.pr).read_text(encoding="utf-8"))
+    head, comments = pr["headRefOid"], pr.get("comments", [])
+    docs_only, code = is_docs_only(pr, conf)
+    gates_conf = conf["gates"]
+    print(f"pr: #{pr['number']} {'docs-only' if docs_only else 'code'}, head {head}")
+    if not docs_only and conf["labels"]["docs_only"] in {lab["name"] for lab in pr.get("labels", [])}:
+        print(f"note: labelled docs-only but changes {code[0]}; the code gates apply")
+    if docs_only:
+        checks = [("decision check", decision_check(comments, head)),
+                  ("signed review", signed_review(comments, head))]
+    else:
+        areas = re.search(r"^\s*`?(?:areas|invalidates):`?\s*\S.*$", pr.get("body", ""), re.M | re.I)
+        checks = [("breaker rounds", breaker_rounds(comments, head, gates_conf["break_rounds_max"])),
+                  ("Claude review", claude_review(comments)),
+                  ("proof run", proof_run(comments, head)),
+                  ("areas line", (bool(areas), areas.group(0).strip() if areas else "no areas: line in the PR body"))]
+    checks.append(("CI", ci(pr.get("statusCheckRollup", []), gates_conf["ci_required"])))
+    yes = (args.owner_yes or "").strip()
+    checks.append(("owner's yes", (bool(yes), f'"{yes}"' if yes else "quote the owner's words with --owner-yes")))
+    missing = 0
+    for name, (ok, why) in checks:
+        print(f"- {name}: {'present' if ok else 'MISSING'} ({why})")
+        missing += not ok
+    if missing:
+        print(f"BLOCK: {missing} gate{'s' if missing > 1 else ''} missing")
+        return 1
+    repo = re.sub(r"^https://github\.com/([^/]+/[^/]+)/pull/\d+$", r"\1", pr.get("url", ""))
+    repo_flag = f" --repo {repo}" if repo and repo != pr.get("url") else ""
+    print("ALLOW: every gate present")
+    print(f"merge: gh pr merge {pr['number']}{repo_flag} {gates_conf.get('merge_flags', '--squash')} --match-head-commit {head}")
+    return 0
+
+
+# ---------- size ----------
+
+def cmd_size(args, conf):
+    rows = {r[0].lower(): r for r in table("Size: which path")}
+    size = args.size.lower()
+    if size not in rows:
+        sys.exit(f"error: size must be one of {', '.join(rows)}")
+    touches = {t.strip().lower() for t in (args.touches or "").split(",") if t.strip()}
+    risky = sorted(touches & NEVER_TINY)
+    if size == "tiny" and risky:
+        print(f"size: small (asked tiny, but it touches {', '.join(risky)}; these are never tiny)")
+        size = "small"
+    else:
+        print(f"size: {size}")
+    print(f"path: {rows[size][2]}")
+    return 0
+
+
+# ---------- lessons ----------
+
+LESSON_RE = re.compile(r'^- \*\*(L\d+)\*\*.*?→\s*`([a-z0-9-]+)`:\s*"([^"]+)"', re.M)
+
+
+def cmd_lessons(args, conf):
+    text = (flowconf.HERE / "LESSONS.md").read_text(encoding="utf-8")
+    lines = [ln for ln in text.splitlines() if re.match(r"^- \*\*L\d+\*\*", ln)]
+    problems = []
+    for ln in lines:
+        m = LESSON_RE.match(ln)
+        if not m:
+            problems.append(f"{ln[:12]}...: no home (→ `skill`: \"phrase\")")
+            continue
+        lid, skill, phrase = m.groups()
+        folder = flowconf.sibling_skill(skill)
+        if not folder:
+            problems.append(f"{lid}: skill {skill} is not installed")
+        elif phrase.lower() not in (folder / "SKILL.md").read_text(encoding="utf-8").lower():
+            problems.append(f'{lid}: {skill}/SKILL.md does not say "{phrase}"')
+    print(f"lessons: {len(lines)}, with a home: {len(lines) - len(problems)}")
+    for p in problems:
+        print(f"- {p}")
+    return 1 if problems or not lines else 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", help="path to the docs repo's flow.toml")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("stage"); s.add_argument("issue")
+    g = sub.add_parser("gates"); g.add_argument("pr"); g.add_argument("--owner-yes")
+    z = sub.add_parser("size"); z.add_argument("size"); z.add_argument("--touches")
+    sub.add_parser("lessons")
+    args = ap.parse_args(argv)
+    conf = flowconf.load(args.config)
+    return {"stage": cmd_stage, "gates": cmd_gates, "size": cmd_size, "lessons": cmd_lessons}[args.cmd](args, conf)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

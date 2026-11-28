@@ -1,0 +1,10 @@
+issue: #36 The flow as skills, part 1
+stage: 3 Tickets
+status: ready
+kind: ticket
+waits on: nobody
+next: stage 4 Build
+skill: build-ticket (not installed: do its row of the stage table in chotu-flow by hand)
+gate: the gates check prints ALLOW; the owner merges
+doer: to confirm
+exit: 0

@@ -1,0 +1,7 @@
+- first line: the stage block, '> **Stage:** 2 Spec · ...'
+- missing section: ## Gates
+- changes table: row '3. Flow' needs both Today and After (write 'no change' or 'None, because ...')
+- changes table: no row '7. Run it'
+- ## Done when: at least one '- [ ]' check
+5 problems
+exit: 1

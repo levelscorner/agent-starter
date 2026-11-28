@@ -1,0 +1,2 @@
+script = "record-decision/ruling.py"
+args = ["new", "--id", "RUL-3", "--title", "Yearly plans include one free month", "--date", "2026-11-28", "--words", "yearly plans should include one free month", "--source", "chat, planning session", "--replaces", "RUL-1", "--area", "money/plans-and-prices", "--fact", "yearly.free_months"]

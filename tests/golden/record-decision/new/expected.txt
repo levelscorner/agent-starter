@@ -1,0 +1,19 @@
+---
+type: Ruling
+title: "RUL-3: Yearly plans include one free month"
+description: "Yearly plans include one free month, ruled by the owner on 2026-11-28."
+id: RUL-3
+date: 2026-11-28
+area: money/plans-and-prices
+replaces: RUL-1
+facts: [yearly.free_months]
+---
+# RUL-3: Yearly plans include one free month
+
+> "yearly plans should include one free month"
+
+- **Said:** 2026-11-28, chat, planning session
+- **Replaces:** RUL-1
+- **Area:** money/plans-and-prices
+- **Facts:** yearly.free_months
+exit: 0

@@ -1,0 +1,43 @@
+# Settings for the chotu-flow skills (chotu-flow, log-talk, record-decision, area-spec, area-tickets).
+#
+# Copy this file to docs/agents/flow.toml in the docs repo (the repo that holds the area pages)
+# and replace the placeholders. The scripts read that copy; any key it leaves out falls back
+# to the value in this file. Keep private details (repo names, logins) in the copy, never here.
+
+[repos]
+docs = "OWNER/docs-repo"        # decisions, area pages, docs-only specs and tickets
+code = ["OWNER/app-repo"]       # code work: its specs and tickets live in the code repo
+
+[paths]                          # relative to the docs repo root
+areas = "areas"                  # areas/<umbrella>/<area>/README.md; front matter has area:, title: and aliases:
+log = "log"                      # log/<YYYY-MM-DD>.md, one file a day
+rulings = "decisions/rulings"    # RUL-<n>.md, one ruling a file
+facts = "facts.toml"             # decided numbers, one home each
+no_home = "lab/scouting"         # area for a talk with no home yet; the weekly sweep places it
+state = "STATE.md"               # one line per merge, written after the merge
+
+[labels]
+ready = "ready-for-agent"
+waiting_on_owner = "decision-needed"
+area_prefix = "area:"
+docs_only = "docs-only"
+breaker_clean = "breaker:clean"
+
+[commands]                       # the docs repo's own checks; run these, not a test runner a router suggests
+check = ["python3 scripts/okf_index.py --check"]
+
+[gates]
+ci_required = true               # a PR with no CI checks at all is blocked
+break_rounds_max = 2             # code PRs: at most this many breaker rounds, then one last fix push
+merge_flags = "--squash"         # how the owner's merge command is printed
+# A PR is docs-only when every file ends with one of these and none is under .github/, scripts/ or tools/.
+docs_files = [".md", ".mdx", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"]
+
+[doers]                          # who runs each stage; "to confirm" until the role cards are decided
+talk = "to confirm"
+decide = "to confirm"
+spec = "to confirm"
+tickets = "to confirm"
+build = "to confirm"
+ship = "to confirm"
+merge = "the owner"
