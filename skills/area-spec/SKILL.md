@@ -7,9 +7,9 @@ description: Stage 2 of chotu-flow. Use to turn a decided change into a spec iss
 
 One spec issue per change, written as a **diff of the area page**: each of the area's sections as it reads today and as it will read after. The owner approves the change in this one place. Stage map, comment format and settings: `chotu-flow`.
 
-**Wraps:** Matt Pocock's `to-spec`. It is user-only (`disable-model-invocation`), so an agent cannot call it; this skill is self-contained and keeps its template. **Where ours differs:**
+**Wraps:** Matt Pocock's `to-spec`. It is user-only (`disable-model-invocation`), so an agent cannot call it; this skill carries his steps. The body comes from the docs repo's own spec template (`paths.spec_template`); the skill keeps no copy of it. **Where ours differs:**
 
-- Adds a stage block, "Decisions so far", a "Changes by section" table (Now plus the nine sections, today → after), "Done when" (the epic's acceptance test), "Gates" and "Open questions for the owner".
+- The template adds a stage block, "Decisions so far", "Changes by section" (Now plus the nine sections, each with Today and After), "Done when" (the epic's acceptance test), "Gates" and "Open questions for the owner".
 - Labels: the `labels.waiting_on_owner` label and the area label (`labels.area_prefix` plus the area page's `area:` value) until the owner approves; `to-spec` applies `ready-for-agent` at once.
 - File and folder names appear when the name is itself a decision; `to-spec` leaves paths out.
 - The seams go in the spec as "Seams to confirm with the owner" instead of a separate question first.
@@ -20,12 +20,12 @@ One spec issue per change, written as a **diff of the area page**: each of the a
 
 ## Steps
 
-1. **Read the area page.** Its current sections are "today": copy them, word for word where they still hold. No area page yet: gather "today" from the docs that describe the topic, list those docs in Further Notes, and say the area page is missing.
+1. **Read the area page.** Its current sections are "today": copy them, word for word where they still hold. No area page yet: gather "today" from the docs that describe the topic, list those docs under Implementation Decisions, and say the area page is missing.
 2. **Read the decisions.** The rulings and the owner's words that this spec carries go in "Decisions so far", quoted, with dates.
-3. **Write the body** from [TEMPLATE.md](TEMPLATE.md): user stories until every actor's need is covered; every row of the changes table filled ("no change", or "None, because ..."); "Done when" as checks on the live app.
-4. **Check.** `python3 <this skill's folder>/spec.py check body.md` prints `ok`.
+3. **Write the body** by filling the repo's spec template, keeping its headings and order: user stories until every actor's need is covered; every section's Today and After filled ("No change.", or "None, because ..."); in Now, split After into "Live:" and "Decided, not live:"; leave "9. In flight" to the generator; "Done when" as checks on the live app. A spec whose data crosses repos says how it crosses.
+4. **Check.** `python3 <this skill's folder>/spec.py check body.md --root <docs repo>` prints `ok`. It reads the template, so a template change needs no skill change.
 5. **Publish.** Create the area label if the repo lacks it, then `gh issue create --repo <repo> --title "Spec: <the outcome>" --body-file body.md --label <labels.waiting_on_owner> --label <area label>`. Comment `<agent> (<session>) · stage 2 · spec published`.
-6. **Ask.** Request the decision check in a comment on the issue, then ping the owner with the link.
+6. **Ask.** Post the review request on the issue (`Review request for <bot> · head issue body · check: <what>`, per `chotu-flow`) for the decision check, then ping the owner with the link.
 
 Done when the spec issue exists, `spec.py check` passes on its body, the decision check is asked for on the issue, and the owner is pinged.
 

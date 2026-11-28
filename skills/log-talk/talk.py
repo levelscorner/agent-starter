@@ -6,6 +6,7 @@ Standard library only, Python 3.11+. Settings come from the docs repo's docs/age
   python3 talk.py area --root <docs repo> "words from the talk"
   python3 talk.py line --time 14:05 --who owner --source "chat, docs session" \
       --area money/plans-and-prices --said '"the owner's words"' --outcome "decision needed: what"
+  python3 talk.py header --date 2026-11-28        # a new day's file starts with this agent header
   python3 talk.py check <docs repo>/log/2026-11-28.md
 """
 import argparse
@@ -90,13 +91,36 @@ def cmd_line(args, conf):
     return 0
 
 
+def header(date):
+    return "\n".join(["---", "type: Log", f'title: "Log: {date}"',
+                      f'description: "What was said on {date}: one 3-line entry per talk, with its source and area."',
+                      "---", f"# {date}"])
+
+
+def cmd_header(args, conf):
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", args.date):
+        sys.exit("error: --date is YYYY-MM-DD")
+    print(header(args.date))
+    return 0
+
+
 def cmd_check(args, conf):
     path = Path(args.log)
     lines = path.read_text(encoding="utf-8").splitlines()
     problems = []
-    if not re.match(rf"^# {re.escape(path.stem)}$", lines[0] if lines else ""):
-        problems.append(f"line 1: the day's file starts with '# {path.stem}'")
-    i, entries = 1, 0
+    start = 0
+    if lines and lines[0] == "---" and "---" in lines[1:]:
+        end = lines.index("---", 1)
+        keys = {ln.split(":", 1)[0] for ln in lines[1:end] if ":" in ln}
+        missing = [k for k in ("type", "title", "description") if k not in keys]
+        if missing:
+            problems.append(f"line 1: the header lacks {', '.join(missing)}")
+        start = end + 1
+    else:
+        problems.append(f"line 1: no agent header; start the file with: talk.py header --date {path.stem}")
+    if not re.match(rf"^# {re.escape(path.stem)}$", lines[start] if start < len(lines) else ""):
+        problems.append(f"line {start + 1}: the day's heading is '# {path.stem}'")
+    i, entries = start + 1, 0
     while i < len(lines):
         if not lines[i].strip():
             i += 1
@@ -115,7 +139,7 @@ def cmd_check(args, conf):
     for p in problems:
         print(p)
     if problems:
-        print(f"problems: {len(problems)} bad, {entries} good entries in {path.name}")
+        print(f"problems: {len(problems)}; good entries: {entries}, in {path.name}")
     else:
         print(f"ok: {entries} entries in {path.name}")
     return 1 if problems else 0
@@ -130,9 +154,10 @@ def main(argv=None):
     for name in ("time", "who", "source", "area", "said", "outcome"):
         ln.add_argument(f"--{name}", required=True)
     c = sub.add_parser("check"); c.add_argument("log")
+    h = sub.add_parser("header"); h.add_argument("--date", required=True)
     args = ap.parse_args(argv)
     conf = flowconf.load(args.config, getattr(args, "root", None))
-    return {"area": cmd_area, "line": cmd_line, "check": cmd_check}[args.cmd](args, conf)
+    return {"area": cmd_area, "line": cmd_line, "check": cmd_check, "header": cmd_header}[args.cmd](args, conf)
 
 
 if __name__ == "__main__":

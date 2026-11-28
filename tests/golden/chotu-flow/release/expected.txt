@@ -1,4 +1,4 @@
 issue: example-org/docs#36 a ticket
 top line: > **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 3 h · **Touches:** `skills/`
-comment: Claude Code (ticket9) · done
+comment: Claude Code (ticket9) · stage 3 · done
 exit: 0

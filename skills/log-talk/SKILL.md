@@ -21,8 +21,8 @@ A talk is written down before anything is decided: three lines in the day's log,
      --area <area id> --said '"<the words>"' --outcome "<decision needed: what | no decision | ruled: <ruling id>>"
    ```
 
-   Append its output to `<paths.log>/<YYYY-MM-DD>.md`. A new day's file starts with `# <YYYY-MM-DD>`.
-3. **Check the file.** `python3 talk.py check <the day's file>` prints `ok`.
+   Append its output to `<paths.log>/<YYYY-MM-DD>.md`. A new day's file starts with `python3 talk.py header --date <YYYY-MM-DD>`: the docs repo's agent header, then `# <YYYY-MM-DD>`.
+3. **Check the file.** `python3 talk.py check <the day's file>` prints `ok`. Then run `commands.check`, which also writes the log folder's index.
 4. **Act on the outcome.** `decision needed` waits for the owner, then `record-decision`. Work on a topic that already has an open spec is a comment on that spec. `no decision` ends here.
 
 Done when the entry is in the day's log, `talk.py check` prints ok, and the log change is in the day's docs PR.

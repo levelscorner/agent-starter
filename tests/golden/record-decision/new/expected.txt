@@ -1,19 +1,29 @@
+file: decisions/rulings/RUL-08-yearly-plans-include-two-free-months.md
 ---
 type: Ruling
-title: "RUL-3: Yearly plans include one free month"
-description: "Yearly plans include one free month, ruled by the owner on 2026-11-28."
-id: RUL-3
+title: "RUL-08: Yearly plans include two free months"
+description: "Yearly plans include two free months."
+number: 8
 date: 2026-11-28
+status: stands
 area: money/plans-and-prices
-replaces: RUL-1
-facts: [yearly.free_months]
+replaces: "RUL-01 (one free month)"
+source: "chat, planning session, 28 Nov 2026"
+confirmed: false
 ---
-# RUL-3: Yearly plans include one free month
+# RUL-08: Yearly plans include two free months
 
-> "yearly plans should include one free month"
+**Status:** stands. **Date:** 2026-11-28. **Area:** money/plans-and-prices.
 
-- **Said:** 2026-11-28, chat, planning session
-- **Replaces:** RUL-1
-- **Area:** money/plans-and-prices
-- **Facts:** yearly.free_months
+## The owner's words
+
+- "make it two months free on yearly"
+
+## Replaces
+
+RUL-01 (one free month)
+
+## Confirmation
+
+Waiting for the owner to confirm these words on the decision's issue.
 exit: 0

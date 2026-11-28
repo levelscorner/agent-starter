@@ -1,3 +1,3 @@
 --- stderr
-error: --date is YYYY-MM-DD; a ruling cannot replace itself
+error: --date is YYYY-MM-DD; --area is <umbrella>/<area>; a ruling cannot replace itself
 exit: 1

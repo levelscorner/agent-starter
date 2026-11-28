@@ -30,12 +30,11 @@
     },
     {
       "key": "templates",
-      "title": "Issues carry the work: templates and the areas: line",
+      "title": "Issues carry the work: templates",
       "type": "AFK",
       "estimate": "7 h",
+      "kind": "docs",
       "dod": [
-        "B",
-        "T",
         "R"
       ],
       "touches": [
@@ -43,7 +42,7 @@
       ],
       "what": "Issue templates with the stage block.",
       "criteria": [
-        "a spec template with the nine headings"
+        "a spec template with the nine sections"
       ],
       "blocked_by": [
         "https://github.com/example-org/docs/pull/25"
@@ -51,18 +50,19 @@
     },
     {
       "key": "roles",
-      "title": "Who does what: role cards",
+      "title": "Who does what: claim rules",
       "type": "HITL",
       "estimate": "1 h",
+      "kind": "docs",
       "dod": [
         "R"
       ],
       "touches": [
         "areas/how-we-build/agents-and-roles/"
       ],
-      "what": "One role card per agent.",
+      "what": "The claim and lock rules, written once.",
       "criteria": [
-        "the owner confirms each stage's doer"
+        "the owner confirms the rules"
       ],
       "blocked_by": []
     }

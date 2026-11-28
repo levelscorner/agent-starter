@@ -3,7 +3,7 @@ note: labelled docs-only but changes internal/retry/timer.go; the code gates app
 - breaker rounds: MISSING (round 1 is not clean at this head; round 2 at the current head)
 - Claude review: MISSING (no Breaker: or Reviewer: comment from a Claude agent)
 - proof run: MISSING (no "Proof run: sandbox · head <sha> · pass" comment)
-- areas line: MISSING (no areas: line in the PR body)
+- areas line: MISSING (code PRs carry 'areas: <umbrella>/<area> (<sections>)' or 'areas: none'; invalidates: is for docs PRs)
 - CI: MISSING (lint failure)
 - owner's yes: MISSING (quote the owner's words with --owner-yes)
 BLOCK: 6 gates missing

@@ -1,4 +1,4 @@
-> **Stage:** 2 Spec · waiting on the owner · **Working now:** none · **Area:** Money › Plans and prices · **Size:** Medium
+> **Stage:** 2 Spec · waiting on the owner · **Working now:** none · **Area:** Money › Plans and prices · **Touches:** the area page · **Next:** the owner approves
 
 ## Out of Scope
 
@@ -21,20 +21,27 @@ One price list, quoted by tag.
 1. As the owner, I want one price list, so that no copy goes stale.
 2. As an agent, I want each price tagged, so that a check finds stale copies.
 
-## Changes by section (area: Money › Plans and prices)
+## Changes by section
 
-| Section | Today | After this spec |
-|---|---|---|
-| Now | today 0 | after 0 |
-| 1. What the user gets | today 1 | after 1 |
-| 2. How it works | today 2 | after 2 |
-| 3. Flow | today 3 | after 3 |
-| 4. Look | today 4 | after 4 |
-| 5. Stored data | today 5 | after 5 |
-| 6. Tests | today 6 | after 6 |
-| 7. Run it | today 7 | after 7 |
-| 8. Risks and cost | today 8 | after 8 |
-| 9. In flight | today 9 | after 9 |
+### Now
+
+- **Today:** Live: two lists. Decided, not live: none.
+- **After:** Live: one list. Decided, not live: yearly prices.
+
+### 1. What the user gets
+
+- **Today:** two price pages
+- **After:** one price page
+
+### 2. How it works
+
+- **Today:** prices typed by hand
+- **After:** prices quoted by tag from the facts file
+
+### 9. In flight
+
+- **Today:** none
+- **After:** generated from the issues
 
 ## Implementation Decisions
 
@@ -42,20 +49,19 @@ One price list, quoted by tag.
 
 ## Testing Decisions
 
-- The check fails on a stale copy. Seams to confirm with the owner: the check script.
+- The check fails on a stale copy.
 
-## Done when (the epic's acceptance test)
+## Tickets
+
+
+## Done when
 
 - [ ] Changing one price updates every tagged copy, shown on the area page.
 
-## Gates for this epic
+## Gates
 
 - One decision check; a signed review on the docs PR.
 
 ## Open questions for the owner
 
 1. None, because the owner ruled on all of them.
-
-## Further Notes
-
-- Area page: areas/money/plans-and-prices/README.md

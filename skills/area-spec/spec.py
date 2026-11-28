@@ -1,74 +1,93 @@
-"""area-spec helper: check a spec issue body before it is published.
+"""area-spec helper: check a spec issue body against the repo's own spec template before it is published.
 
-Standard library only, Python 3.11+.
+Standard library only, Python 3.11+. The template is the docs repo's file at paths.spec_template
+(settings: docs/agents/flow.toml, defaults in chotu-flow/config.example.toml); this skill keeps no copy.
 
-  python3 spec.py check body.md
+  python3 spec.py check body.md --root <docs repo>
+  python3 spec.py check body.md --template <path to spec.md>
 """
 import argparse
 import re
 import sys
 from pathlib import Path
 
-REQUIRED = [
-    "Problem Statement", "Solution", "Decisions so far", "User Stories", "Changes by section",
-    "Implementation Decisions", "Testing Decisions", "Done when", "Gates", "Out of Scope",
-    "Open questions for the owner", "Further Notes",
-]
-ROWS = ["Now", "1. What the user gets", "2. How it works", "3. Flow", "4. Look", "5. Stored data",
-        "6. Tests", "7. Run it", "8. Risks and cost", "9. In flight"]
+sys.dont_write_bytecode = True  # no __pycache__ beside a synced skill
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "chotu-flow"))
+import flowconf  # noqa: E402
+
+CHANGES = "Changes by section"
 
 
-def section(text, heading):
-    m = re.search(rf"^## {re.escape(heading)}[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+def clean(text):
+    """Drop the template's front matter and every <!-- hidden --> comment."""
+    if text.startswith("---\n"):
+        text = text[text.find("\n---", 4) + 4:]
+    return re.sub(r"<!--.*?-->", "", text, flags=re.S)
+
+
+def section(text, level, heading):
+    marks = "#" * level
+    m = re.search(rf"^{marks} {re.escape(heading)}[^\n]*\n(.*?)(?=^#{{1,{level}}} |\Z)", text, re.M | re.S)
     return m.group(1) if m else None
 
 
-def check(text):
+def subsections(text):
+    changes = section(text, 2, CHANGES) or ""
+    return re.findall(r"^### (.+)$", changes, re.M), changes
+
+
+def check(body, template):
+    t, b = clean(template), clean(body)
     problems = []
-    first = text.lstrip().splitlines()[0] if text.strip() else ""
+    first = next((ln for ln in b.splitlines() if ln.strip()), "")
     if not re.match(r"^> \*\*Stage:\*\* [2-6] [A-Z]", first):
         problems.append("first line: the stage block, '> **Stage:** 2 Spec · ...'")
-    elif "**Working now:**" not in first:
-        problems.append("stage block: no '**Working now:**' field (a name since a date, or none)")
-    headings = re.findall(r"^## (.+)$", text, re.M)
-    for want in REQUIRED:
-        if not any(h.startswith(want) for h in headings):
-            problems.append(f"missing section: ## {want}")
-    order = [h for h in headings if any(h.startswith(w) for w in REQUIRED)]
-    expected = [h for w in REQUIRED for h in order if h.startswith(w)]
-    if order != expected:
+    else:
+        if "**Working now:**" not in first:
+            problems.append("stage block: no '**Working now:**' field (a name since a date, or none)")
+        area = re.search(r"\*\*Area:\*\*\s*([^·]+?)\s*(?:·|$)", first)
+        if not area or area.group(1) in {"Umbrella › Area", ""}:
+            problems.append("stage block: '**Area:**' names the area page this spec changes")
+    want = re.findall(r"^## (.+)$", t, re.M)
+    have = re.findall(r"^## (.+)$", b, re.M)
+    for w in want:
+        if not any(h.startswith(w) for h in have):
+            problems.append(f"missing section: ## {w}")
+    order = [w for h in have for w in want if h.startswith(w)]
+    if order != [w for w in want if w in order]:
         problems.append("sections are out of the template's order")
-    changes_head = next((h for h in headings if h.startswith("Changes by section")), None)
-    if changes_head:
-        if not re.search(r"\(area: [^)]+\)", changes_head):
-            problems.append("## Changes by section names its area: '(area: Umbrella › Area)'")
-        rows = {}
-        for ln in section(text, changes_head).splitlines():
-            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-            if ln.startswith("|") and cells[0] in ROWS:
-                if cells[0] in rows:
-                    problems.append(f"changes table: row '{cells[0]}' appears twice")
-                rows[cells[0]] = cells[1:]
-        for row in ROWS:
-            if row not in rows:
-                problems.append(f"changes table: no row '{row}'")
-            elif len(rows[row]) < 2 or not rows[row][0] or not rows[row][1]:
-                problems.append(f"changes table: row '{row}' needs both Today and After (write 'no change' or 'None, because ...')")
-    stories = section(text, "User Stories")
-    if stories is not None and not re.search(r"^\d+\. As an? ", stories, re.M):
-        problems.append("## User Stories: numbered 'As a <actor>, I want ..., so that ...' lines")
-    done = next((h for h in headings if h.startswith("Done when")), None)
-    if done and not re.search(r"^- \[ \] \S", section(text, done), re.M):
-        problems.append("## Done when: at least one '- [ ]' check")
+    want3, _ = subsections(t)
+    have3, changes = subsections(b)
+    for w in want3:
+        if w not in have3:
+            problems.append(f"{CHANGES}: no '### {w}'")
+            continue
+        part = section(changes, 3, w) or ""
+        for side in ("Today", "After"):
+            if not re.search(rf"^- \*\*{side}:\*\*\s*\S", part, re.M):
+                problems.append(f"{CHANGES} › {w}: '{side}' is empty (write 'No change.' or 'None, because ...')")
+    stories = section(b, 2, "User Stories")
+    if stories is not None and (not re.search(r"^\d+\. As an? ", stories, re.M) or "..." in stories):
+        problems.append("## User Stories: numbered 'As a <who>, I want <what>, so that <why>' lines, filled in")
+    done = next((h for h in have if h.startswith("Done when")), None)
+    if done and not re.search(r"^- \[ \] \S", section(b, 2, done) or "", re.M):
+        problems.append("## Done when: at least one '- [ ] <check>' line")
     return problems
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", help="path to the docs repo's flow.toml")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    c = sub.add_parser("check"); c.add_argument("body")
+    c = sub.add_parser("check"); c.add_argument("body"); c.add_argument("--root", default=".")
+    c.add_argument("--template", help="the spec template, if not at paths.spec_template under --root")
     args = ap.parse_args(argv)
-    problems = check(Path(args.body).read_text(encoding="utf-8"))
+    conf = flowconf.load(args.config, args.root)
+    tpath = Path(args.template) if args.template else Path(args.root) / conf["paths"]["spec_template"]
+    if not tpath.is_file():
+        print(f"error: no spec template at {tpath}; the docs repo provides it (paths.spec_template)")
+        return 2
+    problems = check(Path(args.body).read_text(encoding="utf-8"), tpath.read_text(encoding="utf-8"))
     for p in problems:
         print(f"- {p}")
     print("ok" if not problems else f"{len(problems)} problem{'s' if len(problems) > 1 else ''}")

@@ -1,2 +1,2 @@
 script = "record-decision/ruling.py"
-args = ["new", "--id", "RUL-3", "--title", "x", "--date", "28 Nov", "--words", "x", "--source", "chat", "--replaces", "RUL-3", "--area", "money/plans-and-prices"]
+args = ["new", "--number", "8", "--title", "x", "--date", "28 Nov", "--area", "money", "--words", "x", "--source", "chat", "--replaces", "RUL-08"]

@@ -79,6 +79,11 @@ def set_field(line, name, value):
     return f"{line[:after_stage]} · **{name}:** {value}{line[after_stage:]}"
 
 
+def stage_num(line):
+    parsed = parse_stage(line)
+    return parsed[0] if parsed else "?"
+
+
 def is_free(working):
     return working is None or working.lower() in {"", "none", "nobody"}
 
@@ -203,10 +208,10 @@ def cmd_claim(args, conf):
     if not is_free(working):
         print(f"ALLOW: already yours ({working})")
         return 0
-    now = args.now or datetime.now().strftime("%d %b %Y %H:%M")
+    now = args.now or datetime.now().astimezone().strftime("%d %b %Y %H:%M %Z")  # agents run in different zones
     print("ALLOW: free, and no claimed job touches the same paths")
     print(f"top line: {set_field(line, 'Working now', f'{me} since {now}')}")
-    print(f"comment: {me} · claimed")
+    print(f"comment: {me} · stage {stage_num(line)} · claimed")
     print("then: assign yourself, write the top line into the body, post the comment, all before the first change")
     return 0
 
@@ -223,13 +228,14 @@ def cmd_release(args, conf):
         print(f"BLOCK: claimed by {working}, not by {me}; only that agent, or the owner, releases it")
         return 1
     print(f"top line: {set_field(line, 'Working now', 'none')}")
-    print(f"comment: {me} · done")
+    print(f"comment: {me} · stage {stage_num(line)} · done")
     return 0
 
 
 # ---------- gates ----------
 
 SHA = r"([0-9a-f]{7,40})"
+SCOPED = re.compile(r"\bonly\b|not an approval|\bpartial|\bexcept\b|\(", re.I)
 
 
 def at_head(sha, head):
@@ -267,16 +273,18 @@ def signed_review(comments, head):
         if not sha:
             h = re.search(rf"^Head reviewed:\s*`?{SHA}", body, re.I | re.M)
             sha = h.group(1) if h else None
-        d = re.search(r"\*\*Decision:\*\*\s*(\w+)|^Verdict:\s*(\w+)", body, re.I | re.M)
-        decision = (d.group(1) or d.group(2)).lower() if d else ""
+        d = re.search(r"\*\*Decision:\*\*\s*(.+)$|^Verdict:\s*(.+)$", body, re.I | re.M)
+        decision = (d.group(1) or d.group(2)).strip() if d else ""
         found = (m.group(1), sha, decision)
     if not found:
         return False, 'no "Reviewer: <bot> · head <sha>" comment'
     bot, sha, decision = found
     if not at_head(sha, head):
         return False, f"{bot}'s review is at head {sha or '(none named)'}, not the current head"
-    if not decision.startswith("approve"):
-        return False, f"{bot} did not approve (decision: {decision or 'none written'})"
+    if not decision.lower().startswith("approve"):
+        return False, f"{bot} did not approve (decision: {decision.split()[0].lower() if decision else 'none written'})"
+    if SCOPED.search(decision):
+        return False, f"{bot}'s approval is scoped (\"{decision[:70]}\"); ask for a full approval, or the owner decides"
     return True, f"{bot}, head {sha}, approve"
 
 
@@ -339,8 +347,14 @@ def ci(rollup, required):
 
 def is_docs_only(pr, conf):
     paths = [f["path"] for f in pr.get("files", [])]
-    exts = tuple(conf["gates"]["docs_files"])
-    code = [p for p in paths if not p.lower().endswith(exts) or p.startswith((".github/", "scripts/", "tools/"))]
+    g = conf["gates"]
+    texts, images, dirs = tuple(g["docs_files"]), tuple(g["image_files"]), tuple(g["image_dirs"])
+
+    def is_doc(p):
+        if p.startswith((".github/", "scripts/", "tools/")):
+            return False
+        return p.lower().endswith(texts) or (p.lower().endswith(images) and ("" in dirs or p.startswith(dirs)))
+    code = [p for p in paths if not is_doc(p)]
     labelled = conf["labels"]["docs_only"] in {lab["name"] for lab in pr.get("labels", [])}
     return (labelled or bool(paths)) and not code, code
 
@@ -357,14 +371,27 @@ def cmd_gates(args, conf):
         checks = [("decision check", decision_check(comments, head)),
                   ("signed review", signed_review(comments, head))]
     else:
-        areas = re.search(r"^\s*`?(?:areas|invalidates):`?\s*\S.*$", pr.get("body", ""), re.M | re.I)
+        areas = re.search(r"^\s*`?areas:`?\s*\S.*$", pr.get("body", ""), re.M | re.I)
+        why = "code PRs carry 'areas: <umbrella>/<area> (<sections>)' or 'areas: none'; invalidates: is for docs PRs"
         checks = [("breaker rounds", breaker_rounds(comments, head, gates_conf["break_rounds_max"])),
                   ("Claude review", claude_review(comments)),
                   ("proof run", proof_run(comments, head)),
-                  ("areas line", (bool(areas), areas.group(0).strip() if areas else "no areas: line in the PR body"))]
-    checks.append(("CI", ci(pr.get("statusCheckRollup", []), gates_conf["ci_required"])))
+                  ("areas line", (bool(areas), areas.group(0).strip() if areas else why))]
+    rollup, local = pr.get("statusCheckRollup", []), (args.local_check or "").strip()
+    if not rollup and local:
+        checks.append(("CI", (True, f"no CI in this repo; its own check ran: {local}")))
+    else:
+        checks.append(("CI", ci(rollup, gates_conf["ci_required"])))
     yes = (args.owner_yes or "").strip()
-    checks.append(("owner's yes", (bool(yes), f'"{yes}"' if yes else "quote the owner's words with --owner-yes")))
+    paths = [f["path"] for f in pr.get("files", [])]
+    rule_files = [p for p in paths if p in gates_conf["owner_yes_paths"]]
+    if yes:
+        checks.append(("owner's yes", (True, f'"{yes}"')))
+    elif gates_conf["owner_yes"] or rule_files:
+        why = f"it changes {rule_files[0]}, which always needs it; " if rule_files else ""
+        checks.append(("owner's yes", (False, f"{why}quote the owner's words with --owner-yes")))
+    else:
+        checks.append(("owner's yes", (True, "not needed: this repo merges on gates")))
     missing = 0
     for name, (ok, why) in checks:
         print(f"- {name}: {'present' if ok else 'MISSING'} ({why})")
@@ -429,6 +456,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("stage"); s.add_argument("issue")
     g = sub.add_parser("gates"); g.add_argument("pr"); g.add_argument("--owner-yes")
+    g.add_argument("--local-check", help="in a repo with no CI: the check you ran and its result")
     c = sub.add_parser("claim"); c.add_argument("issue"); c.add_argument("open_issues", nargs="*")
     c.add_argument("--agent", required=True); c.add_argument("--now", help="date and time for 'since' (default: now)")
     r = sub.add_parser("release"); r.add_argument("issue"); r.add_argument("--agent", required=True)

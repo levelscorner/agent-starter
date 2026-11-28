@@ -1,3 +1,4 @@
+error: ticket skills: kind is 'code' or 'docs'
 error: ticket templates: no 'estimate'
 error: ticket roles: blocker '#25' is neither a ticket key nor a pull request URL
 exit: 1

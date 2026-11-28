@@ -17,10 +17,10 @@ Every skill copied from another project keeps its licence file in its folder. Ve
 | karpathy-coding | adapted from https://github.com/forrestchang/andrej-karpathy-skills | MIT (declared in its README and plugin.json; notice in LICENSE here) | 2c60614 | adapted by us |
 | agent-starter-onboard | ours | MIT (ours) | 1.0 | written by us |
 | agent-starter-status | ours | MIT (ours) | 1.0 | written by us |
-| chotu-flow | ours; wraps the flow around mattpocock/skills (MIT), no text copied | MIT (ours) | 1.0 | written by us |
+| chotu-flow | ours; routes between mattpocock/skills (MIT) and our skills, no text copied | MIT (ours) | 1.0 | written by us |
 | log-talk | ours | MIT (ours) | 1.0 | written by us |
 | record-decision | ours; wraps mattpocock/skills `grilling` and `domain-modeling` (MIT) by name | MIT (ours) | 1.0 | written by us |
-| area-spec | ours; wraps mattpocock/skills `to-spec` (MIT): same sections, our own words | MIT (ours) | 1.0 | written by us |
+| area-spec | ours; wraps mattpocock/skills `to-spec` (MIT) by name; the template is the docs repo's own | MIT (ours) | 1.0 | written by us |
 | area-tickets | ours; wraps mattpocock/skills `to-tickets` (MIT): its slicing rules in our own words | MIT (ours) | 1.0 | written by us |
 | web-quality | adapted from https://github.com/affaan-m/everything-claude-code (rules/web) | MIT (notice in LICENSE here) | 25278e7 | adapted by us |
 

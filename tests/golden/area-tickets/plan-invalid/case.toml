@@ -1,2 +1,2 @@
 script = "area-tickets/tickets.py"
-args = ["plan", "breakdown.json", "--stdout"]
+args = ["plan", "breakdown.json", "--root", "../../fixture-docs", "--stdout"]

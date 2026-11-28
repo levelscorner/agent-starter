@@ -10,10 +10,10 @@ REPO=example-org/docs
 labels=$(gh label list --repo "$REPO" --limit 1000 --json name --jq '.[].name')
 grep -qxF area:how-we-build/docs-system <<<"$labels" || gh label create area:how-we-build/docs-system --repo "$REPO" --description 'Area: How we build › Docs system'
 
-t_templates=$(gh issue create --repo "$REPO" --parent 27 --title 'Issues carry the work: templates and the areas: line' --body-file templates.md --label ready-for-agent --label area:how-we-build/docs-system)
+t_templates=$(gh issue create --repo "$REPO" --parent 27 --title 'Issues carry the work: templates' --body-file templates.md --label ready-for-agent --label area:how-we-build/docs-system)
 t_templates=${t_templates##*/}
 echo 'templates: #'"$t_templates"
-t_roles=$(gh issue create --repo "$REPO" --parent 27 --title 'Who does what: role cards' --body-file roles.md --label ready-for-agent --label area:how-we-build/docs-system)
+t_roles=$(gh issue create --repo "$REPO" --parent 27 --title 'Who does what: claim rules' --body-file roles.md --label ready-for-agent --label area:how-we-build/docs-system)
 t_roles=${t_roles##*/}
 echo 'roles: #'"$t_roles"
 t_skills=$(gh issue create --repo "$REPO" --parent 27 --title 'The flow as skills, part 1' --body-file skills.md --label ready-for-agent --label area:how-we-build/docs-system --blocked-by "$t_templates,$t_roles")
@@ -21,6 +21,8 @@ t_skills=${t_skills##*/}
 echo 'skills: #'"$t_skills"
 ==> templates.md <==
 > **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 7 h · **Touches:** `.github/ISSUE_TEMPLATE/`
+
+<!-- How this issue works: the quote block above is the summary. Claim it before work; release it when done. -->
 
 ## Parent
 
@@ -32,9 +34,9 @@ Issue templates with the stage block.
 
 ## Acceptance criteria
 
-- [ ] a spec template with the nine headings
-- [ ] Definition of done: categories B, T, R apply; every line ticked or `n/a: reason`
-- [ ] The PR's `areas:` line names the area sections it changes
+- [ ] a spec template with the nine sections
+- [ ] Definition of done: categories R apply; every line ticked or `n/a: reason`
+- [ ] The PR's `invalidates:` line names the docs it changes or makes stale
 
 ## Also waits for
 
@@ -42,21 +44,29 @@ Issue templates with the stage block.
 ==> roles.md <==
 > **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** How we build › Docs system · **Type:** HITL · **Estimate:** 1 h · **Touches:** `areas/how-we-build/agents-and-roles/`
 
+<!-- How this issue works: the quote block above is the summary. Claim it before work; release it when done. -->
+
 ## Parent
 
 #27
 
 ## What to build
 
-One role card per agent.
+The claim and lock rules, written once.
 
 ## Acceptance criteria
 
-- [ ] the owner confirms each stage's doer
+- [ ] the owner confirms the rules
 - [ ] Definition of done: categories R apply; every line ticked or `n/a: reason`
-- [ ] The PR's `areas:` line names the area sections it changes
+- [ ] The PR's `invalidates:` line names the docs it changes or makes stale
+
+## Also waits for
+
+none
 ==> skills.md <==
 > **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 8 h · **Touches:** `skills/`, `scripts/check.sh`
+
+<!-- How this issue works: the quote block above is the summary. Claim it before work; release it when done. -->
 
 ## Parent
 
@@ -72,4 +82,8 @@ Five house skills, each with a golden test.
 - [ ] each golden test passes
 - [ ] Definition of done: categories A2, T, R apply; every line ticked or `n/a: reason`
 - [ ] The PR's `areas:` line names the area sections it changes
+
+## Also waits for
+
+none
 exit: 0

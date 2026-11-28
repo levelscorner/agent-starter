@@ -1,0 +1,2 @@
+script = "area-spec/spec.py"
+args = ["check", "body.md", "--root", "."]
