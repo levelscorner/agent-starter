@@ -6,6 +6,10 @@ file, so the skill text is their one home.
   python3 flow.py stage issue.json          # gh issue view N --json number,title,body,labels,state
   python3 flow.py gates pr.json [--owner-yes "words, date"]
                                             # gh pr view N --json number,url,headRefOid,labels,files,body,comments,statusCheckRollup
+  python3 flow.py claim issue.json open-issues.json [...] --agent "Claude Code (session)"
+                                            # before work: is it free, and does any claimed job touch the same files?
+  python3 flow.py release issue.json --agent "Claude Code (session)"
+                                            # on finish: Working now back to none
   python3 flow.py size tiny --touches money
   python3 flow.py lessons                   # every lesson in LESSONS.md has a home in a skill
 """
@@ -13,6 +17,7 @@ import argparse
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ beside a synced skill
@@ -48,12 +53,34 @@ STAGE_RE = re.compile(r"\*\*Stage:\*\*\s*(\d)\s+([A-Za-z]+)((?:\s*·\s*[^·*]+?)
 
 
 def parse_stage(body):
-    first = next((ln for ln in body.splitlines() if "**Stage:**" in ln), "")
-    m = STAGE_RE.search(first)
+    m = STAGE_RE.search(top_line(body))
     if not m:
         return None
     status = m.group(3).strip().lstrip("·").strip().lower()
     return int(m.group(1)), m.group(2), status
+
+
+def top_line(body):
+    return next((ln for ln in body.splitlines() if "**Stage:**" in ln), "")
+
+
+def field(line, name):
+    m = re.search(rf"\*\*{re.escape(name)}:\*\*\s*(.*?)\s*(?= · \*\*|$)", line)
+    return m.group(1).strip() if m else None
+
+
+def set_field(line, name, value):
+    if field(line, name) is not None:
+        return re.sub(rf"(\*\*{re.escape(name)}:\*\*\s*)(.*?)(\s*)(?= · \*\*|$)",
+                      lambda m: m.group(1) + value, line, count=1)
+    after_stage = line.find(" · **", line.find("**Stage:**") + 10)
+    if after_stage < 0:
+        return f"{line} · **{name}:** {value}"
+    return f"{line[:after_stage]} · **{name}:** {value}{line[after_stage:]}"
+
+
+def is_free(working):
+    return working is None or working.lower() in {"", "none", "nobody"}
 
 
 def skill_label(name):
@@ -75,9 +102,11 @@ def cmd_stage(args, conf):
         return 1
     num, name, status = parsed
     kind = "ticket" if "## Parent" in body else "spec" if "## Problem Statement" in body else "other"
+    working = field(top_line(body), "Working now")
     print(f"stage: {num} {name}")
     print(f"status: {status or 'in progress'}")
     print(f"kind: {kind}")
+    print(f"working now: {'none' if is_free(working) else working}")
     if issue.get("state", "OPEN").upper() == "CLOSED":
         print("waits on: nobody")
         print("next: none, the issue is closed; a new change starts again at stage 0")
@@ -96,12 +125,105 @@ def cmd_stage(args, conf):
         return 0
     target = num + 1 if status == "ready" and num < 6 else num
     row = table_[target]
-    doer_key = ["talk", "decide", "spec", "tickets", "build", "ship", "ship"][target]
     print("waits on: nobody")
-    print(f"next: stage {target} {row['name']}")
+    print(f"next: stage {target} {row['name']}, after the claim check (flow.py claim)")
     print(f"skill: {skill_label(row['skill'])}")
     print(f"gate: {row['gate']}")
-    print(f"doer: {conf['doers'].get(doer_key, 'to confirm')}")
+    return 0
+
+
+# ---------- claim and release ----------
+
+def touches(line):
+    """Backticked paths in the Touches: field, and the items named without a path."""
+    value = field(line, "Touches") or ""
+    paths, by_hand = [], []
+    for item in re.split(r",\s*(?![^()]*\))", value):
+        spans = re.findall(r"`([^`]+)`", item)
+        if spans:
+            paths += [re.sub(r"^\./", "", s.strip()).rstrip("/") for s in spans]
+        elif item.strip():
+            by_hand.append(item.strip())
+    return paths, by_hand
+
+
+def overlaps(a, b):
+    return a == b or a.startswith(b + "/") or b.startswith(a + "/")
+
+
+def issue_ref(issue):
+    url = issue.get("url", "")
+    m = re.match(r"https://github\.com/([^/]+/[^/]+)/issues/(\d+)", url)
+    return f"{m.group(1)}#{m.group(2)}" if m else f"#{issue.get('number')}"
+
+
+def load_issues(paths):
+    out = []
+    for p in paths:
+        data = json.loads(Path(p).read_text(encoding="utf-8"))
+        out += data if isinstance(data, list) else [data]
+    return out
+
+
+def cmd_claim(args, conf):
+    issue = load_issues([args.issue])[0]
+    line = top_line(issue.get("body", ""))
+    me, problems = args.agent.strip(), []
+    print(f"issue: {issue_ref(issue)} {issue.get('title', '')}")
+    if not line:
+        print("BLOCK: the body has no stage block; add it first (chotu-flow)")
+        return 1
+    working = field(line, "Working now")
+    if not is_free(working) and not working.startswith(me):
+        problems.append(f"claimed by {working}. Leave it and its files alone until it says done. "
+                        "To take it over, ask on the issue; only the owner's yes, quoted in the takeover comment, frees it")
+    mine, by_hand = touches(line)
+    if not mine:
+        problems.append("no Touches: paths in the top block; add the files and folders this job will change, in backticks")
+    for other in load_issues(args.open_issues):
+        same = other.get("number") == issue.get("number") and (
+            not other.get("url") or not issue.get("url") or other["url"] == issue["url"])
+        if same or other.get("state", "OPEN").upper() == "CLOSED":
+            continue
+        oline = top_line(other.get("body", ""))
+        owner = field(oline, "Working now")
+        if is_free(owner) or owner.startswith(me):
+            continue
+        theirs, _ = touches(oline)
+        hits = sorted({b for a in mine for b in theirs if overlaps(a, b)})
+        if hits:
+            problems.append(f"{issue_ref(other)} is claimed by {owner} and touches {', '.join(hits)}; wait for its done")
+    for item in by_hand:
+        print(f"check by hand: Touches names \"{item}\" without a path")
+    if problems:
+        for p in problems:
+            print(f"- {p}")
+        print(f"BLOCK: {len(problems)} problem{'s' if len(problems) > 1 else ''}")
+        return 1
+    if not is_free(working):
+        print(f"ALLOW: already yours ({working})")
+        return 0
+    now = args.now or datetime.now().strftime("%d %b %Y %H:%M")
+    print("ALLOW: free, and no claimed job touches the same paths")
+    print(f"top line: {set_field(line, 'Working now', f'{me} since {now}')}")
+    print(f"comment: {me} · claimed")
+    print("then: assign yourself, write the top line into the body, post the comment, all before the first change")
+    return 0
+
+
+def cmd_release(args, conf):
+    issue = load_issues([args.issue])[0]
+    line = top_line(issue.get("body", ""))
+    me = args.agent.strip()
+    working = field(line, "Working now")
+    print(f"issue: {issue_ref(issue)} {issue.get('title', '')}")
+    if is_free(working):
+        print("note: Working now already says none")
+    elif not working.startswith(me):
+        print(f"BLOCK: claimed by {working}, not by {me}; only that agent, or the owner, releases it")
+        return 1
+    print(f"top line: {set_field(line, 'Working now', 'none')}")
+    print(f"comment: {me} · done")
     return 0
 
 
@@ -307,11 +429,15 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("stage"); s.add_argument("issue")
     g = sub.add_parser("gates"); g.add_argument("pr"); g.add_argument("--owner-yes")
+    c = sub.add_parser("claim"); c.add_argument("issue"); c.add_argument("open_issues", nargs="*")
+    c.add_argument("--agent", required=True); c.add_argument("--now", help="date and time for 'since' (default: now)")
+    r = sub.add_parser("release"); r.add_argument("issue"); r.add_argument("--agent", required=True)
     z = sub.add_parser("size"); z.add_argument("size"); z.add_argument("--touches")
     sub.add_parser("lessons")
     args = ap.parse_args(argv)
     conf = flowconf.load(args.config)
-    return {"stage": cmd_stage, "gates": cmd_gates, "size": cmd_size, "lessons": cmd_lessons}[args.cmd](args, conf)
+    return {"stage": cmd_stage, "gates": cmd_gates, "claim": cmd_claim, "release": cmd_release,
+            "size": cmd_size, "lessons": cmd_lessons}[args.cmd](args, conf)
 
 
 if __name__ == "__main__":

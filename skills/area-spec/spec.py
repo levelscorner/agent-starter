@@ -28,6 +28,8 @@ def check(text):
     first = text.lstrip().splitlines()[0] if text.strip() else ""
     if not re.match(r"^> \*\*Stage:\*\* [2-6] [A-Z]", first):
         problems.append("first line: the stage block, '> **Stage:** 2 Spec · ...'")
+    elif "**Working now:**" not in first:
+        problems.append("stage block: no '**Working now:**' field (a name since a date, or none)")
     headings = re.findall(r"^## (.+)$", text, re.M)
     for want in REQUIRED:
         if not any(h.startswith(want) for h in headings):

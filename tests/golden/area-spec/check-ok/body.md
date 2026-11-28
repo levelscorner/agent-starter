@@ -1,4 +1,4 @@
-> **Stage:** 2 Spec · waiting on the owner · **Area:** Money › Plans and prices · **Size:** Medium
+> **Stage:** 2 Spec · waiting on the owner · **Working now:** none · **Area:** Money › Plans and prices · **Size:** Medium
 
 ## Problem Statement
 

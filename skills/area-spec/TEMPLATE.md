@@ -3,7 +3,7 @@
 The body of a spec issue, in this order. `spec.py check` reads these headings. A section that does not apply says "None, because ..." in one line; it is never left out.
 
 ```markdown
-> **Stage:** 2 Spec · waiting on the owner · **Area:** <Umbrella › Area> · **Size:** <Medium | Large> · **Next:** the owner approves
+> **Stage:** 2 Spec · waiting on the owner · **Working now:** none · **Area:** <Umbrella › Area> · **Size:** <Medium | Large> · **Next:** the owner approves
 
 ## Problem Statement
 

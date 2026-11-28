@@ -1,0 +1,3 @@
+issue: example-org/docs#36 a ticket
+BLOCK: claimed by Claude Code (ticket9) since 28 Nov 2026 20:15, not by Grok bot (cursor); only that agent, or the owner, releases it
+exit: 1

@@ -27,17 +27,17 @@ A skill that is not installed yet: do its row by hand, from this table and the r
 
 ## Which stage am I in
 
-1. Read the issue body, not its comments: `gh issue view <n> --json number,title,body,labels,state > issue.json`. The body's top block is the summary; comments are the history.
+1. Read the issue body, not its comments: `gh issue view <n> --json number,title,body,labels,state,url > issue.json`. The body's top block is the summary; comments are the history.
 2. Run `python3 <this skill's folder>/flow.py stage issue.json`. It prints the stage, its status, who it waits on, the next skill and that stage's gate.
-3. Done when you are running the printed skill, or you have pinged whoever it waits on with the issue link.
+3. Done when you have claimed the job (below) and are running the printed skill, or you have pinged whoever it waits on with the issue link.
 
 The **stage block** is the first line of every flow issue body. Whoever changes the state rewrites it:
 
 ```
-> **Stage:** 3 Tickets · ready · **Area:** Umbrella › Area · **Type:** AFK · **Estimate:** 8 h
+> **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** Umbrella › Area · **Type:** AFK · **Estimate:** 8 h · **Touches:** `scripts/check.sh`, `skills/`
 ```
 
-Status, the words after the stage name: `ready` (this stage's gate passed), `waiting on the owner`, `blocked`, `draft ready` (local work done, waiting on its gates); none, `draft started` or anything else means work in progress. The `labels.waiting_on_owner` label means waiting on the owner, whatever the status says.
+The `**Working now:**` field says who holds the job, or `none`; `**Touches:**` lists its paths. Status, the words after the stage name: `ready` (this stage's gate passed), `waiting on the owner`, `blocked`, `draft ready` (local work done, waiting on its gates); none, `draft started` or anything else means work in progress. The `labels.waiting_on_owner` label means waiting on the owner, whatever the status says.
 
 ## Size: which path
 
@@ -50,13 +50,26 @@ Status, the words after the stage name: `ready` (this stage's gate passed), `wai
 
 Money, safety and personal data are never Tiny. `python3 flow.py size tiny --touches money` prints the path such a change must take.
 
+## Claim before work, release when done
+
+There are no fixed roles: any agent may do any job it claims. All agents may share one GitHub login, so the claim lives in the top block, not in the assignee.
+
+1. **Check.** Get the issue and every open issue in the repos this job touches (`repos` in the config), each as JSON with `number,title,body,state,url`: `gh issue list --repo <repo> --state open --limit 500 --json number,title,body,state,url > open-<repo>.json`.
+2. **Claim.** `python3 <this skill's folder>/flow.py claim issue.json open-*.json --agent "<agent> (<session>)"`. ALLOW prints the new top line (`Working now: <agent> since <date time>`) and the comment. Assign yourself, write that line into the body, and post `<agent> (<session>) · claimed`, all before the first change. A board field that mirrors Working now gets the same value.
+3. **Release.** On finishing: `python3 flow.py release issue.json --agent "<agent> (<session>)"`, write its top line (`Working now: none`) into the body, and post `<agent> (<session>) · done`.
+
+The **lock**: each ticket's top block lists `Touches:`, the files and folders it changes, in backticks. A claimed job, and every path another claimed job lists, stay untouched until that job says done. BLOCK names the job in the way.
+
+A claim never expires by time. To take over a quiet claim, ask on its issue; take it only after the owner's yes, quoted in the takeover comment.
+
 ## Talking on issues
 
-- Claim before work: assign yourself. A bot with no GitHub user of its own adds a `claimed:<bot>` label and a comment.
 - Every comment starts with one line: `<agent> (<session>) · stage <n> · <what changed>`.
 - Whoever changes the state rewrites the body's top block; the history goes in comments.
 - Messages only ping: "see <issue or PR link>". A review request goes on the PR first, then the ping.
 - Before filing a gap or a bug, search for an owner: an open issue or PR that already covers it gets a link, not a new issue.
+- Every open PR links its issue, so lists generated from issues reach it.
+- Titles name the change, never a number that may change.
 - Close with a resolution comment: the answer in 3 to 5 lines, the text the area page folds in.
 - Secrets and personal data stay out of issues.
 - Code work lives in its code repo; decisions and docs-only work in the docs repo.
@@ -72,7 +85,9 @@ Run it before merging anything, and before telling the owner a PR is ready.
 The gates:
 
 - **Docs-only PR:** a decision check at this head (`Breaker: <bot> · decision check · head <sha>`, saying "no mismatch"); then a signed review approving at this head (`Reviewer: <bot> · head <sha>`, then `**Decision:** approve`), asked for by a comment on the PR, from a bot that did not write or dispatch it; CI green; the owner's yes.
-- **Code PR:** breaker rounds (`Breaker: <bot> · round <n> · head <sha>`), clean at this head or `gates.break_rounds_max` rounds done, then one last fix push; at least one review by a Claude agent; a proof run in the sandbox at this head (`Proof run: sandbox · head <sha> · pass`); an `areas:` line in the body; CI green; the owner's yes.
+- **Code PR:** breaker rounds (`Breaker: <bot> · round <n> · head <sha>`), clean at this head or `gates.break_rounds_max` rounds done, then one last fix push; at least one review by a Claude agent (any agent may break it); a proof run in the sandbox at this head (`Proof run: sandbox · head <sha> · pass`); an `areas:` line in the body; CI green; the owner's yes.
+
+In a public repo, `gates.merge_flags` adds `--author-email <noreply address>`, so the merge commit carries no personal email.
 
 A PR is docs-only when every changed file has an extension in `gates.docs_files` and none sits under `.github/`, `scripts/` or `tools/`; anything else gets the code gates, whatever its labels say.
 
@@ -80,15 +95,16 @@ A gate passed at an older head is missing: re-read every review and every blocki
 
 ## Build and ship until their skills exist
 
+- Cut a branch from the repo's default branch, which is not always `main`.
 - A draft can be built before its blocker merges: `git merge-tree --write-tree HEAD <blocker head>` shows conflicts without touching the tree.
 - Run the docs repo's own checks (`commands.check` in the config) on the area page before calling the page done. A generic router may suggest another test runner; run these.
 - Choose a file format by its reason, and check the CI runtime has a reader for it before fixing it.
 - The sync line in the state file (`paths.state`) is written after the merge, never before: many open PRs edit that file. A ticket with no docs PR of its own puts its line in the next docs PR and says where it went.
 - "Ship" means deployed and every "Done when" check passing on the live app, not "all PRs merged".
 
-## Doer
+## Who does what
 
-Any agent may run any stage once it has claimed the issue; others wait until it is done. `doers.<stage>` in the config names the usual doer; while it says "to confirm", run a stage only when the owner or the session that started you asked for it, and name yourself in the stage comment. The owner alone rules, approves specs and breakdowns, and merges.
+Anyone does any work, after claiming it. The owner alone rules, approves specs and breakdowns, and merges.
 
 ## Lessons
 

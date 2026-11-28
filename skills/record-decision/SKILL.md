@@ -14,7 +14,7 @@ The owner rules; the agent writes it down where it is found again: a **ruling** 
 - The glossary is the docs repo's index and area pages, not a repo-local `GLOSSARY.md`.
 - The record is one docs PR with a decision check, merged the same day.
 
-**Doer:** `doers.decide` in the config (to confirm). A ruling comes only from the owner's own words.
+**Who:** the owner rules; any agent writes it down, after claiming the issue if there is one (`chotu-flow`). A ruling comes only from the owner's own words.
 
 ## Steps
 

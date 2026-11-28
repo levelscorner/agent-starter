@@ -2,6 +2,7 @@ issue: #40 Spec: one price list
 stage: 2 Spec
 status: in progress
 kind: spec
+working now: none
 waits on: the owner
 next: ping the owner with the issue link, nothing more; the gate is: the owner approves the spec
 exit: 0

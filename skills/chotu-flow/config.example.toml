@@ -32,12 +32,3 @@ break_rounds_max = 2             # code PRs: at most this many breaker rounds, t
 merge_flags = "--squash"         # how the owner's merge command is printed
 # A PR is docs-only when every file ends with one of these and none is under .github/, scripts/ or tools/.
 docs_files = [".md", ".mdx", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"]
-
-[doers]                          # who runs each stage; "to confirm" until the role cards are decided
-talk = "to confirm"
-decide = "to confirm"
-spec = "to confirm"
-tickets = "to confirm"
-build = "to confirm"
-ship = "to confirm"
-merge = "the owner"

@@ -31,3 +31,17 @@ Format: `- **L<n>** <stage>. <lesson> → \`<skill>\`: "<phrase>"`
 - **L25** Build. Every bot posts under one GitHub login, so a login cannot prove who said yes. The owner's yes is the owner's quoted words. → `chotu-flow`: "never inferred from a login"
 - **L26** Build. The first real signed review used `Verdict:` and `Head reviewed:` lines instead of the documented shape. The gates check reads both; the skill teaches one. → `chotu-flow`: "**Decision:** approve"
 - **L27** Build. The sandbox proof run had no comment format, so no check could see it. The skill names one. → `chotu-flow`: "Proof run: sandbox"
+- **L28** Claim. Tickets were assigned while their top block still said "ready", and the field had two names. A claim is one step: assign, top line, comment, before any change. → `chotu-flow`: "all before the first change"
+- **L29** Claim. All agents share one GitHub login, so the assignee cannot show who is working; the owner ruled there are no fixed roles. The claim lives in the top block, with a lock on the paths the job touches. → `chotu-flow`: "There are no fixed roles"
+- **L30** Claim. A quiet claim is never taken over by time; another agent asks on the issue and takes it only with the owner's quoted yes. → `chotu-flow`: "never expires by time"
+- **L31** Tickets. An area label was made before its area page existed. The label comes from the area page's header. → `area-tickets`: "area page's `area:` value"
+- **L32** Tickets. Generated lists quote issue titles, so a number in a title goes stale on the area page. → `area-tickets`: "never a number that may change"
+- **L33** Any. A PR cannot carry an area label into a list generated from issues; every open PR links its issue. → `chotu-flow`: "Every open PR links its issue"
+- **L34** Build. A code repo's default branch was not `main`, and a brief named `main`. → `chotu-flow`: "default branch"
+- **L35** Tickets. Cross-repo sub-issues and blocking links both work, so one docs-repo spec can hold code-repo tickets. → `area-tickets`: "across repos"
+- **L36** Build. Under the playbook's file rule, a docs PR that ships a visual page is a code PR; which files count as docs is a setting until the owner decides. → `chotu-flow`: "gates.docs_files"
+- **L37** Any. Stage words drift between bodies; four words are fixed and anything else reads as work in progress. → `chotu-flow`: "anything else means work in progress"
+- **L38** Build. A merge into a public repo stamped a personal email on its commit. → `chotu-flow`: "--author-email"
+- **L39** Build. The owner ruled that every code PR gets at least one Claude review; any agent may break it. → `chotu-flow`: "at least one review by a Claude agent"
+
+Not for these skills: the board lessons from the issues-board ticket (which board settings the API can change, how its filters are named, how fast the to-do generator runs) belong in the board's own docs.

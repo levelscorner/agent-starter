@@ -1,4 +1,4 @@
-**Stage:** 2 Spec · **Area:** Money › Plans and prices · **Size:** Medium
+**Stage:** 2 Spec · **Working now:** none · **Area:** Money › Plans and prices · **Size:** Medium
 
 ## Problem Statement
 

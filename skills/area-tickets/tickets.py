@@ -7,8 +7,8 @@ Standard library only, Python 3.11+. Settings come from the docs repo's docs/age
   python3 tickets.py plan breakdown.json --stdout         # prints the same files, for review
 
 breakdown.json:
-  {"repo": "OWNER/REPO", "parent": 12, "area": "docs-system", "area_name": "How we build › Docs system",
-   "tickets": [{"key": "t1", "title": "...", "type": "AFK", "estimate": "3 h", "dod": ["T", "R"],
+  {"repo": "OWNER/REPO", "parent": 12, "area": "how-we-build/docs-system", "area_name": "How we build › Docs system",
+   "tickets": [{"key": "t1", "title": "...", "type": "AFK", "estimate": "3 h", "dod": ["T", "R"], "touches": ["scripts/x.py"],
                 "what": "...", "criteria": ["..."], "blocked_by": ["t0", "https://github.com/o/r/pull/7"]}]}
 """
 import argparse
@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "chotu-flow"))
 import flowconf  # noqa: E402
 
 PR_RE = re.compile(r"^https://github\.com/[^/]+/[^/]+/pull/\d+$")
-FIELDS = ("key", "title", "type", "estimate", "dod", "what", "criteria")
+FIELDS = ("key", "title", "type", "estimate", "dod", "touches", "what", "criteria")
 
 
 def var(key):
@@ -76,7 +76,9 @@ def order(tickets):
 
 
 def body(t, plan, conf):
-    lines = [f"> **Stage:** 3 Tickets · ready · **Area:** {plan['area_name']} · **Type:** {t['type']} · **Estimate:** {t['estimate']}",
+    paths = ", ".join(f"`{p}`" for p in t["touches"])
+    lines = [f"> **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** {plan['area_name']} · "
+             f"**Type:** {t['type']} · **Estimate:** {t['estimate']} · **Touches:** {paths}",
              "", "## Parent", "", ref(plan["parent"]), "", "## What to build", "", t["what"], "",
              "## Acceptance criteria", ""]
     lines += [f"- [ ] {c}" for c in t["criteria"]]

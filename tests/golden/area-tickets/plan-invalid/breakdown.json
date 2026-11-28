@@ -1,7 +1,7 @@
 {
   "repo": "example-org/docs",
   "parent": 27,
-  "area": "docs-system",
+  "area": "how-we-build/docs-system",
   "area_name": "How we build › Docs system",
   "tickets": [
     {
@@ -13,6 +13,10 @@
         "A2",
         "T",
         "R"
+      ],
+      "touches": [
+        "skills/",
+        "scripts/check.sh"
       ],
       "what": "Five house skills, each with a golden test.",
       "criteria": [
@@ -33,6 +37,9 @@
         "T",
         "R"
       ],
+      "touches": [
+        ".github/ISSUE_TEMPLATE/"
+      ],
       "what": "Issue templates with the stage block.",
       "criteria": [
         "a spec template with the nine headings"
@@ -48,6 +55,9 @@
       "estimate": "1 h",
       "dod": [
         "R"
+      ],
+      "touches": [
+        "areas/how-we-build/agents-and-roles/"
       ],
       "what": "One role card per agent.",
       "criteria": [

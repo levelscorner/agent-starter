@@ -2,9 +2,9 @@ issue: #41 Decide: yearly credits
 stage: 1 Decide
 status: ready
 kind: other
+working now: none
 waits on: nobody
-next: stage 2 Spec
+next: stage 2 Spec, after the claim check (flow.py claim)
 skill: area-spec
 gate: the owner approves the spec
-doer: to confirm
 exit: 0

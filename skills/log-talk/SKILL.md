@@ -9,7 +9,7 @@ A talk is written down before anything is decided: three lines in the day's log,
 
 **Wraps:** nothing in Matt Pocock's set. His `grill-with-docs` may run during the talk; this skill runs after it. **Where ours differs:** `grill-with-docs` writes the glossary and ADRs as it goes; here a talk only writes the log, and every decision goes through `record-decision` so it gets a ruling and a `replaces:` link.
 
-**Doer:** `doers.talk` in the config (to confirm).
+**Who:** any agent or bot that heard the talk. Logging claims nothing.
 
 ## Steps
 

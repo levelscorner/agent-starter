@@ -10,13 +10,13 @@ One spec issue per change, written as a **diff of the area page**: each of the a
 **Wraps:** Matt Pocock's `to-spec`. It is user-only (`disable-model-invocation`), so an agent cannot call it; this skill is self-contained and keeps its template. **Where ours differs:**
 
 - Adds a stage block, "Decisions so far", a "Changes by section" table (Now plus the nine sections, today → after), "Done when" (the epic's acceptance test), "Gates" and "Open questions for the owner".
-- Labels: the `labels.waiting_on_owner` label and `area:<name>` until the owner approves; `to-spec` applies `ready-for-agent` at once.
+- Labels: the `labels.waiting_on_owner` label and the area label (`labels.area_prefix` plus the area page's `area:` value) until the owner approves; `to-spec` applies `ready-for-agent` at once.
 - File and folder names appear when the name is itself a decision; `to-spec` leaves paths out.
 - The seams go in the spec as "Seams to confirm with the owner" instead of a separate question first.
 - One decision check on the spec before the owner reads it.
 - Code work's spec lives in its code repo; decisions and docs-only work in the docs repo.
 
-**Doer:** `doers.spec` in the config (to confirm). The owner approves.
+**Who:** any agent, after claiming (`chotu-flow`). The owner approves.
 
 ## Steps
 
@@ -24,7 +24,7 @@ One spec issue per change, written as a **diff of the area page**: each of the a
 2. **Read the decisions.** The rulings and the owner's words that this spec carries go in "Decisions so far", quoted, with dates.
 3. **Write the body** from [TEMPLATE.md](TEMPLATE.md): user stories until every actor's need is covered; every row of the changes table filled ("no change", or "None, because ..."); "Done when" as checks on the live app.
 4. **Check.** `python3 <this skill's folder>/spec.py check body.md` prints `ok`.
-5. **Publish.** Create the `area:<name>` label if the repo lacks it, then `gh issue create --repo <repo> --title "Spec: <the outcome>" --body-file body.md --label <labels.waiting_on_owner> --label area:<name>`. Comment `<agent> (<session>) · stage 2 · spec published`.
+5. **Publish.** Create the area label if the repo lacks it, then `gh issue create --repo <repo> --title "Spec: <the outcome>" --body-file body.md --label <labels.waiting_on_owner> --label <area label>`. Comment `<agent> (<session>) · stage 2 · spec published`.
 6. **Ask.** Request the decision check in a comment on the issue, then ping the owner with the link.
 
 Done when the spec issue exists, `spec.py check` passes on its body, the decision check is asked for on the issue, and the owner is pinged.
