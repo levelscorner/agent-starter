@@ -1,0 +1,3 @@
+--- stderr
+error: --agent is '<agent> (<session>)', for example 'Claude Code (ticket9)'; got 'Claude Code'
+exit: 1

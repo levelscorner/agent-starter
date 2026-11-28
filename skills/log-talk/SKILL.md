@@ -27,6 +27,10 @@ A talk is written down before anything is decided: three lines in the day's log,
 
 Done when the entry is in the day's log, `talk.py check` prints ok, and the log change is in the day's docs PR.
 
+## With the shared docs rule's inbox
+
+The shared docs rule (`how-we-write-docs`) puts each discussion in one inbox line. In a docs repo with area pages, this day log is that inbox: point `paths.log` at it. Each entry carries the rule's fields: the time and source on line 1, the kind in the outcome (decision needed is a question, ruled is a decision, no decision is a fact), and the area as the topic. The weekly digest reads it.
+
 ## When the log does not exist yet
 
 Until the docs repo has its log folder, the talk is a comment on its spec issue: first line `<agent> (<session>) · stage 0 (talk) · <topic>`, then the same three lines.

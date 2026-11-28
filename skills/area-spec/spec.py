@@ -67,7 +67,8 @@ def check(body, template):
             if not re.search(rf"^- \*\*{side}:\*\*\s*\S", part, re.M):
                 problems.append(f"{CHANGES} › {w}: '{side}' is empty (write 'No change.' or 'None, because ...')")
     stories = section(b, 2, "User Stories")
-    if stories is not None and (not re.search(r"^\d+\. As an? ", stories, re.M) or "..." in stories):
+    if stories is not None and (not re.search(r"^\d+\. As an? ", stories, re.M)
+                                or re.search(r"I want \.\.\.,? so that \.\.\.", stories)):
         problems.append("## User Stories: numbered 'As a <who>, I want <what>, so that <why>' lines, filled in")
     done = next((h for h in have if h.startswith("Done when")), None)
     if done and not re.search(r"^- \[ \] \S", section(b, 2, done) or "", re.M):

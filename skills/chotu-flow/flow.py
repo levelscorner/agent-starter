@@ -84,6 +84,17 @@ def stage_num(line):
     return parsed[0] if parsed else "?"
 
 
+def holder(working):
+    """The agent in a Working now value, without its 'since <date>' part."""
+    return re.split(r"\s+since\s+", working.strip(), maxsplit=1)[0].strip()
+
+
+def check_agent(me):
+    if not re.fullmatch(r".+ \([^()]+\)", me.strip()):
+        sys.exit(f"error: --agent is '<agent> (<session>)', for example 'Claude Code (ticket9)'; got '{me}'")
+    return me.strip()
+
+
 def is_free(working):
     return working is None or working.lower() in {"", "none", "nobody"}
 
@@ -139,17 +150,27 @@ def cmd_stage(args, conf):
 
 # ---------- claim and release ----------
 
+def norm_path(p):
+    """Lower case, no leading ./, and a trailing /, * or ** read as the folder itself."""
+    p = re.sub(r"^\./", "", p.strip()).lower()
+    return re.sub(r"(/\*\*|/\*|\*\*|\*|/)+$", "", p)
+
+
 def touches(line):
-    """Backticked paths in the Touches: field, and the items named without a path."""
+    """Backticked paths in the Touches: field, the items named without a path, and refused globs."""
     value = field(line, "Touches") or ""
-    paths, by_hand = [], []
+    paths, by_hand, globs = [], [], []
     for item in re.split(r",\s*(?![^()]*\))", value):
         spans = re.findall(r"`([^`]+)`", item)
-        if spans:
-            paths += [re.sub(r"^\./", "", s.strip()).rstrip("/") for s in spans]
-        elif item.strip():
+        if not spans and item.strip():
             by_hand.append(item.strip())
-    return paths, by_hand
+        for s in spans:
+            p = norm_path(s)
+            if re.search(r"[*?\[]", p):
+                globs.append(s.strip())
+            else:
+                paths.append((p, s.strip().rstrip("/*")))
+    return paths, by_hand, globs
 
 
 def overlaps(a, b):
@@ -173,18 +194,20 @@ def load_issues(paths):
 def cmd_claim(args, conf):
     issue = load_issues([args.issue])[0]
     line = top_line(issue.get("body", ""))
-    me, problems = args.agent.strip(), []
+    me, problems = check_agent(args.agent), []
     print(f"issue: {issue_ref(issue)} {issue.get('title', '')}")
     if not line:
         print("BLOCK: the body has no stage block; add it first (chotu-flow)")
         return 1
     working = field(line, "Working now")
-    if not is_free(working) and not working.startswith(me):
+    if not is_free(working) and holder(working) != me:
         problems.append(f"claimed by {working}. Leave it and its files alone until it says done. "
                         f"To take it over, ask on the issue and through {conf['owner']['channel']}; "
                         "only the owner's yes, quoted in the takeover comment, frees it")
-    mine, by_hand = touches(line)
-    if not mine:
+    mine, by_hand, globs = touches(line)
+    for g in globs:
+        problems.append(f"Touches path '{g}' uses a pattern; name the file or folder instead (a trailing * means the folder)")
+    if not mine and not globs:
         problems.append("no Touches: paths in the top block; add the files and folders this job will change, in backticks")
     for other in load_issues(args.open_issues):
         same = other.get("number") == issue.get("number") and (
@@ -193,10 +216,10 @@ def cmd_claim(args, conf):
             continue
         oline = top_line(other.get("body", ""))
         owner = field(oline, "Working now")
-        if is_free(owner) or owner.startswith(me):
+        if is_free(owner) or holder(owner) == me:
             continue
-        theirs, _ = touches(oline)
-        hits = sorted({b for a in mine for b in theirs if overlaps(a, b)})
+        theirs, _, _ = touches(oline)
+        hits = sorted({raw for a, _ in mine for b, raw in theirs if overlaps(a, b)})
         if hits:
             problems.append(f"{issue_ref(other)} is claimed by {owner} and touches {', '.join(hits)}; wait for its done")
     for item in by_hand:
@@ -220,12 +243,12 @@ def cmd_claim(args, conf):
 def cmd_release(args, conf):
     issue = load_issues([args.issue])[0]
     line = top_line(issue.get("body", ""))
-    me = args.agent.strip()
+    me = check_agent(args.agent)
     working = field(line, "Working now")
     print(f"issue: {issue_ref(issue)} {issue.get('title', '')}")
     if is_free(working):
         print("note: Working now already says none")
-    elif not working.startswith(me):
+    elif holder(working) != me:
         print(f"BLOCK: claimed by {working}, not by {me}; only that agent, or the owner, releases it")
         return 1
     print(f"top line: {set_field(line, 'Working now', 'none')}")
@@ -236,7 +259,6 @@ def cmd_release(args, conf):
 # ---------- gates ----------
 
 SHA = r"([0-9a-f]{7,40})"
-SCOPED = re.compile(r"\bonly\b|not an approval|\bpartial|\bexcept\b|\(", re.I)
 
 
 def gates_owner(conf):
@@ -288,8 +310,9 @@ def signed_review(comments, head):
         return False, f"{bot}'s review is at head {sha or '(none named)'}, not the current head"
     if not decision.lower().startswith("approve"):
         return False, f"{bot} did not approve (decision: {decision.split()[0].lower() if decision else 'none written'})"
-    if SCOPED.search(decision):
-        return False, f"{bot}'s approval is scoped (\"{decision[:70]}\"); ask for a full approval, or the owner decides"
+    if not re.fullmatch(r"approved?\.?", decision.strip(), re.I):
+        return False, (f"{bot}'s approval carries a condition or a scope (\"{decision[:70]}\"); only a bare "
+                       "'approve' counts: ask for one, or the owner decides")
     return True, f"{bot}, head {sha}, approve"
 
 
@@ -307,7 +330,8 @@ def breaker_rounds(comments, head, rounds_max):
     if all(at_head(r[2], head) and r[3] for r in last):
         return True, f"round {top} clean at this head"
     if top >= rounds_max:
-        return True, f"{top} rounds done (the most allowed); what is left goes to the owner"
+        return True, (f"{top} rounds done (the most allowed), even if findings are open; the last fix push answers "
+                      "each one on the PR, and an unanswered one goes to the owner")
     return False, f"round {top} is not clean at this head; round {top + 1} at the current head"
 
 

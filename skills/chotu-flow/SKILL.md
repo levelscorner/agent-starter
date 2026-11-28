@@ -61,7 +61,9 @@ There are no fixed roles: any agent may do any job it claims. All agents may sha
 2. **Claim.** `python3 <this skill's folder>/flow.py claim issue.json open-*.json --agent "<agent> (<session>)"`. ALLOW prints the new top line (`Working now: <agent> since <date time>`) and the comment. Assign yourself, write that line into the body, and post `<agent> (<session>) · stage <n> · claimed`, all before the first change. A board field that mirrors Working now gets the same value.
 3. **Release.** On finishing: `python3 flow.py release issue.json --agent "<agent> (<session>)"`, write its top line (`Working now: none`) into the body, and post `<agent> (<session>) · stage <n> · done`, in the same step.
 
-The **lock**: each ticket's top block lists `Touches:`, the files and folders it changes, in backticks. A claimed job, and every path another claimed job lists, stay untouched until that job says done. BLOCK names the job in the way.
+`--agent` is the full `<agent> (<session>)`; a claim is yours only when that whole name matches.
+
+The **lock**: each ticket's top block lists `Touches:`, the files and folders it changes, in backticks. Paths compare without case, a trailing `*` or `**` means the folder, and any other pattern is refused. A claimed job, and every path another claimed job lists, stay untouched until that job says done. BLOCK names the job in the way.
 
 A claim never expires by time. To take over a quiet claim, ask on its issue and through `owner.channel`; take it only after the owner's yes, quoted in the takeover comment.
 
@@ -93,8 +95,8 @@ Run it before merging anything, and before telling the owner a PR is ready.
 
 The gates:
 
-- **Docs-only PR:** a decision check at this head (`Breaker: <bot> · decision check · head <sha>`, saying "no mismatch"); then a signed review approving at this head (`Reviewer: <bot> · head <sha>`, then `**Decision:** approve`), asked for by a review request on the PR, from a bot that did not write or dispatch it; CI green. An approval with a scope ("only", "except", "not an approval of ...", a bracket) is not an approval. Docs PRs keep their `invalidates:` line.
-- **Code PR:** breaker rounds (`Breaker: <bot> · round <n> · head <sha>`), clean at this head or `gates.break_rounds_max` rounds done, then one last fix push; at least one review by a Claude agent (any agent may break it); a proof run in the sandbox at this head (`Proof run: sandbox · head <sha> · pass`); the line `areas: <umbrella>/<area> (<sections>)` or `areas: none` in the body; CI green.
+- **Docs-only PR:** a decision check at this head (`Breaker: <bot> · decision check · head <sha>`, saying "no mismatch"); then a signed review approving at this head (`Reviewer: <bot> · head <sha>`, then `**Decision:** approve`), asked for by a review request on the PR, from a bot that did not write or dispatch it; CI green. An approval with a scope or a condition ("only", "once", "unless", "pending", "but", a bracket) is not an approval: only a bare `approve` counts. Docs PRs keep their `invalidates:` line.
+- **Code PR:** breaker rounds (`Breaker: <bot> · round <n> · head <sha>`), clean at this head or `gates.break_rounds_max` rounds done, then one last fix push; at least one review by a Claude agent, whose `Breaker:` or `Reviewer:` line names it (any agent may break it); a proof run in the sandbox at this head (`Proof run: sandbox · head <sha> · pass`); the line `areas: <umbrella>/<area> (<sections>)` or `areas: none` in the body; CI green. After the last allowed round the gate passes even with findings open, so the last fix push answers each finding on the PR, and an unanswered one goes to the owner through `owner.channel`.
 - **The owner's yes:** needed unless the docs repo merges on gates (`gates.owner_yes = false`). A PR that changes a file in `gates.owner_yes_paths`, such as the merge rules, always needs it.
 
 In a public repo, `gates.merge_flags` adds `--author-email <noreply address>`, so the merge commit carries no personal email.
@@ -109,7 +111,7 @@ A gate passed at an older head is missing: re-read every review and every blocki
 - A draft can be built before its blocker merges: `git merge-tree --write-tree HEAD <blocker head>` shows conflicts without touching the tree.
 - Run the docs repo's own checks (`commands.check` in the config) on the area page before calling the page done. A generic router may suggest another test runner; run these.
 - Choose a file format by its reason, and check the CI runtime has a reader for it before fixing it.
-- The sync line in the state file (`paths.state`) is written after the merge, never before: many open PRs edit that file. A ticket with no docs PR of its own puts its line in the next docs PR and says where it went.
+- The sync line in the state file (`paths.state`) is written after the merge, never before: many open PRs edit that file. It records a merge, not a decision; under the shared docs rule, decisions reach the state file only through the owner's approved digest. A ticket with no docs PR of its own puts its line in the next docs PR and says where it went.
 - "Ship" means deployed and every "Done when" check passing on the live app, not "all PRs merged".
 
 ## Who does what

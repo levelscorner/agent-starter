@@ -5,7 +5,7 @@ front matter number:, date:, status: (stands or replaced), area:, replaces:, rep
 Settings come from the docs repo's docs/agents/flow.toml (defaults: chotu-flow/config.example.toml).
 
   python3 ruling.py next --root <docs repo>
-  python3 ruling.py new --number 34 --title "..." --date 2026-11-28 --area <umbrella>/<area> \
+  python3 ruling.py new --root <docs repo> --number 34 --title "..." --date 2026-11-28 --area <umbrella>/<area> \
       --words "the owner's exact words" [--words ...] --source "where they said it" [--replaces "RUL-04 (...)"]
   python3 ruling.py replace --root <docs repo> --number 4 --by "RUL-09, 28 Nov 2026"
 """
@@ -70,6 +70,10 @@ def cmd_new(args, conf):
     words = [w.strip().strip('"') for w in args.words if w.strip().strip('"')]
     if not words:
         errors.append("--words holds the owner's exact words, quoted at the moment of the ruling")
+    if args.root:
+        taken = rulings(Path(args.root) / conf["paths"]["rulings"]).get(args.number)
+        if taken:
+            errors.append(f"RUL-{args.number:02d} is taken by {', '.join(taken)}; run ruling.py next")
     if errors:
         sys.exit("error: " + "; ".join(errors))
     rid = f"RUL-{args.number:02d}"
@@ -122,6 +126,7 @@ def main(argv=None):
         w.add_argument(f"--{name}", required=True)
     w.add_argument("--words", action="append", required=True, help="the owner's exact words; repeat for more")
     w.add_argument("--replaces", help="what it replaces, for example 'RUL-04 (the old rule)'")
+    w.add_argument("--root", help="the docs repo; when given, the number must be free there")
     r = sub.add_parser("replace"); r.add_argument("--root", default=".")
     r.add_argument("--number", type=int, required=True); r.add_argument("--by", required=True)
     args = ap.parse_args(argv)

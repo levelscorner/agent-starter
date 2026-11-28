@@ -43,6 +43,12 @@ def validate(plan):
         if top not in plan:
             errors.append(f"breakdown has no '{top}'")
     keys = [t.get("key") for t in plan.get("tickets", [])]
+    shell = {}
+    for k in keys:
+        if k and var(k) in shell and shell[var(k)] != k:
+            errors.append(f"keys '{shell[var(k)]}' and '{k}' give the same shell name; rename one")
+        elif k:
+            shell[var(k)] = k
     if len(set(keys)) != len(keys):
         errors.append("two tickets share a key")
     for t in plan.get("tickets", []):
@@ -53,7 +59,7 @@ def validate(plan):
             errors.append(f"ticket {t.get('key', '?')}: kind is 'code' or 'docs'")
         for b in t.get("blocked_by", []):
             if b not in keys and not PR_RE.match(b):
-                errors.append(f"ticket {t['key']}: blocker '{b}' is neither a ticket key nor a pull request URL")
+                errors.append(f"ticket {t.get('key', '?')}: blocker '{b}' is neither a ticket key nor a pull request URL")
     return errors
 
 

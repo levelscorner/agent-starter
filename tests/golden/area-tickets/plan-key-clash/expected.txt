@@ -1,0 +1,2 @@
+error: keys 't-1' and 't_1' give the same shell name; rename one
+exit: 1

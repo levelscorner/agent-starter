@@ -1,0 +1,36 @@
+{
+  "number": 39,
+  "url": "https://github.com/example-org/docs/pull/39",
+  "headRefOid": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "labels": [],
+  "files": [
+    {
+      "path": "plans/new-map/README.md"
+    }
+  ],
+  "body": "invalidates: none\n",
+  "comments": [
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "body": "Breaker: Claude Code · decision check · head a1b2c3d\n\nNo mismatch with decisions made.\n",
+      "createdAt": "2026-11-28T10:30:00Z"
+    },
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "body": "Reviewer: Docs Bot · head a1b2c3d\n\n**Decision:** approve.\n**Why:** matches.\n",
+      "createdAt": "2026-11-28T10:30:00Z"
+    }
+  ],
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "conclusion": "SUCCESS",
+      "name": "okf_index --check",
+      "status": "COMPLETED"
+    }
+  ]
+}

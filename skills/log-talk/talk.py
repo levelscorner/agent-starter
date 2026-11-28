@@ -18,7 +18,7 @@ sys.dont_write_bytecode = True  # no __pycache__ beside a synced skill
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "chotu-flow"))
 import flowconf  # noqa: E402
 
-LINE1 = re.compile(r"^- (\d{2}:\d{2}) · ([^·]+?) · ([^·]+?) · area: (\S+)$")
+LINE1 = re.compile(r"^- ((?:[01]\d|2[0-3]):[0-5]\d) · ([^·]+?) · ([^·]+?) · area: (\S+)$")
 LINE2 = re.compile(r"^  - said: \S.*$")
 LINE3 = re.compile(r"^  - outcome: (decision needed: \S.*|no decision|ruled: \S+.*)$")
 

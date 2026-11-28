@@ -59,5 +59,9 @@ Format: `- **L<n>** <stage>. <lesson> → \`<skill>\`: "<phrase>"`
 - **L53** Decide. Ruling files written as `RUL-<n>.md` were invisible to the docs repo's check, which reads `RUL-NN-<slug>.md`. → `record-decision`: "RUL-NN-<slug>.md"
 - **L54** Any. Board fields copied from the issue's top line by hand drifted within hours. → `chotu-flow`: "board field"
 - **L65** Any. Sessions asked the owner in their own chats, so he answered in many places at once. The owner now works from one coordinating chat; every question, merge-yes request and status report goes there, and its relayed answers count as his. → `chotu-flow`: "Reaching the owner"
+- **L66** Build. "Approve once the blocker is fixed", "approve unless" and "approve pending" all passed as approvals; only a bare one counts. → `chotu-flow`: "only a bare `approve` counts"
+- **L67** Claim. A claim matched by name prefix, so "Claude Code" owned every Claude Code session's job. → `chotu-flow`: "that whole name matches"
+- **L68** Claim. `skills/*` and `Skills/X` slipped past the lock as different paths. → `chotu-flow`: "any other pattern is refused"
+- **L69** Talk. The day log and the shared docs rule's inbox read as two places for one discussion. → `log-talk`: "this day log is that inbox"
 
 Not for these skills: the board's API limits, filter names and generator speed (the board's own docs); the root index needing an agent-starter change, the token estimators, the AGENTS.md budget, the start hook and where worktrees go (the docs and starter repos' own tickets).
