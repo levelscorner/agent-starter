@@ -18,6 +18,10 @@ ticket_template = ".github/ISSUE_TEMPLATE/ticket.md"  # the one ticket template
 no_home = "lab/scouting"         # area for a talk with no home yet; the weekly sweep places it
 state = "STATE.md"               # one line per merge, written after the merge
 
+[owner]
+channel = "the owner"              # where every owner question, merge-yes request and status report goes,
+                                 # for example "the coordinator session"; its relayed answers count as the owner's
+
 [labels]
 ready = "ready-for-agent"
 waiting_on_owner = "decision-needed"

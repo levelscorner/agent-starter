@@ -1,0 +1,20 @@
+{
+  "number": 40,
+  "title": "Spec: one price list",
+  "state": "OPEN",
+  "body": "> **Stage:** 2 Spec · **Area:** Money › Plans and prices · **Size:** Medium\n\n## Problem Statement\n\nPrices live in seven places.\n",
+  "labels": [
+    {
+      "color": "C2E0C6",
+      "description": "",
+      "id": "LA_x",
+      "name": "decision-needed"
+    },
+    {
+      "color": "C2E0C6",
+      "description": "",
+      "id": "LA_x",
+      "name": "area:plans-and-prices"
+    }
+  ]
+}

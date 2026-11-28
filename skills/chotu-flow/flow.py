@@ -118,7 +118,7 @@ def cmd_stage(args, conf):
         return 0
     if conf["labels"]["waiting_on_owner"] in labels or status.startswith("waiting on the owner"):
         print("waits on: the owner")
-        print(f"next: ping the owner with the issue link, nothing more; the gate is: {table_[num]['gate']}")
+        print(f"next: send the issue link to {conf['owner']['channel']}, nothing more; the gate is: {table_[num]['gate']}")
         return 0
     if status == "blocked":
         print("waits on: its blockers")
@@ -181,7 +181,8 @@ def cmd_claim(args, conf):
     working = field(line, "Working now")
     if not is_free(working) and not working.startswith(me):
         problems.append(f"claimed by {working}. Leave it and its files alone until it says done. "
-                        "To take it over, ask on the issue; only the owner's yes, quoted in the takeover comment, frees it")
+                        f"To take it over, ask on the issue and through {conf['owner']['channel']}; "
+                        "only the owner's yes, quoted in the takeover comment, frees it")
     mine, by_hand = touches(line)
     if not mine:
         problems.append("no Touches: paths in the top block; add the files and folders this job will change, in backticks")
@@ -236,6 +237,10 @@ def cmd_release(args, conf):
 
 SHA = r"([0-9a-f]{7,40})"
 SCOPED = re.compile(r"\bonly\b|not an approval|\bpartial|\bexcept\b|\(", re.I)
+
+
+def gates_owner(conf):
+    return conf["owner"]["channel"]
 
 
 def at_head(sha, head):
@@ -389,7 +394,7 @@ def cmd_gates(args, conf):
         checks.append(("owner's yes", (True, f'"{yes}"')))
     elif gates_conf["owner_yes"] or rule_files:
         why = f"it changes {rule_files[0]}, which always needs it; " if rule_files else ""
-        checks.append(("owner's yes", (False, f"{why}quote the owner's words with --owner-yes")))
+        checks.append(("owner's yes", (False, f"{why}ask through {gates_owner(conf)}, then quote the words with --owner-yes")))
     else:
         checks.append(("owner's yes", (True, "not needed: this repo merges on gates")))
     missing = 0

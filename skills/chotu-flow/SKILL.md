@@ -32,7 +32,7 @@ A skill that is not installed yet: do its row by hand, from this table and the r
 
 1. Read the issue body, not its comments: `gh issue view <n> --json number,title,body,labels,state,url > issue.json`. The body's top block is the summary; comments are the history.
 2. Run `python3 <this skill's folder>/flow.py stage issue.json`. It prints the stage, its status, who it waits on, the next skill and that stage's gate.
-3. Done when you have claimed the job (below) and are running the printed skill, or you have pinged whoever it waits on with the issue link.
+3. Done when you have claimed the job (below) and are running the printed skill, or you have sent the issue link to whoever it waits on (for the owner, `owner.channel`).
 
 The **stage block** is the first line of every flow issue body. Whoever changes the state rewrites it:
 
@@ -63,7 +63,11 @@ There are no fixed roles: any agent may do any job it claims. All agents may sha
 
 The **lock**: each ticket's top block lists `Touches:`, the files and folders it changes, in backticks. A claimed job, and every path another claimed job lists, stay untouched until that job says done. BLOCK names the job in the way.
 
-A claim never expires by time. To take over a quiet claim, ask on its issue; take it only after the owner's yes, quoted in the takeover comment.
+A claim never expires by time. To take over a quiet claim, ask on its issue and through `owner.channel`; take it only after the owner's yes, quoted in the takeover comment.
+
+## Reaching the owner
+
+Every question for the owner, every merge-yes request and every status report goes to `owner.channel`, one question at a time. When that names a coordinating session, nobody asks the owner in their own chat, even when the owner is reading it. An answer the channel relays counts as the owner's word: quote it with who relayed it and the date, for example `--owner-yes "<words>, relayed by <channel>, <date>"`.
 
 ## Talking on issues
 
@@ -84,7 +88,7 @@ A claim never expires by time. To take over a quiet claim, ask on its issue; tak
 Run it before merging anything, and before telling the owner a PR is ready.
 
 1. `gh pr view <n> --json number,url,headRefOid,labels,files,body,comments,statusCheckRollup > pr.json`
-2. `python3 <this skill's folder>/flow.py gates pr.json`, adding `--owner-yes "<the owner's words, date>"` once the owner has said yes. In a repo with no CI, run its own check and pass `--local-check "<command>: <result>"`.
+2. `python3 <this skill's folder>/flow.py gates pr.json`, adding `--owner-yes "<the owner's words, date>"` once the owner has said yes (asked and relayed through `owner.channel`). In a repo with no CI, run its own check and pass `--local-check "<command>: <result>"`.
 3. ALLOW prints the merge command, guarded by the full 40-character head SHA (`--match-head-commit` refuses a short one). BLOCK lists each missing gate. Done when it prints ALLOW, or the BLOCK list is posted on the PR.
 
 The gates:

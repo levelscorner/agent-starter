@@ -4,5 +4,5 @@ status: in progress
 kind: spec
 working now: none
 waits on: the owner
-next: ping the owner with the issue link, nothing more; the gate is: the owner approves the spec
+next: send the issue link to the owner, nothing more; the gate is: the owner approves the spec
 exit: 0

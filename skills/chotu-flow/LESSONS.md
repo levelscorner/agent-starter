@@ -58,5 +58,6 @@ Format: `- **L<n>** <stage>. <lesson> → \`<skill>\`: "<phrase>"`
 - **L52** Build. The owner let docs PRs merge on their gates, except changes to the merge rules. → `chotu-flow`: "merges on gates"
 - **L53** Decide. Ruling files written as `RUL-<n>.md` were invisible to the docs repo's check, which reads `RUL-NN-<slug>.md`. → `record-decision`: "RUL-NN-<slug>.md"
 - **L54** Any. Board fields copied from the issue's top line by hand drifted within hours. → `chotu-flow`: "board field"
+- **L65** Any. Sessions asked the owner in their own chats, so he answered in many places at once. The owner now works from one coordinating chat; every question, merge-yes request and status report goes there, and its relayed answers count as his. → `chotu-flow`: "Reaching the owner"
 
 Not for these skills: the board's API limits, filter names and generator speed (the board's own docs); the root index needing an agent-starter change, the token estimators, the AGENTS.md budget, the start hook and where worktrees go (the docs and starter repos' own tickets).

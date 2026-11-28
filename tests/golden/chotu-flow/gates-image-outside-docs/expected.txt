@@ -5,6 +5,6 @@ note: labelled docs-only but changes app/assets/logo.png; the code gates apply
 - proof run: MISSING (no "Proof run: sandbox · head <sha> · pass" comment)
 - areas line: MISSING (code PRs carry 'areas: <umbrella>/<area> (<sections>)' or 'areas: none'; invalidates: is for docs PRs)
 - CI: present (1 check passed)
-- owner's yes: MISSING (quote the owner's words with --owner-yes)
+- owner's yes: MISSING (ask through the owner, then quote the words with --owner-yes)
 BLOCK: 5 gates missing
 exit: 1

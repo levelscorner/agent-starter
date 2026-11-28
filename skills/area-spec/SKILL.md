@@ -25,10 +25,10 @@ One spec issue per change, written as a **diff of the area page**: each of the a
 3. **Write the body** by filling the repo's spec template, keeping its headings and order: user stories until every actor's need is covered; every section's Today and After filled ("No change.", or "None, because ..."); in Now, split After into "Live:" and "Decided, not live:"; leave "9. In flight" to the generator; "Done when" as checks on the live app. A spec whose data crosses repos says how it crosses.
 4. **Check.** `python3 <this skill's folder>/spec.py check body.md --root <docs repo>` prints `ok`. It reads the template, so a template change needs no skill change.
 5. **Publish.** Create the area label if the repo lacks it, then `gh issue create --repo <repo> --title "Spec: <the outcome>" --body-file body.md --label <labels.waiting_on_owner> --label <area label>`. Comment `<agent> (<session>) · stage 2 · spec published`.
-6. **Ask.** Post the review request on the issue (`Review request for <bot> · head issue body · check: <what>`, per `chotu-flow`) for the decision check, then ping the owner with the link.
+6. **Ask.** Post the review request on the issue (`Review request for <bot> · head issue body · check: <what>`, per `chotu-flow`) for the decision check, then send the link to `owner.channel` (`chotu-flow`, "Reaching the owner").
 
-Done when the spec issue exists, `spec.py check` passes on its body, the decision check is asked for on the issue, and the owner is pinged.
+Done when the spec issue exists, `spec.py check` passes on its body, the decision check is asked for on the issue, and the link has gone to `owner.channel`.
 
 ## On the owner's yes
 
-Quote it in a comment `<agent> (<session>) · stage 2 → 3 · spec approved`. Remove the waiting label, add `labels.ready`, and rewrite the stage block to `2 Spec · ready`, with the approval date. That yes approves the spec only; the ticket breakdown needs its own yes (`area-tickets`).
+Quote it, with who relayed it, in a comment `<agent> (<session>) · stage 2 → 3 · spec approved`. Remove the waiting label, add `labels.ready`, and rewrite the stage block to `2 Spec · ready`, with the approval date. That yes approves the spec only; the ticket breakdown needs its own yes (`area-tickets`).
