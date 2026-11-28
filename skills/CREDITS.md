@@ -18,6 +18,7 @@ Every skill copied from another project keeps its licence file in its folder. Ve
 | agent-starter-onboard | ours | MIT (ours) | 1.0 | written by us |
 | agent-starter-status | ours | MIT (ours) | 1.0 | written by us |
 | web-quality | adapted from https://github.com/affaan-m/everything-claude-code (rules/web) | MIT (notice in LICENSE here) | 25278e7 | adapted by us |
+| skill-selector | ours | MIT (ours) | 1.0 | written by us |
 
 ## Ideas borrowed into rules and skills
 
@@ -29,4 +30,3 @@ Written in our own words, with a link in the file that uses them: ponytail, cave
 2. Re-apply our additions listed in `CHANGES.md`.
 3. Update the version in this table.
 4. Run `bash scripts/check.sh`.
-| skill-selector | ours | MIT (ours) | 1.0 | written by us |

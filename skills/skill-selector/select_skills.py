@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pick the few skills a task needs, in two passes, from skill-index/index.json.
+"""Pick the few skills a task needs, in two passes, from index.json next to this file.
 
 Pass 1 (zero model tokens): a tag and keyword filter over the index narrows
 every skill down to 20-30 candidates. Ties go to the higher precedence:
@@ -15,9 +15,9 @@ low-confidence category guesses with looser keyword matching and lists the ones
 that look misfiled, with a suggested category.
 
 Usage:
-  python3 tools/select_skills.py "add a retry to the payment webhook"
-  python3 tools/select_skills.py "..." --local --top 3 [--category 1] [--area backend]
-  python3 tools/select_skills.py --sweep-misfiled
+  python3 select_skills.py "add a retry to the payment webhook"
+  python3 select_skills.py "..." --local --top 3 [--category 1] [--area backend]
+  python3 select_skills.py --sweep-misfiled
 Standard library only.
 """
 import argparse
@@ -26,10 +26,12 @@ import math
 import os
 import re
 import sys
+
+sys.dont_write_bytecode = True  # no __pycache__ inside the synced skill folder
 from collections import Counter, defaultdict
 from pathlib import Path
 
-DEFAULT_INDEX = Path(__file__).resolve().parent.parent / "skill-index" / "index.json"
+DEFAULT_INDEX = Path(__file__).resolve().parent / "index.json"
 STOP = set("""a an and are as at be by can do for from has have how i in into is it its me my of on
 or our so that the this to we what when with you your add make need needs want should please fix
 new use using get""".split())
@@ -224,6 +226,9 @@ def main(argv=None):
     if not a.problem.strip():
         ap.error("give a problem statement, or --sweep-misfiled")
     cands = pass1(records, a.problem, max(1, min(a.max, 30)), a.category, a.area, a.include_reference, a.kind)
+    if not cands:
+        print("no match: no skill's name, area or keywords share a word with the problem; reword it, or drop --category / --area")
+        return 1
     top = max(1, min(a.top, 5))
     roots = parse_roots(a.root)
     if not a.local:

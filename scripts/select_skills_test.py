@@ -6,7 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True  # no __pycache__ inside the synced skill folder
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills" / "skill-selector"))
 import build_skill_index as bsi  # noqa: E402
 import select_skills as sel  # noqa: E402
 
@@ -118,6 +119,59 @@ class RefreshTest(unittest.TestCase):
             out = Path(d) / "index.json"
             bsi.write_index(out, build())
             self.assertEqual(json.loads(out.read_text())["count"], len(CATALOG))
+
+
+class PublicIndexTest(unittest.TestCase):
+    """The public index never holds house drafts or private words."""
+
+    def test_house_left_out_unless_asked(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "index.json"
+            recs, *_ = bsi.refresh(CATALOG, out)
+            self.assertNotIn("house", {r["source"] for r in recs})
+            recs, *_ = bsi.refresh(CATALOG, out, include_house=True)
+            self.assertIn("house", {r["source"] for r in recs})
+
+    def test_scrub_file_cleans_description_and_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            terms = Path(d) / "terms.txt"
+            terms.write_text("Acme\tthe company\n")
+            extra = bsi.load_scrub(str(terms))
+            e = entry("ship2", desc="Deploys Acme's site", risk_class="quarantine")
+            e["risk"] = "pushes to Acme's main on its own; reads ACME_INTERNAL_TOKEN"
+            r = bsi.build_record(e, None, extra)
+            self.assertEqual(r["description"], "Deploys the company site")
+            self.assertNotIn("Acme", r["status_reason"])
+            self.assertNotIn("ACME_INTERNAL_TOKEN", r["status_reason"])
+
+    def test_rescrub_drops_house_and_scrubs(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "index.json"
+            recs, *_ = bsi.refresh(CATALOG + [entry("acme-check", desc="Checks Acme")], out, include_house=True)
+            bsi.write_index(out, recs)
+            terms = Path(d) / "terms.txt"
+            terms.write_text("Acme\tthe company\n")
+            bsi.rescrub(out, bsi.load_scrub(str(terms)), include_house=False)
+            data = json.loads(out.read_text())["records"]
+            self.assertNotIn("house", {r["source"] for r in data})
+            self.assertNotIn("Acme", json.dumps(data))
+
+    def test_sample_catalog_builds(self):
+        sample = Path(bsi.__file__).resolve().parent / "catalog.sample.json"
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "index.json"
+            self.assertEqual(bsi.main(["--catalog", str(sample), "--out", str(out)]), 0)
+            self.assertEqual(json.loads(out.read_text())["count"], 3)
+
+    def test_house_never_written_to_this_repos_index(self):
+        with self.assertRaises(SystemExit):
+            bsi.main(["--rescrub", "--include-house"])
+
+    def test_no_match_exits_1(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "index.json"
+            bsi.write_index(out, build())
+            self.assertEqual(sel.main(["zzqx wobble", "--index", str(out), "--local"]), 1)
 
 
 if __name__ == "__main__":

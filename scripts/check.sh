@@ -71,9 +71,10 @@ cmp -s scripts/okf_index.py templates/repo/scripts/okf_index.py || fail "templat
 [ -f templates/repo/okf.toml ] || fail "missing templates/repo/okf.toml"
 python3 scripts/okf_index.py --root templates/repo --check >/dev/null 2>&1 || fail "templates/repo fails okf_index.py --check"
 
-# --- Skill selector: tests pass and the index parses ---
-python3 tools/select_skills_test.py >/dev/null 2>&1 || fail "tools/select_skills_test.py fails (run it to see why)"
-python3 -c 'import json,sys; json.load(open(sys.argv[1]))' skill-index/index.json 2>/dev/null || fail "skill-index/index.json is missing or not valid JSON"
+# --- Skill selector: tests pass; the public index parses and holds no house drafts ---
+python3 -I scripts/select_skills_test.py >/dev/null 2>&1 || fail "scripts/select_skills_test.py fails (run it to see why)"
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(any(r["source"]=="house" for r in d["records"]))' \
+  skills/skill-selector/index.json 2>/dev/null || fail "skills/skill-selector/index.json is missing, not valid JSON, or holds house drafts"
 
 # --- Dated corrections: every entry starts with a date ---
 k=knowledge/what-models-get-wrong.md
@@ -102,6 +103,11 @@ if [ "${SKIP_SYNC:-0}" != "1" ] && [ -d node_modules/rulesync ]; then
   npx --no-install rulesync generate -s -c rulesync.cursor.jsonc -o "$repo" >/dev/null 2>&1 || fail "rulesync cursor generate failed"
   [ -f "$repo/.cursor/rules/how-we-talk.mdc" ] || fail "rulesync did not write .cursor/rules/how-we-talk.mdc"
   [ "$(cat "$repo/AGENTS.md")" = "keep me" ] || fail "rulesync cursor run changed the repo's AGENTS.md"
+  # The skill selector runs from each synced copy, with its index beside it.
+  for t in .claude .agents .grok .cursor .hermes; do
+    python3 -I "$home/$t/skills/skill-selector/select_skills.py" "add a database migration" --local --top 1 >/dev/null 2>&1 \
+      || fail "skill-selector does not run from ~/$t/skills"
+  done
   # status.sh: up to date right after a sync, out of date after a source edit
   HOME="$home" bash scripts/status.sh >/dev/null 2>&1 || fail "status.sh says out of date right after a sync"
   printf '\n' >> "$home/.claude/skills/antislop/SKILL.md"
