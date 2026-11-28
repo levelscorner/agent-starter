@@ -13,7 +13,7 @@ The librarian keeps the disk true. After each merge it writes the **sync**; once
 
 ## After every merge
 
-The docs repo's sync (`librarian.sync_workflow`, run on every merge) regenerates the index, tag pages, aliases and each area's section 9, and writes the state line after the merge, never before: many open PRs edit the state file, and an early line conflicts. The sync owns that line, so a PR never adds its own state line. The librarian checks that the sync ran; it does not do the sync a second time.
+The docs repo's sync (`librarian.sync_workflow`, run on every merge) regenerates the index, tag pages, aliases and each area's section 9, and writes the state line after the merge, never before: many open PRs edit the state file, and an early line conflicts. The sync owns that line, so a PR never adds its own state line. The line records a merge, not a decision: under the shared docs rule, decisions reach the state file only through the owner's approved digest. The librarian checks that the sync ran; it does not do the sync a second time.
 
 1. `gh run list --repo <docs repo> --workflow <librarian.sync_workflow> --json databaseId,headSha,status,conclusion > runs.json`
 2. `python3 <this skill's folder>/librarian.py synced runs.json --merge <merge commit sha>` prints `synced`, or what failed.

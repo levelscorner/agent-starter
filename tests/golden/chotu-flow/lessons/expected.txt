@@ -1,2 +1,2 @@
-lessons: 69, with a home: 69
+lessons: 70, with a home: 70
 exit: 0

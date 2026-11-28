@@ -19,7 +19,7 @@ One ticket becomes one pull request that proves the ticket's acceptance criteria
 
 ## Steps
 
-1. **Claim** with `flow.py claim` (`chotu-flow`). Cut the branch from the repo's default branch, which is not always `main`. Commit in its own call: a shared hook rejects a chained command that contains `-n`. A rebase restamps the committer from git config, so in a public repo rebase with `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` set to the noreply identity.
+1. **Claim** with `flow.py claim` (`chotu-flow`). Cut the branch from the repo's default branch, which is not always `main`. Commit in its own call: a shared hook rejects a chained command that contains `-n`. Update a pushed branch by merging main into it, never by a rebase or a force-push. Every command that writes commits takes its committer from git config, so in a public repo set `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` to the noreply identity.
 2. **Read** the ticket, its spec's changes table, and each blocker at its current head. A draft may go ahead before a blocker merges when `git merge-tree --write-tree HEAD <blocker head>` shows no conflict.
 3. **Build with `tdd`** at the spec's seams: a failing test first, then the code. A new file format is chosen by its reason, after checking that the CI runtime has a reader for it.
 4. **Prove.** Run the repo's own checks: `commands.check` in the docs repo, the code repo's own test command. Run them on the area page before calling the page done. Switch each new guard off once and watch its test go red.
