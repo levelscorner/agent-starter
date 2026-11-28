@@ -1,5 +1,5 @@
 area: Backend › Generation queue
-- [ ] Now: move the spec's 'Decided, not live' line to 'Live': Live: retries back off, 1 s then 2 s then 4 s.
+- [ ] Now: Live becomes: retries back off, 1 s then 2 s then 4 s. Decided, not live keeps: nothing
 - [ ] 2. How it works: write as plain current text: the retry loop doubles its wait each time, up to 3 tries
 - [ ] 3. Flow: write as plain current text: wait, retry, then "still working"
 - [ ] 7. Run it: write as plain current text: an alert at 5 retries a minute

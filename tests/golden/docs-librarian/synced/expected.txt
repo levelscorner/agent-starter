@@ -1,0 +1,2 @@
+synced: run 301 passed for a1b2c3d
+exit: 0

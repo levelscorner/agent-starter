@@ -13,16 +13,17 @@ The librarian keeps the disk true. After each merge it writes the **sync**; once
 
 ## After every merge
 
-1. Start from fresh main: `git pull --ff-only` in the docs repo.
-2. Regenerate what the docs repo generates (index, tag pages, aliases, each area's section 9) with its own commands, then run every command in `commands.check`.
-3. Write the state line after the merge, never before: many open PRs edit the state file, and an early line conflicts. `python3 <this skill's folder>/librarian.py state-line --date <YYYY-MM-DD> --what "<one line>" --link <PR URL>` prints it; it goes under `librarian.state_heading`, newest first. A ticket with no docs PR of its own puts its line in the next docs PR and says where it went.
-4. Open one small docs PR for the regenerated files and the line, if anything changed.
+The docs repo's sync (`librarian.sync_workflow`, run on every merge) regenerates the index, tag pages, aliases and each area's section 9, and writes the state line after the merge, never before: many open PRs edit the state file, and an early line conflicts. The sync owns that line, so a PR never adds its own state line. The librarian checks that the sync ran; it does not do the sync a second time.
 
-Done when that PR is open with every check passing, or nothing needed to change.
+1. `gh run list --repo <docs repo> --workflow <librarian.sync_workflow> --json databaseId,headSha,status,conclusion > runs.json`
+2. `python3 <this skill's folder>/librarian.py synced runs.json --merge <merge commit sha>` prints `synced`, or what failed.
+3. NOT SYNCED: read the run's log, fix the cause, and re-run the workflow. With no sync workflow at all, run the repo's own regenerate commands and `commands.check` by hand, once, in one small docs PR.
+
+Done when `librarian.py synced` prints `synced` for the merge.
 
 ## Once a week
 
-1. **Docs with no home.** `python3 librarian.py orphans --root <docs repo>`. Each orphan gets its area (an `area:` header, or a link from the area page), or moves to `paths.no_home`.
+1. **Docs with no home.** `python3 librarian.py orphans --root <docs repo>` reads the files git tracks, and skips what `librarian.skip` names: every `index.md`, but only the root `README.md`, so a dated plan's README still counts. Each orphan gets its area (an `area:` header, or a link from the area page), or moves to `paths.no_home`.
 2. **Changes missing from an area.** For each repo: `gh pr list --repo <repo> --state merged --search "merged:>=<last sweep date>" --json number,url,title,body > merged-<repo>.json`; then `python3 librarian.py gaps merged-<repo>.json --root <docs repo>`. Each gap becomes a ticket, or a line in one, labelled with its area.
 3. **Report** on the sweep issue: the number of orphans, gaps and tickets opened, with links.
 

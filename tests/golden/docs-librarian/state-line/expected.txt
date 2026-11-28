@@ -1,3 +1,0 @@
-under '## Last change', newest first:
-**2026-11-28:** retry backoff live on the generation queue ([link](https://github.com/example-org/app/pull/13)).
-exit: 0

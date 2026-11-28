@@ -53,16 +53,12 @@ image_dirs = ["docs/"]
 heading = "## Definition of done"
 never_na = []                    # line ids a code PR may never mark n/a, for example ["T1", "R2"]
 
-[dod.lands]                      # where each category's answers land on the area page
-D = "2. How it works"
-B = "2. How it works"
-C = "5. Stored data"
+[dod.lands]                      # where a category's answers land on the area page: sections 6 to 8 only;
+T = "6. Tests"                   # a category not listed stays in the PR, and section 9 is generated
+A = "6. Tests"
+O = "7. Run it"
 S = "8. Risks and cost"
 P = "8. Risks and cost"
-O = "7. Run it"
-T = "6. Tests"
-A = "6. Tests"
-R = "9. In flight"
 
 [ship]                           # ship-fold: a ticked "Done when" line carries one of these as its proof
 evidence = ["measured", "seen", "https://"]
@@ -71,6 +67,7 @@ evidence = ["measured", "seen", "https://"]
 max_lines = 25                   # a handoff is links and next steps; the content lives in what it links
 
 [librarian]
-# Paths the orphan sweep skips: a name ending in "/" is a folder, anything else a file name.
-skip = ["index.md", "README.md", "STATE.md", "AGENTS.md", "CLAUDE.md", "areas/", "log/", "decisions/", "archive/", "docs/agents/", ".github/"]
-state_heading = "## Last change"
+# Paths the orphan sweep skips: "folder/" is a folder, "**/name" that file name in any folder, anything else
+# one path from the repo root. index.md files are generated, so they are skipped everywhere.
+skip = ["**/index.md", "README.md", "STATE.md", "AGENTS.md", "CLAUDE.md", "areas/", "log/", "decisions/", "archive/", "docs/agents/", ".github/"]
+sync_workflow = ""               # the docs repo's sync-after-merge workflow file, if it has one; it owns the state line

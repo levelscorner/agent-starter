@@ -1,0 +1,2 @@
+NOT SYNCED: the sync run 300 for feedc0d is failure; read its log, fix the cause, re-run it
+exit: 1

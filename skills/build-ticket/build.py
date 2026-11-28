@@ -49,11 +49,12 @@ def cmd_check(args, conf):
     problems, notes = [], []
     if not ISSUE_LINK.search(body):
         problems.append("no ticket link: write 'Closes #<n>' or the ticket's URL, so the generated lists reach this PR")
-    areas = AREAS.search(body)
-    if not areas:
-        problems.append("no areas: line: name the area sections this PR changes, or 'areas: none' after checking")
-    elif areas.group(1).lower() == "invalidates":
-        notes.append("the PR uses invalidates:; areas: replaces it")
+    lines_found = {m.group(1).lower() for m in AREAS.finditer(body)}
+    if args.code and "areas" not in lines_found:
+        problems.append("no areas: line: a code PR carries 'areas: <umbrella>/<area> (<sections>)', or 'areas: none' after checking"
+                        + ("; invalidates: is for docs PRs" if "invalidates" in lines_found else ""))
+    if not args.code and "invalidates" not in lines_found:
+        problems.append("no invalidates: line: a docs PR names the docs it changes or makes stale, or 'invalidates: none'")
     lines = dod_lines(body, conf["dod"]["heading"])
     if lines is None:
         problems.append(f"no '{conf['dod']['heading']}' section: paste the PR template's checklist")
@@ -90,14 +91,14 @@ def cmd_land(args, conf):
             by_section.setdefault(lands[cat], []).append(lid)
         else:
             unmapped.append(lid)
-    areas = AREAS.search(body)
-    named = set(re.findall(r"\b(\d)\.\s", areas.group(2))) if areas else set()
+    areas = next((m for m in AREAS.finditer(body) if m.group(1).lower() == "areas"), None)
+    named = set(re.findall(r"(?<![\w/-])([1-9])(?![\w/-])", areas.group(2))) if areas else set()
     for section in sorted(by_section, key=lambda s: s.split(".")[0]):
         num = section.split(".")[0]
         mark = "" if num in named else "  (not in the areas: line; add it, or say why it does not change)"
         print(f"{section}: {', '.join(by_section[section])}{mark}")
     if unmapped:
-        print(f"no area section: {', '.join(unmapped)}")
+        print(f"stay in the PR (no area section): {', '.join(unmapped)}")
     if not by_section and not unmapped:
         print("nothing ticked yet")
     return 0

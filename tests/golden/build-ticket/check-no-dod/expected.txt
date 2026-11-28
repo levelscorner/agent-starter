@@ -1,3 +1,4 @@
+- no invalidates: line: a docs PR names the docs it changes or makes stale, or 'invalidates: none'
 - no '## Definition of done' section: paste the PR template's checklist
 BLOCK: no definition-of-done lines to check
 exit: 1

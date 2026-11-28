@@ -1,11 +1,12 @@
-"""docs-librarian helper: docs with no home, merged PRs missing from an area changelog, the state line.
+"""docs-librarian helper: docs with no home, merged PRs missing from an area changelog, and whether the sync ran.
 
 Standard library only, Python 3.11+. Settings come from the docs repo's docs/agents/flow.toml
 (defaults: chotu-flow/config.example.toml).
 
   python3 librarian.py orphans --root <docs repo>
   python3 librarian.py gaps merged.json --root <docs repo>   # gh pr list --state merged --json number,url,title,body
-  python3 librarian.py state-line --date 2026-11-28 --what "..." [--link <url>]
+  python3 librarian.py synced runs.json --merge <merge commit sha>
+      # gh run list --repo <docs repo> --workflow <librarian.sync_workflow> --json databaseId,headSha,status,conclusion
 """
 import argparse
 import json
@@ -32,7 +33,9 @@ def skipped(rel, skip):
     for s in skip:
         if s.endswith("/") and (rel + "/").startswith(s):
             return True
-        if not s.endswith("/") and Path(rel).name == s:
+        if s.startswith("**/") and Path(rel).name == s[3:]:
+            return True
+        if rel == s:
             return True
     return False
 
@@ -92,13 +95,23 @@ def cmd_gaps(args, conf):
     return 1 if gaps else 0
 
 
-def cmd_state_line(args, conf):
-    if not re.match(r"^\d{4}-\d{2}-\d{2}$", args.date):
-        sys.exit("error: --date is YYYY-MM-DD")
-    link = f" ([link]({args.link}))" if args.link else ""
-    print(f"under '{conf['librarian']['state_heading']}', newest first:")
-    print(f"**{args.date}:** {args.what.rstrip('.')}{link}.")
-    return 0
+def cmd_synced(args, conf):
+    runs = json.loads(Path(args.runs).read_text(encoding="utf-8"))
+    sha = args.merge.lower()
+    if len(sha) < 7:
+        sys.exit("error: --merge is the merge commit's sha, at least 7 characters")
+    mine = [r for r in runs if str(r.get("headSha", "")).lower().startswith(sha)]
+    if not mine:
+        print(f"NOT SYNCED: no sync run for {sha[:7]}; run the repo's sync by hand, once, then check again")
+        return 1
+    passed = [r for r in mine if str(r.get("conclusion", "")).lower() == "success"]
+    if passed:
+        print(f"synced: run {passed[0].get('databaseId')} passed for {sha[:7]}")
+        return 0
+    last = mine[0]
+    state = last.get("conclusion") or last.get("status") or "unknown"
+    print(f"NOT SYNCED: the sync run {last.get('databaseId')} for {sha[:7]} is {str(state).lower()}; read its log, fix the cause, re-run it")
+    return 1
 
 
 def main(argv=None):
@@ -107,12 +120,15 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     o = sub.add_parser("orphans"); o.add_argument("--root", default=".")
     g = sub.add_parser("gaps"); g.add_argument("merged"); g.add_argument("--root", default=".")
-    s = sub.add_parser("state-line")
-    s.add_argument("--date", required=True); s.add_argument("--what", required=True); s.add_argument("--link")
+    s = sub.add_parser("synced"); s.add_argument("runs"); s.add_argument("--merge", required=True)
     args = ap.parse_args(argv)
     conf = flowconf.load(args.config, getattr(args, "root", None))
-    return {"orphans": cmd_orphans, "gaps": cmd_gaps, "state-line": cmd_state_line}[args.cmd](args, conf)
+    return {"orphans": cmd_orphans, "gaps": cmd_gaps, "synced": cmd_synced}[args.cmd](args, conf)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:  # a reader such as `head` closed the pipe early; the list was long, not wrong
+        sys.stdout = open("/dev/null", "w")
+        sys.exit(0)

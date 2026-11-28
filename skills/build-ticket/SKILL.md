@@ -10,7 +10,7 @@ One ticket becomes one pull request that proves the ticket's acceptance criteria
 **Wraps:** Matt Pocock's `implement` and `implement-spec` (both user-only, so an agent follows this file), `tdd` and `code-review`. **Where ours differs:**
 
 - The claim comes first, with its lock on the ticket's `Touches:` paths.
-- The PR body carries the definition of done, every line ticked or `n/a: <reason>`, and an `areas:` line naming the area sections it changes, or `areas: none` after checking.
+- The PR body carries the definition of done, every line ticked or `n/a: <reason>`, and its line: a code PR `areas: <umbrella>/<area> (<sections>)` or `areas: none` after checking; a docs PR `invalidates:`.
 - When the change alters how the area works, a docs twin PR updates the area page; both merge the same day.
 - The definition-of-done answers on tests, running and risk land in area sections 6, 7 and 8.
 - The owner merges, after the gates check. `implement` commits and stops; `implement-spec` merges its own integration branch.
@@ -19,13 +19,13 @@ One ticket becomes one pull request that proves the ticket's acceptance criteria
 
 ## Steps
 
-1. **Claim** with `flow.py claim` (`chotu-flow`). Cut the branch from the repo's default branch, which is not always `main`.
+1. **Claim** with `flow.py claim` (`chotu-flow`). Cut the branch from the repo's default branch, which is not always `main`. Commit in its own call: a shared hook rejects a chained command that contains `-n`. A rebase restamps the committer from git config, so in a public repo rebase with `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` set to the noreply identity.
 2. **Read** the ticket, its spec's changes table, and each blocker at its current head. A draft may go ahead before a blocker merges when `git merge-tree --write-tree HEAD <blocker head>` shows no conflict.
 3. **Build with `tdd`** at the spec's seams: a failing test first, then the code. A new file format is chosen by its reason, after checking that the CI runtime has a reader for it.
 4. **Prove.** Run the repo's own checks: `commands.check` in the docs repo, the code repo's own test command. Run them on the area page before calling the page done. Switch each new guard off once and watch its test go red.
-5. **Fill the PR body** from the repo's template: what changed, the ticket link (`Closes #<n>`), the `areas:` line, the definition of done. `python3 <this skill's folder>/build.py check body.md --code` (drop `--code` for a docs PR) prints ok.
-6. **Docs twin.** `python3 build.py land body.md` lists the area sections the ticked answers go to, and flags any the `areas:` line leaves out. Edit those sections in a docs PR in the docs repo, linked from the code PR.
-7. **Review.** Run `code-review`. Post the review request on the PR, then ping. Then the gates in `chotu-flow`: breaker rounds and a Claude review for code; the decision check and a signed review for docs.
+5. **Fill the PR body** from the repo's template: what changed, the ticket link (`Closes #<n>`), the `areas:` or `invalidates:` line, the definition of done. `python3 <this skill's folder>/build.py check body.md --code` (drop `--code` for a docs PR) prints ok. A check of the repo's that already fails on main is named in the PR as not this PR's own; a new check that would fail on main ships with a named known list, so CI stays green for everyone else.
+6. **Docs twin.** `python3 build.py land body.md` lists which of the area's sections 6, 7 and 8 the ticked answers go to, and flags any the `areas:` line leaves out; other answers stay in the PR. Edit those sections in a docs PR in the docs repo, linked from the code PR.
+7. **Review.** Run `code-review`. Post the review request on the PR in `chotu-flow`'s form (`Review request for <bot> · head <full sha> · check: ... · merge order: ...`), a fresh one whenever the head moves, then ping. Then the gates in `chotu-flow`: breaker rounds and a Claude review for code; the decision check and a signed review for docs.
 8. **Hand over.** Run `flow.py gates` before telling the owner the PR is ready. Stopping before the merge: release the claim with `--status "draft ready"`; whoever takes it next claims again.
 
 Done when the PR is open, `build.py check` prints ok, the docs twin is linked (or the PR says `areas: none`), the gates check has run, and the ticket's top line says where it stands.
