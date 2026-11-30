@@ -4,6 +4,13 @@ One set of rules and skills that every AI coding agent can follow: Claude Code, 
 
 Write a rule once here. A sync tool (rulesync) turns it into each agent's own file. A new repo starts from the template, so every repo opens the same way for a person and for an agent.
 
+## How a session starts
+
+- Claude Code, Cursor and Codex, opened in this repo, find `boot/BOOT.md` on their own.
+- Claude Code opened outside this repo needs an import line in `~/.claude/CLAUDE.md`.
+- Grok bots use the shared `session-boot` skill and the box copy.
+- When `boot/BOOT.md` changes, keep the box copy in sync.
+
 ## Who it is for
 
 - People who use more than one AI agent and are tired of each one behaving differently.
