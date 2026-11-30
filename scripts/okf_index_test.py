@@ -11,6 +11,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 SCRIPT = HERE / "okf_index.py"
 spec = importlib.util.spec_from_file_location("okf_index", SCRIPT)
 okf = importlib.util.module_from_spec(spec)
+sys.modules["okf_index"] = okf
 spec.loader.exec_module(okf)
 
 
