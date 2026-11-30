@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "areas": {
+    "money": {
+      "title": "Money",
+      "skills": [
+        {
+          "name": "payment-review",
+          "path": "payment-review/SKILL.md",
+          "when_to_use": "payment review: customer invoice payout refund",
+          "tokens": 66,
+          "split": false,
+          "review": [
+            "money"
+          ]
+        }
+      ]
+    },
+    "security": {
+      "title": "Security",
+      "skills": []
+    },
+    "safety": {
+      "title": "Safety",
+      "skills": []
+    },
+    "discovery": {
+      "title": "Discovery",
+      "skills": [
+        {
+          "name": "skill-finder-copy",
+          "path": "skill-finder-copy/SKILL.md",
+          "when_to_use": "skill finder copy: discover install find whether",
+          "tokens": 81,
+          "split": false,
+          "review": []
+        }
+      ]
+    },
+    "testing": {
+      "title": "Testing",
+      "skills": []
+    },
+    "mobile": {
+      "title": "Mobile",
+      "skills": []
+    },
+    "accessibility": {
+      "title": "Accessibility",
+      "skills": []
+    },
+    "web": {
+      "title": "Web",
+      "skills": []
+    },
+    "docs": {
+      "title": "Docs",
+      "skills": [
+        {
+          "name": "long-handbook",
+          "path": "long-handbook/SKILL.md",
+          "when_to_use": "long handbook: filing cabinet labels folder",
+          "tokens": 6379,
+          "split": true,
+          "review": []
+        }
+      ]
+    },
+    "onboarding": {
+      "title": "Onboarding",
+      "skills": []
+    },
+    "status": {
+      "title": "Status",
+      "skills": []
+    },
+    "writing": {
+      "title": "Writing",
+      "skills": []
+    },
+    "code": {
+      "title": "Code",
+      "skills": []
+    },
+    "design": {
+      "title": "Design",
+      "skills": []
+    },
+    "interface": {
+      "title": "Interface",
+      "skills": []
+    },
+    "research": {
+      "title": "Research",
+      "skills": []
+    },
+    "git": {
+      "title": "Git",
+      "skills": []
+    },
+    "data": {
+      "title": "Data",
+      "skills": []
+    },
+    "operations": {
+      "title": "Operations",
+      "skills": []
+    },
+    "other": {
+      "title": "Other",
+      "skills": []
+    }
+  }
+}

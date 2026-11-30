@@ -1,0 +1,8 @@
+positive:
+  - Reflow this mobile layout from phone to desktop
+  - Fix the mobile layout and the tap targets
+  - Check overflow on a phone layout
+  - Adjust the mobile layout across screen sizes
+negative:
+  - Shape the reply for an ADHD reader
+  - Review the customer invoice and payout

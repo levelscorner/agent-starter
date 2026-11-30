@@ -1,0 +1,8 @@
+positive:
+  - Check the current status of the shared rules
+  - Run the status check for the current rules
+  - Does status show the current shared rules
+  - Status check for the current shared rules
+negative:
+  - Polish the component animation
+  - Review the customer invoice and payout

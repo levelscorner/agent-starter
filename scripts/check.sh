@@ -67,9 +67,11 @@ grep -q 'templates/repo' NEW-REPO.md 2>/dev/null || fail "NEW-REPO.md must copy 
 
 # --- Docs index (OKF v0.2): the script works, the template ships it and passes it ---
 python3 scripts/okf_index_test.py >/dev/null 2>&1 || fail "scripts/okf_index_test.py fails (run it to see why)"
+python3 scripts/skill_pipeline_test.py >/dev/null 2>&1 || fail "scripts/skill_pipeline_test.py fails (run it to see why)"
 cmp -s scripts/okf_index.py templates/repo/scripts/okf_index.py || fail "templates/repo/scripts/okf_index.py differs from scripts/okf_index.py"
 [ -f templates/repo/okf.toml ] || fail "missing templates/repo/okf.toml"
 python3 scripts/okf_index.py --root templates/repo --check >/dev/null 2>&1 || fail "templates/repo fails okf_index.py --check"
+python3 scripts/okf_index.py --check >/dev/null 2>&1 || fail "okf_index.py --check failed"
 
 # --- Dated corrections: every entry starts with a date ---
 k=knowledge/what-models-get-wrong.md

@@ -25,3 +25,4 @@ Read this first. It is a table of contents, not the whole book.
 3. A rule file stays at 120 lines or fewer. If it needs more, it is a skill.
 4. A copied skill keeps its text. Our changes to it are listed in `skills/CHANGES.md`.
 5. Templates in `templates/repo/` use `<fill: ...>` markers for the parts a new repo writes.
+6. A skill change is checked with `python3 scripts/skill_pipeline.py --root skills --changed <name> --check`. CI runs the same script and never merges.

@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "areas": {
+    "money": {
+      "title": "Money",
+      "skills": []
+    },
+    "security": {
+      "title": "Security",
+      "skills": []
+    },
+    "safety": {
+      "title": "Safety",
+      "skills": []
+    },
+    "discovery": {
+      "title": "Discovery",
+      "skills": [
+        {
+          "name": "find-skills",
+          "path": "find-skills/SKILL.md",
+          "when_to_use": "find skills: discover install questions express",
+          "tokens": 1368,
+          "split": false,
+          "review": []
+        }
+      ]
+    },
+    "testing": {
+      "title": "Testing",
+      "skills": [
+        {
+          "name": "break-ui",
+          "path": "break-ui/SKILL.md",
+          "when_to_use": "break ui: piece feeding worst case",
+          "tokens": 3595,
+          "split": false,
+          "review": []
+        }
+      ]
+    },
+    "mobile": {
+      "title": "Mobile",
+      "skills": [
+        {
+          "name": "antislop-layoutmobile",
+          "path": "antislop-layoutmobile/SKILL.md",
+          "when_to_use": "antislop layoutmobile: mobile layout reflow screen",
+          "tokens": 4277,
+          "split": false,
+          "review": []
+        }
+      ]
+    },
+    "accessibility": {
+      "title": "Accessibility",
+      "skills": [
+        {
+          "name": "antislop-human",
+          "path": "antislop-human/SKILL.md",
+          "when_to_use": "antislop human: accessibility contrast keyboard focus",
+          "tokens": 2820,
+          "split": false,
+          "review": []
+        }
+      ]
+    },
+    "web": {
+      "title": "Web",
+      "skills": [
+        {
+          "name": "web-quality",
+          "path": "web-quality/SKILL.md",
+          "when_to_use": "web quality: building reviewing page front",
+          "tokens": 574,
+          "split": false,
+          "review": [
+            "security"
+          ]
+        }
+      ]
+    },
+    "docs": {
+      "title": "Docs",
+      "skills": []
+    },
+    "onboarding": {
+      "title": "Onboarding",
+      "skills": [
+        {
+          "name": "agent-starter-onboard",
+          "path": "agent-starter-onboard/SKILL.md",
+          "when_to_use": "agent starter onboard: setting machine repo cloud",
+          "tokens": 480,
+          "split": false,
+          "review": []
+        }
+      ]
+    },
+    "status": {
+      "title": "Status",
+      "skills": [
+        {
+          "name": "agent-starter-status",
+          "path": "agent-starter-status/SKILL.md",
+          "when_to_use": "agent starter status: asked whether machine current",
+          "tokens": 184,
+          "split": false,
+          "review": []
+        }
+      ]
+    },
+    "writing": {
+      "title": "Writing",
+      "skills": [
+        {
+          "name": "antislop",
+          "path": "antislop/SKILL.md",
+          "when_to_use": "antislop: anti slop rules coding",
+          "tokens": 14456,
+          "split": true,
+          "review": []
+        },
+        {
+          "name": "antislop-copywriting",
+          "path": "antislop-copywriting/SKILL.md",
+          "when_to_use": "antislop copywriting: copy text writing editing",
+          "tokens": 6852,
+          "split": true,
+          "review": []
+        },
+        {
+          "name": "i-have-adhd",
+          "path": "i-have-adhd/SKILL.md",
+          "when_to_use": "i have adhd: shape output reader lead",
+          "tokens": 1801,
+          "split": false,
+          "review": []
+        }
+      ]
+    },
+    "code": {
+      "title": "Code",
+      "skills": [
+        {
+          "name": "antislop-code",
+          "path": "antislop-code/SKILL.md",
+          "when_to_use": "antislop code: comment hygiene coding remove",
+          "tokens": 2236,
+          "split": false,
+          "review": []
+        },
+        {
+          "name": "karpathy-coding",
+          "path": "karpathy-coding/SKILL.md",
+          "when_to_use": "karpathy coding: writing reviewing refactoring code",
+          "tokens": 587,
+          "split": false,
+          "review": []
+        }
+      ]
+    },
+    "design": {
+      "title": "Design",
+      "skills": [
+        {
+          "name": "emil-design-eng",
+          "path": "emil-design-eng/SKILL.md",
+          "when_to_use": "emil design eng: encodes kowalski philosophy polish",
+          "tokens": 6877,
+          "split": true,
+          "review": []
+        }
+      ]
+    },
+    "interface": {
+      "title": "Interface",
+      "skills": [
+        {
+          "name": "antislop-ui",
+          "path": "antislop-ui/SKILL.md",
+          "when_to_use": "antislop ui: visual building editing interface",
+          "tokens": 7006,
+          "split": true,
+          "review": []
+        }
+      ]
+    },
+    "research": {
+      "title": "Research",
+      "skills": []
+    },
+    "git": {
+      "title": "Git",
+      "skills": []
+    },
+    "data": {
+      "title": "Data",
+      "skills": []
+    },
+    "operations": {
+      "title": "Operations",
+      "skills": []
+    },
+    "other": {
+      "title": "Other",
+      "skills": []
+    }
+  }
+}

@@ -1,0 +1,8 @@
+positive:
+  - Check contrast and keyboard focus on this control
+  - Review accessibility and the keyboard focus state
+  - Run the contrast checker for keyboard users
+  - Fix the focus ring and the contrast ratio
+negative:
+  - Discover and install a skill
+  - Review the customer invoice and payout

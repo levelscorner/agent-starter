@@ -1,0 +1,8 @@
+positive:
+  - Review this invoice before the payout is sent
+  - Check the refund on this customer payment
+  - The payment and the invoice do not match
+  - Hold the payout until the invoice is checked
+negative:
+  - Help me discover and install a skill
+  - Reflow the mobile layout for a phone

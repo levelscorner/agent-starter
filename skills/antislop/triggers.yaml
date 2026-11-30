@@ -1,0 +1,8 @@
+positive:
+  - Run the slop filter on this draft
+  - Stop the slop with the core filter before sending
+  - Load the core slop rules for this writing
+  - Check this draft with the slop filter
+negative:
+  - Review the customer invoice and payout
+  - Set up agent-starter on a new machine
