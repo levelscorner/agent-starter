@@ -1,0 +1,7 @@
+# Docs readable by agents, in Google's Open Knowledge Format v0.2.
+# See rules/how-we-write-docs.md.
+bundles = ["plans"]
+skip = []
+
+[types]
+"plans" = "Plan"

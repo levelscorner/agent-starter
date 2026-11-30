@@ -1,0 +1,75 @@
+{
+  "mode": "keyword",
+  "skills": {
+    "agent-starter-onboard": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "agent-starter-status": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "antislop": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "antislop-code": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "antislop-copywriting": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "antislop-human": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "antislop-layoutmobile": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "antislop-ui": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "break-ui": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "emil-design-eng": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "find-skills": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "i-have-adhd": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "karpathy-coding": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    },
+    "web-quality": {
+      "positive_failed": [],
+      "negative_failed": [],
+      "missing": false
+    }
+  }
+}

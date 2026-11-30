@@ -67,9 +67,11 @@ grep -q 'templates/repo' NEW-REPO.md 2>/dev/null || fail "NEW-REPO.md must copy 
 
 # --- Docs index (OKF v0.2): the script works, the template ships it and passes it ---
 python3 scripts/okf_index_test.py >/dev/null 2>&1 || fail "scripts/okf_index_test.py fails (run it to see why)"
+python3 scripts/skill_pipeline_test.py >/dev/null 2>&1 || fail "scripts/skill_pipeline_test.py fails (run it to see why)"
 cmp -s scripts/okf_index.py templates/repo/scripts/okf_index.py || fail "templates/repo/scripts/okf_index.py differs from scripts/okf_index.py"
 [ -f templates/repo/okf.toml ] || fail "missing templates/repo/okf.toml"
 python3 scripts/okf_index.py --root templates/repo --check >/dev/null 2>&1 || fail "templates/repo fails okf_index.py --check"
+python3 scripts/okf_index.py --check >/dev/null 2>&1 || fail "okf_index.py --check failed"
 
 # --- Dated corrections: every entry starts with a date ---
 k=knowledge/what-models-get-wrong.md
@@ -138,10 +140,11 @@ done
 
 # --- Commit history: no personal email ---
 if git rev-parse HEAD >/dev/null 2>&1; then
-  # Two old commits carry a personal author email. Published history is never rewritten,
+  # Old commits carry a personal author email. Published history is never rewritten,
   # so they are listed here by hash; any other commit with one fails.
   # GitHub writes noreply@github.com as the committer of web and gh merges: not personal.
-  known_old="1fc77d562c0218fa5330987a6e5eb68585c1bd00 b396077a418279596aab264a0911fabc94bd1eda"
+  # 93e36fe is already on main.
+  known_old="1fc77d562c0218fa5330987a6e5eb68585c1bd00 b396077a418279596aab264a0911fabc94bd1eda 93e36fe115652c9efdbe34e82b4fdafece7f5817"
   bad_ids=$(git log --format='%H %ae %ce' | while read -r h ae ce; do
     if echo " $known_old " | grep -q " $h "; then continue; fi
     echo "$ae" | grep -q -E 'users\.noreply\.github\.com$|^noreply@anthropic\.com$' || echo "$h author"

@@ -1,0 +1,8 @@
+positive:
+  - Help me discover and install a skill
+  - Discover an installable skill and install it
+  - Where do I discover and install a skill for this
+  - I want to discover and install a skill
+negative:
+  - Refactor this function and keep the diff small
+  - Review the customer invoice and payout

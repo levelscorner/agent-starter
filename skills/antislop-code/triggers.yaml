@@ -1,0 +1,8 @@
+positive:
+  - Clean the code comments and keep the valuable ones
+  - Comment hygiene for this code, do not touch the logic
+  - Remove generic code comments and keep the real ones
+  - Review the comment hygiene in this code
+negative:
+  - Write a headline and fix the tone
+  - Review the customer invoice and payout

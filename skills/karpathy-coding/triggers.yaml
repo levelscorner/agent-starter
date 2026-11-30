@@ -1,0 +1,8 @@
+positive:
+  - Review this coding refactoring and keep the first edit small
+  - Keep the coding refactoring simple before the first edit
+  - Writing code starts with a refactoring on the first edit
+  - Make the coding refactoring checkable on the first edit
+negative:
+  - Help me discover and install a skill
+  - Review the customer invoice and payout

@@ -1,0 +1,8 @@
+positive:
+  - Onboard a cloud bot that reads no files
+  - Onboard agent-starter in a new repo
+  - First time onboard for a cloud bot
+  - Set up the onboard flow for a new repo
+negative:
+  - Stress test this component with the worst case
+  - Review the customer invoice and payout

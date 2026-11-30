@@ -1,0 +1,135 @@
+# Skill pipeline settings.
+# Point scripts/skill_pipeline.py --root at any skills folder.
+# An hourly job on another machine can reuse the same script and this file.
+
+# Skills the pipeline ignores. Match a folder name, or a source or plugin id
+# from the skill's front matter (source, plugin) or from CREDITS.md.
+# Leave the lists empty to ignore nothing.
+#
+# exclude_names = ["example-skill"]
+# exclude_sources = ["example-plugin"]
+exclude_names = []
+exclude_sources = []
+
+# About 20 area routers. A skill lands in the area with the strongest match.
+# Lower priority wins a tie. The pipeline rewrites only the area a change touches.
+
+[[areas]]
+id = "money"
+title = "Money"
+priority = 0
+words = ["money", "payment", "invoice", "billing", "payout", "refund", "checkout"]
+
+[[areas]]
+id = "security"
+title = "Security"
+priority = 0
+words = ["security", "secret", "credential", "vulnerability"]
+
+[[areas]]
+id = "safety"
+title = "Safety"
+priority = 0
+words = ["safety", "unsafe", "harm", "jailbreak"]
+
+[[areas]]
+id = "discovery"
+title = "Discovery"
+priority = 1
+words = ["discover", "install", "installable", "finder", "find"]
+
+[[areas]]
+id = "testing"
+title = "Testing"
+priority = 1
+words = ["stress", "worst", "break", "edge"]
+
+[[areas]]
+id = "mobile"
+title = "Mobile"
+priority = 1
+words = ["mobile", "phone", "reflow", "tap", "layoutmobile"]
+
+[[areas]]
+id = "accessibility"
+title = "Accessibility"
+priority = 1
+words = ["accessibility", "contrast", "keyboard", "focus"]
+
+[[areas]]
+id = "web"
+title = "Web"
+priority = 2
+words = ["web", "page", "browser", "frontend", "loading"]
+
+[[areas]]
+id = "docs"
+title = "Docs"
+priority = 2
+words = ["handbook", "docs", "archive", "filing", "cabinet", "records"]
+
+[[areas]]
+id = "onboarding"
+title = "Onboarding"
+priority = 2
+words = ["onboard", "onboarding", "machine", "setup"]
+
+[[areas]]
+id = "status"
+title = "Status"
+priority = 2
+words = ["status", "sync"]
+
+[[areas]]
+id = "writing"
+title = "Writing"
+priority = 3
+words = ["prose", "copy", "copywriting", "headline", "tone", "adhd", "slop", "writing"]
+
+[[areas]]
+id = "code"
+title = "Code"
+priority = 4
+words = ["code", "coding", "refactor", "comment", "hygiene"]
+
+[[areas]]
+id = "design"
+title = "Design"
+priority = 4
+words = ["polish", "animation", "philosophy", "emil", "design"]
+
+[[areas]]
+id = "interface"
+title = "Interface"
+priority = 4
+words = ["ui", "interface", "component", "color", "motion", "visual"]
+
+[[areas]]
+id = "research"
+title = "Research"
+priority = 5
+words = ["research", "cite", "paper"]
+
+[[areas]]
+id = "git"
+title = "Git"
+priority = 5
+words = ["commit", "branch", "merge", "rebase"]
+
+[[areas]]
+id = "data"
+title = "Data"
+priority = 5
+words = ["database", "schema", "query", "sql"]
+
+[[areas]]
+id = "operations"
+title = "Operations"
+priority = 5
+words = ["deploy", "incident", "oncall", "rollback"]
+
+[[areas]]
+id = "other"
+title = "Other"
+priority = 9
+words = []

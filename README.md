@@ -28,6 +28,7 @@ Write a rule once here. A sync tool (rulesync) turns it into each agent's own fi
 | `.rulesync/` | The sync tool's config | When you run the sync |
 | `scripts/check.sh` | Checks this repo is complete and has nothing private in it | Before every commit |
 | `scripts/okf_index.py` | Writes and checks each docs folder's `index.md` (Google's OKF v0.2), so agents can find every doc | After adding or changing a doc |
+| `scripts/skill_pipeline.py` | Proposes a short when-to-use line, runs trigger tests, and updates the skills index | When a skill is added or changed |
 
 ## Sync your tools
 
@@ -53,6 +54,17 @@ The first command writes the shared rules and skills into each tool's user folde
 It never touches a repo's own `AGENTS.md`, and it never deletes a skill it did not make. Cursor cannot read user-level rules from a file, so its rules go into each repo's `.cursor/rules/` with the second command.
 
 Both configs set `"delete": false`. Keep it that way: with delete on, rulesync removes every skill it did not create.
+
+## Skill pipeline
+
+When a skill under `skills/` is added or changed, GitHub Actions runs `scripts/skill_pipeline.py`. You can run the same script on any skills folder:
+
+```bash
+python3 scripts/skill_pipeline.py --root skills --all
+python3 scripts/skill_pipeline.py --root /path/to/skills --all --config skill-pipeline.toml
+```
+
+It proposes a one-line when-to-use description and writes it beside the skill. It does not edit `SKILL.md`. Trigger tests use a language model when `XAI_API_KEY` or `ANTHROPIC_API_KEY` is set. With neither key, they use a keyword check and the report says so. Money, payment, security, and safety skills are flagged for a person to review. A weekly run repeats every trigger test and reports drift. The workflow never merges.
 
 ## Rules of this repo
 

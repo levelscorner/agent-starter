@@ -1,0 +1,8 @@
+positive:
+  - Shape this for ADHD and lead with the next action
+  - ADHD reader: lead with the next action
+  - Shape the output for an ADHD reader
+  - Number the next action for this ADHD reader
+negative:
+  - Review the customer invoice and payout
+  - Discover and install an agent skill

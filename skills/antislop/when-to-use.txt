@@ -1,0 +1,1 @@
+antislop: anti slop rules coding
