@@ -1,3 +1,7 @@
+# Agents: start here
+
+Before anything else, read `boot/BOOT.md` and apply it for the whole session.
+
 # How to work in agent-starter
 
 Read this first. It is a table of contents, not the whole book.
