@@ -1,5 +1,5 @@
 # BOOT: read first, every session (any model)
-Updated: 2026-11-30 · Owner: Abhinav Rana · Source of truth: this file (box copy at /home/box/agent-data/boot/BOOT.md)
+Updated: 2026-11-30 · Owner: Abhinav Rana · Source of truth: this file (a synced copy lives in the shared agent folder; see README)
 If anything else disagrees, this file wins. Apply it; don't paste it back or re-discuss it.
 
 ## Skills: current state

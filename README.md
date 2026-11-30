@@ -8,8 +8,8 @@ Write a rule once here. A sync tool (rulesync) turns it into each agent's own fi
 
 - Claude Code, Cursor and Codex, opened in this repo, find `boot/BOOT.md` on their own.
 - Claude Code opened outside this repo needs an import line in `~/.claude/CLAUDE.md`.
-- Grok bots use the shared `session-boot` skill and the box copy.
-- When `boot/BOOT.md` changes, keep the box copy in sync.
+- Grok bots use the shared `session-boot` skill and the synced copy in the shared agent folder.
+- When `boot/BOOT.md` changes, update that synced copy so the two stay the same.
 
 ## Who it is for
 
