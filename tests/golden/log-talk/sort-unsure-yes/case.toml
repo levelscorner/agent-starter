@@ -1,0 +1,2 @@
+script = "log-talk/talk.py"
+args = ["sort", "--root", "../../fixture-docs", "--area", "backend/generation-queue", "--kind", "unsure", "--six-months", "yes", "--said", "\"the queue lost two jobs when the disk filled up\""]

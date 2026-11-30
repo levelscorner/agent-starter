@@ -1,0 +1,10 @@
+- first line: '# Question for the owner: <the decision in a few words>'
+- no '**From:** <agent> (<session>) · **Issue:** <link> · **Waits on it:** <what waits on the answer>' line
+- missing section: ## Context
+- ## The question: one question, not 2
+- ### And how long is the timeout: end the question with '?'
+- ## The question: mark exactly one option '(recommended)'
+- ## The question: end with an '**Answer:**' line
+- line 7: 'RUL-02' is a bare number; name the thing, with the number only in a link after it
+8 problems
+exit: 1

@@ -11,6 +11,7 @@ code = ["OWNER/app-repo"]       # code work: its specs and tickets live in the c
 [paths]                          # relative to the docs repo root
 areas = "areas"                  # areas/<umbrella>/<area>/README.md; front matter has area:, title: and aliases:
 log = "log"                      # log/<YYYY-MM-DD>.md, one file a day
+log_area = ""                    # the area: a day log's header names, for a docs repo whose new-doc check needs one
 rulings = "decisions/rulings"    # RUL-NN-<slug>.md, one ruling a file, front matter with number:, status:, replaces:
 facts = "facts.toml"             # decided numbers, one home each; TOML because Python reads it with no extra package
 spec_template = ".github/ISSUE_TEMPLATE/spec.md"      # the one spec template; skills read it, never copy it

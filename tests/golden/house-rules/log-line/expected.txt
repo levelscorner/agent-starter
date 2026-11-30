@@ -1,4 +1,2 @@
-- 09:30 · owner · chat, planning session · area: backend/generation-queue · issue: [#41](https://github.com/example-org/docs/issues/41)
-  - said: "a job stuck for ten minutes should fail and tell the user"
-  - outcome: decision needed: when a stuck job fails
+- 09:30 · owner · chat, planning session · area: backend/generation-queue · bucket: decision · issue: [#41](https://github.com/example-org/docs/issues/41)
 exit: 0

@@ -1,0 +1,9 @@
+- second line: '**Why:** <why, one plain line>'
+- no issue link: 'Closes #<n>' or 'Part of #<n>'
+- ## Summary: the smallest picture in a fenced block (a diff sketch, a call tree or a file tree)
+- ## Evidence: '- **Before:** <run or output>' and '- **After:** <run or output>'
+- ## Merge danger: '**Door:** <one-way or two-way>. **Blast radius:** <one word>.'
+- no 'areas: <umbrella>/<area> (<sections>)', 'areas: none' or 'invalidates: <docs>' line
+- line 15: no agent authorship lines (Co-Authored-By, Generated with)
+7 problems
+exit: 1

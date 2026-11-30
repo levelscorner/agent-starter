@@ -1,4 +1,3 @@
 --- stderr
-error: not a valid log line: - 99:99 · owner · chat · area: money/plans-and-prices
-outcome is 'decision needed: <what>', 'no decision' or 'ruled: <ruling id>'; time is HH:MM
+error: --time is HH:MM, from 00:00 to 23:59
 exit: 1

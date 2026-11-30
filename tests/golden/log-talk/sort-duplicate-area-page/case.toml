@@ -1,0 +1,3 @@
+# The point is already on the area page, in the same words: linked, not copied.
+script = "log-talk/talk.py"
+args = ["sort", "--root", "docs", "--area", "backend/generation-queue", "--kind", "ruling", "--said", "\"Jobs retry twice, then fail.\""]

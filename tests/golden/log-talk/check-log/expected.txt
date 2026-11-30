@@ -1,6 +1,8 @@
-line 8: no issue link; line 1 ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
-line 12: no issue link; line 1 ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
-line 14: not a 3-line entry (time · who · source · area · issue, said, outcome)
-line 16: no issue link; line 1 ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
-problems: 4; good entries: 0, in 2026-11-28.md
+line 8: no issue link; the line ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
+line 9: one line per talk; the said words and the outcome go in the talk's issue, not the log
+line 12: no issue link; the line ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
+line 13: one line per talk; the said words and the outcome go in the talk's issue, not the log
+line 16: no issue link; the line ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
+line 17: one line per talk; the said words and the outcome go in the talk's issue, not the log
+problems: 6; good entries: 0, in 2026-11-28.md
 exit: 1

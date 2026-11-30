@@ -20,7 +20,7 @@ A change travels through GitHub issues, the **cache**, and is written into its a
 
 | Stage | Skill | Writes | Gate to the next stage |
 |---|---|---|---|
-| 0 Talk | `log-talk` | the talk's issue (body the summary, comments the history); 3 lines in the day's log, with the source, the area and that issue's link | the owner rules, or the talk ends with no decision |
+| 0 Talk | `log-talk` | first, the talk's bucket (decision, work, knowledge or none) and a duplicate check; then the talk's issue (body the summary, comments the history) and one line in the day's log, with the source, the area, the bucket and that issue's link | the owner rules, or the talk ends with no decision |
 | 1 Decide | `record-decision` | the ruling with `replaces:` and its links, decided numbers, the area's "Decided, not live" line, one docs PR | CI green and a signed review approves at this head, then the owner's yes; the owner merges the docs PR (no decision check) |
 | 2 Spec | `area-spec` | one spec issue, made from the talk issue's discussion (`to-spec`), the nine area headings written as today → after | the owner approves the spec |
 | 3 Tickets | `area-tickets` | sub-issues with native blocking links and the `area:` label | the owner approves the breakdown, a second yes; each ticket is ready for an agent |
@@ -29,6 +29,19 @@ A change travels through GitHub issues, the **cache**, and is written into its a
 | 6 After | `retro` | a bug names the definition-of-done line that should have caught it, or adds one | none |
 
 **Where the work lives.** A technical or ongoing discussion lives in one GitHub issue: its body is the summary, its comments are the history. A spec is made from that issue's discussion, the way Pocock's `to-spec` makes one from a conversation; `to-tickets`, `grill-with-docs`, `triage` and `handoff` read the same issue. Sync is through GitHub only: a merged docs PR is the truth, and issues, tickets and PRs carry the work. Every log line, ruling (`RUL-n`), facts entry and area changelog line carries its links with numbers: issue #, PR # or `RUL-n`.
+
+## Six skills for any stage
+
+Six of Matt Pocock's skills run beside the stages (the owner's ruling, 30 Nov 2026). Each has a plain rule in [house-rules.md](house-rules.md) with the same output, and `python3 <this skill's folder>/shapes.py check <skill> <file>` prints `ok` on a text in that shape. `to-questionnaire`, `chief-of-staff` and `wait-what` are user-only, so an agent follows their house rules section.
+
+| Skill | Use it when | Writes | By hand |
+|---|---|---|---|
+| `to-questionnaire` | any question for the owner, at any stage | one form: one decision, 2 to 4 options, one recommended | section 8 |
+| `chief-of-staff` | one session coordinates subagents on a long goal | one brief per subagent, links and paths only | section 9 |
+| `research` | a decision or a build depends on looking something up; research comes first | `research/<YYYY-MM-DD>-<slug>.md`, every source dated | section 10 |
+| `pr` | writing any PR body | a short, plain body: what, why, one picture, before and after, merge danger | section 11 |
+| `code-review` | every code PR, at its current head, by a Claude agent that did not write it; the light review in place of heavy breakers | the `Reviewer:` comment the gates check counts as the Claude review | section 12 |
+| `wait-what` | the owner says a message did not land | the same message, said simply, with one example | section 13 |
 
 ## Which stage am I in
 
@@ -71,7 +84,7 @@ A claim never expires by time. To take over a quiet claim, ask on its issue and 
 
 ## Reaching the owner
 
-Every question for the owner, every merge-yes request and every status report goes to `owner.channel`, one question at a time. When that names a coordinating session, nobody asks the owner in their own chat, even when the owner is reading it. An answer the channel relays counts as the owner's word: quote it with who relayed it and the date, for example `--owner-yes "<words>, relayed by <channel>, <date>"`.
+Every question for the owner, every merge-yes request and every status report goes to `owner.channel`, one question at a time. A question is one form (`to-questionnaire`, house rules section 8); when the owner says it did not land, say it again simply (`wait-what`, section 13). When that names a coordinating session, nobody asks the owner in their own chat, even when the owner is reading it. An answer the channel relays counts as the owner's word: quote it with who relayed it and the date, for example `--owner-yes "<words>, relayed by <channel>, <date>"`.
 
 ## Talking on issues
 

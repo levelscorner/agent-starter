@@ -17,7 +17,7 @@ Every skill copied from another project keeps its licence file in its folder. Ve
 | karpathy-coding | adapted from https://github.com/forrestchang/andrej-karpathy-skills | MIT (declared in its README and plugin.json; notice in LICENSE here) | 2c60614 | adapted by us |
 | agent-starter-onboard | ours | MIT (ours) | 1.0 | written by us |
 | agent-starter-status | ours | MIT (ours) | 1.0 | written by us |
-| chotu-flow | ours; routes between mattpocock/skills (MIT) and our skills, no text copied | MIT (ours) | 1.0 | written by us |
+| chotu-flow | ours; routes between mattpocock/skills (MIT) and our skills, no text copied; the plain rules for his `to-questionnaire`, `chief-of-staff`, `research`, `pr` (after Humanlayer's `show-me`), `code-review` and `wait-what` are in our own words | MIT (ours) | 1.0 | written by us |
 | log-talk | ours | MIT (ours) | 1.0 | written by us |
 | record-decision | ours; wraps mattpocock/skills `grilling` and `domain-modeling` (MIT) by name | MIT (ours) | 1.0 | written by us |
 | area-spec | ours; wraps mattpocock/skills `to-spec` (MIT) by name; the template is the docs repo's own | MIT (ours) | 1.0 | written by us |

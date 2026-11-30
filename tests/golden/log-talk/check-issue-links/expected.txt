@@ -1,5 +1,7 @@
-line 12: no issue link; line 1 ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
-line 16: the issue link is ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', with the same number in both places
-line 18: not a 3-line entry (time · who · source · area · issue, said, outcome)
-problems: 3; good entries: 1, in 2026-11-30.md
+line 9: no issue link; the line ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
+line 10: no bucket; after the area comes ' · bucket: <decision, work or knowledge>', from talk.py sort
+line 11: the issue link is ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', with the same number in both places
+line 13: one line per talk; the said words and the outcome go in the talk's issue, not the log
+line 15: not a log line (- <HH:MM> · <who spoke> · <source> · area: <area> · bucket: <bucket> · issue: <link>)
+problems: 5; good entries: 2, in 2026-11-30.md
 exit: 1

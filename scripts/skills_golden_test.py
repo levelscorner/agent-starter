@@ -8,6 +8,7 @@ Each case is a folder tests/golden/<skill>/<case>/ holding:
 A doc can show a case's text: a fenced block right after the line <!-- golden: <case>/<file> --> must equal
 that file (for expected.txt, the stdout of a run that exits 0). Every case under tests/golden/house-rules/ is
 shown in skills/chotu-flow/house-rules.md this way, so the plain rules and the skills write the same text.
+A file that holds a ``` block of its own is shown in a longer fence (````), which ends at the same fence.
 
 Runs offline with the standard library (Python 3.11+); no model and no network.
 
@@ -26,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "tests" / "golden"
 DOCS = [ROOT / "skills" / "chotu-flow" / "house-rules.md"]
 SHOWN = "house-rules"  # every case in this folder must be shown in a doc
-TAG = re.compile(r"^<!-- golden: (\S+) -->\n```[^\n]*\n(.*?)^```$", re.M | re.S)
+TAG = re.compile(r"^<!-- golden: (\S+) -->\n(`{3,})[^`\n]*\n(.*?)^\2$", re.M | re.S)
 
 
 def run(case_dir):
@@ -47,7 +48,7 @@ def doc_blocks():
     for doc in DOCS:
         if doc.is_file():
             for m in TAG.finditer(doc.read_text(encoding="utf-8")):
-                out.append((doc.relative_to(ROOT).as_posix(), m.group(1), m.group(2)))
+                out.append((doc.relative_to(ROOT).as_posix(), m.group(1), m.group(3)))
     return out
 
 

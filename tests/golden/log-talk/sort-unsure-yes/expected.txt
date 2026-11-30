@@ -1,0 +1,4 @@
+bucket: knowledge (3, lasting knowledge: someone will need it in 6 months)
+duplicate check: not found in areas/backend/generation-queue/README.md
+write: a comment on the talk's issue, or a line on the area page; then the log line with --bucket knowledge
+exit: 0

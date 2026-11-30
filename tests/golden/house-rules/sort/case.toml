@@ -1,0 +1,4 @@
+# The sample talk, sorted before anything is written: the owner's words are a ruling, and issue 41 and the
+# area page do not hold them yet.
+script = "log-talk/talk.py"
+args = ["sort", "--root", "../../fixture-docs", "--area", "backend/generation-queue", "--issue-json", "issue.json", "--kind", "ruling", "--said", "\"a job stuck for ten minutes should fail and tell the user\""]

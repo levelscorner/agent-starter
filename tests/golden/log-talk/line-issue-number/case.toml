@@ -1,2 +1,2 @@
 script = "log-talk/talk.py"
-args = ["line", "--time", "10:10", "--who", "owner", "--source", "call", "--area", "backend/generation-queue", "--said", "\"tell the user why it failed\"", "--outcome", "no decision", "--issue", "#41"]
+args = ["line", "--time", "10:10", "--who", "owner", "--source", "call", "--area", "backend/generation-queue", "--bucket", "knowledge", "--issue", "#41"]

@@ -74,5 +74,6 @@ Format: `- **L<n>** <stage>. <lesson> → \`<skill>\`: "<phrase>"`
 - **L68** Claim. `skills/*` and `Skills/X` slipped past the lock as different paths. → `chotu-flow`: "any other pattern is refused"
 - **L69** Talk. The day log and the shared docs rule's inbox read as two places for one discussion. → `log-talk`: "this day log is that inbox"
 - **L70** Build. Rebasing and force-pushing a branch under review rewrote what the reviewer had read. A pushed branch is updated by merging main in. → `build-ticket`: "never by a rebase or a force-push"
+- **L71** Talk. The skill wrote a 3-line log entry and the hand rules one line, so each side rejected the other's file. One shape now: one line per talk, the talk itself on its issue. → `log-talk`: "one line per talk"
 
 Not for these skills: the board's API limits, filter names and generator speed (the board's own docs); the root index needing an agent-starter change, the token estimators, the AGENTS.md budget, the start hook and where worktrees go (the docs and starter repos' own tickets).

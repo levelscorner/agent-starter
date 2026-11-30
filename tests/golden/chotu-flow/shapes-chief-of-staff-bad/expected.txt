@@ -1,0 +1,6 @@
+- no 'Done when:' line
+- labels out of order; the order is Goal, Task, Where, Read first, Rules, Done when, Report
+- Read first item is not a link or path: the spec says a job with no progress for ten minut
+- line 6: an email address is personal data; remove it
+4 problems
+exit: 1
