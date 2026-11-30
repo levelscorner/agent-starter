@@ -65,7 +65,7 @@ status: stable
 
 ## 6. Area first
 
-In a repo with an `areas/` map (one living page per topic, as in chotu-docs):
+In a repo with an `areas/` map (one living page per topic):
 
 - Edit the area page, never a new dated file. A talk, a decision or a change about a topic updates that topic's page and adds one line to its changelog.
 - A topic with no area yet goes to the map's scouting area until it has one. A new umbrella needs the owner's yes.
