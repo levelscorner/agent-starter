@@ -1,0 +1,184 @@
+# A green run does not merge. Abhinav approves every merge.
+name: Skill pipeline
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - "fixtures/skill-pipeline/**"
+      - "scripts/skill_pipeline.py"
+      - "scripts/skill_pipeline_test.py"
+      - "scripts/skill_index.py"
+      - "scripts/skill_pipeline_model.py"
+      - "scripts/skill_pipeline_report.py"
+      - "skill-pipeline.toml"
+      - ".github/workflows/skill-pipeline.yml"
+  schedule:
+    - cron: "17 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  pipeline:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.head_ref }}
+
+      - name: Fetch the base branch
+        run: git fetch origin "${{ github.base_ref }}"
+
+      - name: Run the pipeline tests
+        run: python3 scripts/skill_pipeline_test.py
+
+      - name: Run the repo checks
+        run: SKIP_SYNC=1 bash scripts/check.sh
+
+      - name: Show the fixture skills
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -o pipefail
+          python3 scripts/skill_pipeline.py \
+            --root fixtures/skill-pipeline \
+            --library skills \
+            --config skill-pipeline.toml \
+            --all \
+            --no-write | tee "$RUNNER_TEMP/fixtures.txt"
+          {
+            echo "## Fixture skills"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/fixtures.txt"
+            echo '```'
+            echo
+            echo "This workflow does not merge. Abhinav approves every merge."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Find changed skills
+        id: changed
+        run: |
+          names=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- skills | python3 -c '
+          import sys
+          names = set()
+          for line in sys.stdin:
+              parts = line.strip().split("/")
+              if len(parts) == 3 and parts[0] == "skills" and parts[2] in ("SKILL.md", "triggers.yaml"):
+                  names.add(parts[1])
+          print(",".join(sorted(names)))
+          ')
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+
+      - name: Update changed skills
+        id: skills
+        if: steps.changed.outputs.names != ''
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set +e
+          set -o pipefail
+          python3 scripts/skill_pipeline.py \
+            --root skills \
+            --config skill-pipeline.toml \
+            --changed "${{ steps.changed.outputs.names }}" \
+            --check | tee "$RUNNER_TEMP/skills.txt"
+          code=$?
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Changed skills"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/skills.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit index updates
+        if: steps.changed.outputs.names != '' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- skills/INDEX.md skills/index.json
+          find skills -mindepth 2 -maxdepth 2 -name when-to-use.txt -print | while IFS= read -r file; do
+            git add -- "$file"
+          done
+          if git diff --cached --quiet; then
+            echo "Index already matches."
+            exit 0
+          fi
+          git commit -m "ci: update the skills index"
+          git push origin "HEAD:${{ github.head_ref }}"
+
+      - name: Comment on the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Skill pipeline. This workflow does not merge."
+            echo
+            if [ -f "$RUNNER_TEMP/fixtures.txt" ]; then
+              echo '```'
+              cat "$RUNNER_TEMP/fixtures.txt"
+              echo '```'
+            fi
+            if [ -f "$RUNNER_TEMP/skills.txt" ]; then
+              echo
+              echo '```'
+              cat "$RUNNER_TEMP/skills.txt"
+              echo '```'
+            fi
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file "$RUNNER_TEMP/comment.md"
+
+      - name: Flag a skill that needs a person
+        if: always() && steps.changed.outputs.names != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f "$RUNNER_TEMP/skills.txt" ] || ! grep -q "human review" "$RUNNER_TEMP/skills.txt"; then
+            exit 0
+          fi
+          gh label create "needs-human-review" --color B60205 --description "Money, payment, security, or safety skill" --force
+          gh pr edit "${{ github.event.pull_request.number }}" --add-label "needs-human-review"
+
+      - name: Fail the check when trigger tests fail
+        if: steps.skills.outputs.code != '' && steps.skills.outputs.code != '0'
+        run: exit 1
+
+  audit:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Re-run every trigger test
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -o pipefail
+          python3 scripts/skill_pipeline.py \
+            --root skills \
+            --config skill-pipeline.toml \
+            --all \
+            --no-write \
+            --audit skills/.pipeline/trigger-audit.json | tee "$RUNNER_TEMP/audit.txt"
+          {
+            echo "## Weekly trigger audit"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/audit.txt"
+            echo '```'
+            echo
+            echo "This workflow does not merge. Abhinav approves every merge."
+          } >> "$GITHUB_STEP_SUMMARY"
