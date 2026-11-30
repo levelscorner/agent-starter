@@ -1,7 +1,7 @@
 ---
 type: Log
 title: "Log: 2026-11-29"
-description: "What was said on 2026-11-29: one 3-line entry per talk, with its source and area."
+description: "What was said on 2026-11-29: one 3-line entry per talk, with its source, area and issue link."
 ---
 # 2026-11-29
 exit: 0

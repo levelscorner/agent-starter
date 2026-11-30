@@ -7,6 +7,8 @@ description: Entry point of the talk-to-ship flow for a repo that keeps one area
 
 A change travels through GitHub issues, the **cache**, and is written into its area page, the **disk**, twice: when it is decided and when it ships. Area pages say what is true now; issues say what is changing. This skill is the map; each stage has its own skill.
 
+**The skills are a speed-up, never a dependency.** Where they are not installed (a fresh server, a bot in another tool), an agent follows [house-rules.md](house-rules.md), which gives the exact text each stage writes: log line, ruling, spec headings, ticket checkboxes, triage labels, handoff and resolution comment. Golden tests run each skill on one sample talk and fail unless its output is the text that file shows. A docs repo copies it into `docs/agents/`, beside its issue templates.
+
 **Setup.** The docs repo provides `docs/agents/flow.toml`, a copy of [config.example.toml](config.example.toml) with the repo's own names. Every script takes `--config <path>`. `flow.py` with no `--config` reads `docs/agents/flow.toml` from the base branch, the branch the pull request merges into, and never from the checkout the pull request can edit. A script given `--root` reads `<root>/docs/agents/flow.toml`. Anything left out falls back to the example. Scripts need Python 3.11 or newer and nothing else.
 
 **Wraps:** no single Matt Pocock skill; it routes between his (`to-spec`, `to-tickets`, `implement`, `wayfinder`, `triage`) and the house skills. **Where ours differs:**
@@ -18,15 +20,15 @@ A change travels through GitHub issues, the **cache**, and is written into its a
 
 | Stage | Skill | Writes | Gate to the next stage |
 |---|---|---|---|
-| 0 Talk | `log-talk` | 3 lines in the day's log, with the source and the area | the owner rules, or the talk ends with no decision |
-| 1 Decide | `record-decision` | the ruling with `replaces:`, decided numbers, the area's "Decided, not live" line, one docs PR | CI green and a signed review approves at this head, then the owner's yes; the owner merges the docs PR (no decision check) |
-| 2 Spec | `area-spec` | one spec issue, the nine area headings written as today → after | the owner approves the spec |
+| 0 Talk | `log-talk` | the talk's issue (body the summary, comments the history); 3 lines in the day's log, with the source, the area and that issue's link | the owner rules, or the talk ends with no decision |
+| 1 Decide | `record-decision` | the ruling with `replaces:` and its links, decided numbers, the area's "Decided, not live" line, one docs PR | CI green and a signed review approves at this head, then the owner's yes; the owner merges the docs PR (no decision check) |
+| 2 Spec | `area-spec` | one spec issue, made from the talk issue's discussion (`to-spec`), the nine area headings written as today → after | the owner approves the spec |
 | 3 Tickets | `area-tickets` | sub-issues with native blocking links and the `area:` label | the owner approves the breakdown, a second yes; each ticket is ready for an agent |
 | 4 Build | `build-ticket` | code PR with an `areas:` line, docs twin PR, the definition-of-done answers | the gates check prints ALLOW; the owner merges |
 | 5 Ship | `ship-fold` | deployed; the spec's "Done when" checks pass on the live app; the change folded into the area page; spec and tickets closed | no closed spec still listed in the area's section 9 |
 | 6 After | `retro` | a bug names the definition-of-done line that should have caught it, or adds one | none |
 
-A skill that is not installed yet: do its row by hand, from this table and the rules below.
+**Where the work lives.** A technical or ongoing discussion lives in one GitHub issue: its body is the summary, its comments are the history. A spec is made from that issue's discussion, the way Pocock's `to-spec` makes one from a conversation; `to-tickets`, `grill-with-docs`, `triage` and `handoff` read the same issue. Sync is through GitHub only: a merged docs PR is the truth, and issues, tickets and PRs carry the work. Every log line, ruling (`RUL-n`), facts entry and area changelog line carries its links with numbers: issue #, PR # or `RUL-n`.
 
 ## Which stage am I in
 
@@ -81,7 +83,7 @@ Every question for the owner, every merge-yes request and every status report go
 - Before filing a gap or a bug, search for an owner: an open issue or PR that already covers it gets a link, not a new issue.
 - Every open PR links its issue, so lists generated from issues reach it.
 - Titles name the change, never a number that may change.
-- Close with a resolution comment: the answer in 3 to 5 lines, the text the area page folds in.
+- Close with a resolution comment: the answer in 3 to 5 lines, the text the area page folds in, then its links with numbers (`ship.py resolution` in `ship-fold`).
 - Secrets and personal data stay out of issues.
 - Code work lives in its code repo; decisions and docs-only work in the docs repo.
 

@@ -1,0 +1,3 @@
+--- stderr
+error: no links: a ruling carries its links with numbers; pass --link once for each issue, PR or ruling (an issue or PR URL, #<n> for an issue in the docs repo, or RUL-<n>)
+exit: 1

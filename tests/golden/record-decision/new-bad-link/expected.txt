@@ -1,0 +1,3 @@
+--- stderr
+error: --link: '#41' needs repos.docs set in docs/agents/flow.toml; pass the full issue URL instead; --link: 'the planning chat' is not a link with a number; use an issue or PR URL, #<n> for an issue in the docs repo, or RUL-<n>
+exit: 1

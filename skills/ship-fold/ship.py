@@ -1,4 +1,4 @@
-"""ship-fold helper: is a spec ready to fold, and what goes into the area page.
+"""ship-fold helper: is a spec ready to fold, what goes into the area page, and the resolution comment.
 
 Standard library only, Python 3.11+. Settings come from the docs repo's docs/agents/flow.toml
 (defaults: chotu-flow/config.example.toml).
@@ -6,6 +6,8 @@ Standard library only, Python 3.11+. Settings come from the docs repo's docs/age
   python3 ship.py ready spec.json tickets.json   # gh issue view <spec> --json number,title,body,state
                                                   # gh api repos/<o>/<r>/issues/<spec>/sub_issues > tickets.json
   python3 ship.py fold spec.json                  # the area page edits, one per changed section
+  python3 ship.py resolution --agent "Claude Code (session)" --stage 5 --answer "..." --answer "..." --answer "..." \
+      --link <the folding PR's URL> [--link <issue URL, #<n> or RUL-<n>> ...]   # the comment each issue closes with
 """
 import argparse
 import json
@@ -16,6 +18,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # no __pycache__ beside a synced skill
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "chotu-flow"))
 import flowconf  # noqa: E402
+import flowlinks  # noqa: E402
 
 
 def body_of(path):
@@ -103,14 +106,37 @@ def cmd_fold(args, conf):
     return 0
 
 
+def cmd_resolution(args, conf):
+    errors = []
+    if not re.match(r"^\d+$", args.stage):
+        errors.append("--stage is the stage number")
+    answers = [a.strip() for a in args.answer if a.strip()]
+    if not 3 <= len(answers) <= 5:
+        errors.append(f"a resolution is the answer in 3 to 5 lines (--answer, once per line), not {len(answers)}")
+    if any("\n" in a for a in answers):
+        errors.append("each --answer is one line")
+    links, bad = flowlinks.parse_all(args.link, conf["repos"]["docs"])
+    errors += bad
+    if not args.link:
+        errors.append(f"no links: --link names the PR that folded it into the area page, and any issue or ruling ({flowlinks.FORMS})")
+    if errors:
+        sys.exit("error: " + "; ".join(errors))
+    print("\n".join([f"{args.agent} · stage {args.stage} · resolved", "", *[f"- {a}" for a in answers], "",
+                     f"**Links:** {', '.join(links)}"]))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", help="path to the docs repo's flow.toml")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("ready"); r.add_argument("spec"); r.add_argument("tickets", nargs="?")
     f = sub.add_parser("fold"); f.add_argument("spec")
+    c = sub.add_parser("resolution"); c.add_argument("--agent", required=True); c.add_argument("--stage", required=True)
+    c.add_argument("--answer", action="append", default=[], help="one line of the answer; 3 to 5 of them")
+    c.add_argument("--link", action="append", default=[], help="the folding PR first, then any issue or ruling")
     args = ap.parse_args(argv)
-    return {"ready": cmd_ready, "fold": cmd_fold}[args.cmd](args, flowconf.load(args.config))
+    return {"ready": cmd_ready, "fold": cmd_fold, "resolution": cmd_resolution}[args.cmd](args, flowconf.load(args.config))
 
 
 if __name__ == "__main__":

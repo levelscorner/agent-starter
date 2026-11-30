@@ -1,0 +1,34 @@
+file: decisions/rulings/RUL-08-stuck-jobs-fail-after-ten-minutes.md
+---
+type: Ruling
+title: "RUL-08: Stuck jobs fail after ten minutes"
+description: "Stuck jobs fail after ten minutes."
+number: 8
+date: 2026-11-30
+status: stands
+area: backend/generation-queue
+replaces: "none"
+source: "chat, planning session, 30 Nov 2026"
+confirmed: false
+---
+# RUL-08: Stuck jobs fail after ten minutes
+
+**Status:** stands. **Date:** 2026-11-30. **Area:** backend/generation-queue.
+
+## The owner's words
+
+- "a job stuck for ten minutes should fail and tell the user"
+
+## Links
+
+- [#41](https://github.com/example-org/docs/issues/41)
+- RUL-02
+
+## Replaces
+
+none
+
+## Confirmation
+
+Waiting for the owner to confirm these words on the decision's issue.
+exit: 0

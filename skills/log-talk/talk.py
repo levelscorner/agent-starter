@@ -1,11 +1,14 @@
 """log-talk helper: find a talk's area, write its 3-line log entry, check a day's log.
 
+Every entry links the GitHub issue where its talk lives; an entry with no issue link is refused.
+
 Standard library only, Python 3.11+. Settings come from the docs repo's docs/agents/flow.toml
 (defaults: chotu-flow/config.example.toml).
 
   python3 talk.py area --root <docs repo> "words from the talk"
   python3 talk.py line --time 14:05 --who owner --source "chat, docs session" \
-      --area money/plans-and-prices --said '"the owner's words"' --outcome "decision needed: what"
+      --area money/plans-and-prices --said '"the owner's words"' --outcome "decision needed: what" \
+      --issue <issue URL, or #<n> for an issue in repos.docs>
   python3 talk.py header --date 2026-11-28        # a new day's file starts with this agent header
   python3 talk.py check <docs repo>/log/2026-11-28.md
 """
@@ -17,8 +20,12 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # no __pycache__ beside a synced skill
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "chotu-flow"))
 import flowconf  # noqa: E402
+import flowlinks  # noqa: E402
 
-LINE1 = re.compile(r"^- ((?:[01]\d|2[0-3]):[0-5]\d) · ([^·]+?) · ([^·]+?) · area: (\S+)$")
+BASE = r"^- ((?:[01]\d|2[0-3]):[0-5]\d) · ([^·]+?) · ([^·]+?) · area: (\S+)"
+NO_ISSUE = re.compile(BASE + r"$")
+LINE1 = re.compile(BASE + r" · issue: \[#(\d+)\]\(https://github\.com/[\w.-]+/[\w.-]+/issues/\5\)$")
+ISSUE_SHAPE = "' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)'"
 LINE2 = re.compile(r"^  - said: \S.*$")
 LINE3 = re.compile(r"^  - outcome: (decision needed: \S.*|no decision|ruled: \S+.*)$")
 
@@ -76,24 +83,37 @@ def cmd_area(args, conf):
 
 
 def cmd_line(args, conf):
-    fields = {"who": args.who, "source": args.source, "area": args.area, "said": args.said, "outcome": args.outcome}
+    fields = {"who": args.who, "source": args.source, "area": args.area, "said": args.said, "outcome": args.outcome,
+              "issue": args.issue or ""}
     for name, val in fields.items():
         if "·" in val or "\n" in val:
             sys.exit(f"error: --{name} must be one line with no '·'")
     entry = [f"- {args.time} · {args.who} · {args.source} · area: {args.area}",
              f"  - said: {args.said}",
              f"  - outcome: {args.outcome}"]
-    for regex, ln in zip((LINE1, LINE2, LINE3), entry):
+    for regex, ln in zip((NO_ISSUE, LINE2, LINE3), entry):
         if not regex.match(ln):
             sys.exit(f"error: not a valid log line: {ln}\n"
                      "outcome is 'decision needed: <what>', 'no decision' or 'ruled: <ruling id>'; time is HH:MM")
+    if not args.issue:
+        sys.exit("error: no issue link: every log line links the GitHub issue where its talk lives. "
+                 "Pass --issue <issue URL or #<n>>; if the talk has no issue yet, open one first: "
+                 "its body is the summary, its comments the history.")
+    try:
+        kind, link = flowlinks.parse(args.issue, conf["repos"]["docs"])
+    except ValueError as e:
+        sys.exit(f"error: --issue: {e}")
+    if kind != "issue":
+        sys.exit(f"error: --issue: a log line links the issue where its talk lives, not a "
+                 f"{'pull request' if kind == 'pr' else 'ruling'}")
+    entry[0] += f" · issue: {link}"
     print("\n".join(entry))
     return 0
 
 
 def header(date):
     return "\n".join(["---", "type: Log", f'title: "Log: {date}"',
-                      f'description: "What was said on {date}: one 3-line entry per talk, with its source and area."',
+                      f'description: "What was said on {date}: one 3-line entry per talk, with its source, area and issue link."',
                       "---", f"# {date}"])
 
 
@@ -102,6 +122,23 @@ def cmd_header(args, conf):
         sys.exit("error: --date is YYYY-MM-DD")
     print(header(args.date))
     return 0
+
+
+def entry_problems(block, first):
+    """One problem per bad line of the entry starting at line number `first`; none for a good entry."""
+    block = (block + ["", "", ""])[:3]
+    shape = "not a 3-line entry (time · who · source · area · issue, said, outcome)"
+    line1 = block[0]
+    if LINE1.match(line1):
+        found = []
+    elif NO_ISSUE.match(line1):
+        found = [f"line {first}: no issue link; line 1 ends with {ISSUE_SHAPE}, the issue where the talk lives"]
+    elif " · issue: " in line1 and NO_ISSUE.match(line1.split(" · issue: ")[0]):
+        found = [f"line {first}: the issue link is {ISSUE_SHAPE}, with the same number in both places"]
+    else:
+        return [f"line {first}: {shape}"]
+    found += [f"line {first + n}: {shape}" for n, rx in ((1, LINE2), (2, LINE3)) if not rx.match(block[n])]
+    return found
 
 
 def cmd_check(args, conf):
@@ -125,11 +162,9 @@ def cmd_check(args, conf):
         if not lines[i].strip():
             i += 1
             continue
-        block = lines[i:i + 3]
-        bad = [n for n, (rx, ln) in enumerate(zip((LINE1, LINE2, LINE3), block + ["", "", ""]))
-               if not rx.match(ln)]
-        if bad or len(block) < 3:
-            problems.append(f"line {i + 1 + (bad[0] if bad else 0)}: not a 3-line entry (time · who · source · area, said, outcome)")
+        found = entry_problems(lines[i:i + 3], i + 1)
+        if found:
+            problems += found
             i += 1
             while i < len(lines) and not lines[i].startswith("- "):
                 i += 1
@@ -153,6 +188,7 @@ def main(argv=None):
     ln = sub.add_parser("line")
     for name in ("time", "who", "source", "area", "said", "outcome"):
         ln.add_argument(f"--{name}", required=True)
+    ln.add_argument("--issue", help="the issue where the talk lives: its URL, or #<n> for an issue in repos.docs")
     c = sub.add_parser("check"); c.add_argument("log")
     h = sub.add_parser("header"); h.add_argument("--date", required=True)
     args = ap.parse_args(argv)

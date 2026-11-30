@@ -1,3 +1,6 @@
-line 14: not a 3-line entry (time · who · source · area, said, outcome)
-problems: 1; good entries: 2, in 2026-11-28.md
+line 8: no issue link; line 1 ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
+line 12: no issue link; line 1 ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
+line 14: not a 3-line entry (time · who · source · area · issue, said, outcome)
+line 16: no issue link; line 1 ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
+problems: 4; good entries: 0, in 2026-11-28.md
 exit: 1

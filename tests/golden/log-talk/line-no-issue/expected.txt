@@ -1,0 +1,3 @@
+--- stderr
+error: no issue link: every log line links the GitHub issue where its talk lives. Pass --issue <issue URL or #<n>>; if the talk has no issue yet, open one first: its body is the summary, its comments the history.
+exit: 1

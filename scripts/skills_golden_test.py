@@ -5,6 +5,10 @@ Each case is a folder tests/golden/<skill>/<case>/ holding:
   inputs        any files the args name (paths are relative to the case folder)
   expected.txt  the exact stdout, then "--- stderr" and stderr if any, then "exit: <code>"
 
+A doc can show a case's text: a fenced block right after the line <!-- golden: <case>/<file> --> must equal
+that file (for expected.txt, the stdout of a run that exits 0). Every case under tests/golden/house-rules/ is
+shown in skills/chotu-flow/house-rules.md this way, so the plain rules and the skills write the same text.
+
 Runs offline with the standard library (Python 3.11+); no model and no network.
 
   python3 scripts/skills_golden_test.py            # run every case
@@ -12,6 +16,7 @@ Runs offline with the standard library (Python 3.11+); no model and no network.
   python3 scripts/skills_golden_test.py --write    # create expected.txt for new cases only; review it before committing
 """
 import difflib
+import re
 import subprocess
 import sys
 import tomllib
@@ -19,6 +24,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "tests" / "golden"
+DOCS = [ROOT / "skills" / "chotu-flow" / "house-rules.md"]
+SHOWN = "house-rules"  # every case in this folder must be shown in a doc
+TAG = re.compile(r"^<!-- golden: (\S+) -->\n```[^\n]*\n(.*?)^```$", re.M | re.S)
 
 
 def run(case_dir):
@@ -31,6 +39,58 @@ def run(case_dir):
     if proc.stderr:
         out += "--- stderr\n" + proc.stderr
     return out + f"exit: {proc.returncode}\n"
+
+
+def doc_blocks():
+    """(doc, target, block) for every fenced block tagged <!-- golden: <case>/<file> --> in DOCS."""
+    out = []
+    for doc in DOCS:
+        if doc.is_file():
+            for m in TAG.finditer(doc.read_text(encoding="utf-8")):
+                out.append((doc.relative_to(ROOT).as_posix(), m.group(1), m.group(2)))
+    return out
+
+
+def check_block(target, block):
+    """None when the block is the file's text; otherwise why not."""
+    path = CASES / target
+    if not path.is_file():
+        return f"no file tests/golden/{target}"
+    want = path.read_text(encoding="utf-8")
+    if path.name == "expected.txt":
+        if not want.endswith("exit: 0\n") or "--- stderr\n" in want:
+            return "a doc shows a run that succeeds, and this expected.txt is not one"
+        want = want[:-len("exit: 0\n")]
+    if block == want:
+        return None
+    return "".join(difflib.unified_diff(want.splitlines(True), block.splitlines(True), target, "doc block"))
+
+
+def check_docs(filters):
+    """Each tagged block equals its file, and each case in SHOWN is shown; returns (checked, failed)."""
+    blocks = doc_blocks()
+    shown = {Path(t).parts[0] + "/" + Path(t).parts[1] for _, t, _ in blocks if len(Path(t).parts) > 2}
+    checked = failed = 0
+    for case in sorted(p.parent for p in (CASES / SHOWN).glob("*/case.toml")):
+        name = case.relative_to(CASES).as_posix()
+        if filters and not any(f in name for f in filters):
+            continue
+        checked += 1
+        if name not in shown:
+            failed += 1
+            print(f"FAIL {name}: no doc shows it (tag a block <!-- golden: {name}/expected.txt --> in {DOCS[0].name})")
+    for doc, target, block in blocks:
+        if filters and not any(f in target for f in filters):
+            continue
+        checked += 1
+        why = check_block(target, block)
+        if why is None:
+            print(f"PASS doc {doc} › {target}")
+            continue
+        failed += 1
+        print(f"FAIL doc {doc} › {target}")
+        print(why if why.endswith("\n") else why + "\n", end="")
+    return checked, failed
 
 
 def main(argv):
@@ -61,7 +121,9 @@ def main(argv):
         failed += 1
         print(f"FAIL {name}")
         sys.stdout.writelines(difflib.unified_diff(want.splitlines(True), got.splitlines(True), "expected", "got"))
-    print(f"golden: {len(cases) - failed} passed, {failed} failed")
+    doc_checked, doc_failed = check_docs(filters)
+    total, failed = len(cases) + doc_checked, failed + doc_failed
+    print(f"golden: {total - failed} passed, {failed} failed")
     return 1 if failed else 0
 
 
