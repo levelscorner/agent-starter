@@ -20,7 +20,8 @@ cursor:
 - Say what changed, why, and how it was checked (the command and its result).
 - A change that alters behaviour updates its document in the same PR.
 - List what the change could make wrong in an `invalidates:` line: docs, public pages, other repos. Write `invalidates: none` after checking. In a code repo whose docs live in an area map, a code PR writes `areas: <umbrella>/<area> (<sections>)` (or `areas: none`) instead; see how-we-write-docs, section 6.
-- Every code PR gets at least one Claude review before it merges; any agent may break it.
+- A code PR gets its breaker rounds before it merges, and at least one Claude review (the `code-review` skill) in addition to them. The Claude review never replaces a breaker round.
+- A docs PR gets no breaker or decision rounds. Only the owner merges it, after approving it in chat: no auto-merge, and no merge on gates (owner rule, 1 Dec 2026).
 - Before merge, run the speed check in [how-we-code](https://github.com/levelscorner/agent-starter/blob/main/rules/how-we-code.md).
 - Always squash-merge: `gh pr merge <n> --squash`, in every repo, even where the history shows merge commits. One PR becomes one commit on the main branch.
 - Squashing a PR that another open PR is based on breaks that child PR. Merge the base branch into the child's branch, point the child at the main branch, then squash the child.
@@ -39,8 +40,8 @@ cursor:
 
 ## Tasks and handoffs
 
-- Anyone may do any job (owner rule, 28 Nov 2026). A job lives in a GitHub issue. Claim it before work: set `Working now: <agent> since <date time>` in the issue body's top line and comment `<agent> · claimed`. Agents may share one GitHub login, so the assignee alone does not say who is working.
-- When done, set `Working now: none` and comment `<agent> · done`.
+- Anyone may do any job (owner rule, 28 Nov 2026). A job lives in a GitHub issue. Claim it before work: set `Working now: <agent> (<session>) since <YYYY-MM-DD HH:MM> <zone>` in the issue body's top line, for example `Working now: Claude Code (docs-system) since 2026-12-01 10:30 IST`, and comment `<agent> (<session>) · stage <n> · claimed`. `<n>` is the stage in the issue's top line (0 when it has none). Agents may share one GitHub login, so the assignee alone does not say who is working.
+- When done, set `Working now: none` and comment `<agent> (<session>) · stage <n> · done`. Write the same `<agent> (<session>)` in the claim and the release; a bare agent name never matches the claim.
 - Lock: do not change a claimed job, or a file another claimed job lists under `Touches:`, until that job says done. Check the open issues for overlap before you start.
 - A quiet claim stays locked until the owner says another agent may take it. Ask on the issue, and quote the owner's yes in the takeover comment.
 - A handoff is a comment on that issue: what is done, what is left, what to watch out for.
