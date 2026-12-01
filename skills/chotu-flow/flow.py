@@ -363,16 +363,24 @@ def _not_bare(bot, decision):
     return None
 
 
-def signed_review(comments, head, conf):
-    """The last review from each allowed reviewer at this head. Any objection blocks."""
+def signed_review(comments, head, conf, claude_only=False):
+    """The last review from each allowed reviewer at this head. Any objection blocks.
+
+    With claude_only, only a Reviewer line that names Claude counts. A breaker round
+    never stands in for that review.
+    """
     latest = {}
     for c in comments:
         if not allowed_author(c, conf):
             continue
         found = _review_of(c["body"])
-        if found:
-            latest[found[0]] = found[1:]
+        if not found or (claude_only and "claude" not in found[0].lower()):
+            continue
+        latest[found[0]] = found[1:]
     if not latest:
+        if claude_only:
+            return False, ('no "Reviewer: <Claude agent> (<session>) · head <sha>" comment (the code-review skill); '
+                           "it comes in addition to the breaker rounds, and a breaker round never counts as it")
         return False, 'no "Reviewer: <bot> · head <sha>" comment'
     current, stale = [], []
     for bot, (sha, decision) in latest.items():
@@ -412,17 +420,6 @@ def breaker_rounds(comments, head, rounds_max, conf):
     if top >= rounds_max:
         return "owner", f"round {top} findings are still open; the owner decides"
     return "missing", f"round {top} is not clean at this head; round {top + 1} at the current head"
-
-
-def claude_review(comments, conf):
-    for c in comments:
-        if not allowed_author(c, conf):
-            continue
-        line = first_line(c["body"])
-        m = re.match(r"(Breaker|Reviewer):\s*([^·\n]*Claude[^·\n]*?)\s*(?:·|$)", line, re.I)
-        if m and "decision check" not in line.lower():
-            return True, f"{m.group(2)}, as {m.group(1).lower()}"
-    return False, "no Breaker: or Reviewer: comment from a Claude agent"
 
 
 def proof_run(comments, head, conf):
@@ -495,7 +492,7 @@ def cmd_gates(args, conf):
         if status == "owner":
             owner_decision = why_rounds
         checks = [("breaker rounds", (status == "pass" or status == "owner", why_rounds)),
-                  ("Claude review", claude_review(comments, conf)),
+                  ("Claude review", signed_review(comments, head, conf, claude_only=True)),
                   ("proof run", proof_run(comments, head, conf)),
                   ("areas line", (bool(areas), areas.group(0).strip() if areas else why))]
     if found_label in label_names:

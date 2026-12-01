@@ -25,6 +25,8 @@ How to read a shape: `<name>` is filled in, and everything else is written exact
 | a ruling | `RUL-<nn>`, at least two digits: `RUL-08` |
 
 - The first line of a flow issue's body is its stage block, as the repo's issue template shows it. Every comment starts with `<agent> (<session>) · stage <n> · <what changed>`.
+- A claim writes `Working now: <agent> (<session>) since <YYYY-MM-DD HH:MM> <zone>` into the stage block, for example `Working now: Claude Code (docs-system) since 2026-12-01 10:30 IST`, and posts `<agent> (<session>) · stage <n> · claimed`. A release writes `Working now: none` and posts `<agent> (<session>) · stage <n> · done`.
+- A docs PR gets no breaker round and no decision check: CI green and a signed review, then the owner's yes, and only the owner merges it. A code PR gets breaker rounds and, in addition, a Claude review (section 12).
 
 ## 1. Sort the talk, then its log line (stage 0, `log-talk`)
 
@@ -662,7 +664,7 @@ areas: backend/generation-queue (1. What the user gets, 2. How it works)
 
 ## 12. Code review (stage 4, `code-review`)
 
-The light review a Claude agent gives every code PR (the owner's ruling, 30 Nov 2026: in place of heavy breakers). Its first line is the `Reviewer:` line the gates check counts as the Claude review.
+The review a Claude agent gives every code PR, in addition to its breaker rounds, never in place of them (the owner's ruling, 1 Dec 2026: code PRs still get breaker rounds). Its first line is the `Reviewer:` line the gates check counts as the Claude review; a breaker round never counts as it.
 
 - A Claude agent that did not write the PR reviews it at its current head; a new head needs a new review.
 - Two lists, kept apart: Standards (the repo's written rules, and code smells as judgement calls) and Spec (what the ticket asked for: missing, extra or wrong). Never merge or rerank them.

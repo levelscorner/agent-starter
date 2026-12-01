@@ -71,4 +71,5 @@ max_lines = 25                   # a handoff is links and next steps; the conten
 # Paths the orphan sweep skips: "folder/" is a folder, "**/name" that file name in any folder, anything else
 # one path from the repo root. index.md files are generated, so they are skipped everywhere.
 skip = ["**/index.md", "README.md", "STATE.md", "AGENTS.md", "CLAUDE.md", "areas/", "log/", "decisions/", "archive/", "docs/agents/", ".github/"]
-sync_workflow = ""               # the docs repo's sync-after-merge workflow file, if it has one; it owns the state line
+sync_workflow = ""               # the docs repo's sync-after-merge workflow file, if it has one; it owns the state line,
+                                 # opens a PR (never pushes to main) with a token that starts workflows, and the owner merges it

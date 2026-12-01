@@ -75,5 +75,8 @@ Format: `- **L<n>** <stage>. <lesson> → \`<skill>\`: "<phrase>"`
 - **L69** Talk. The day log and the shared docs rule's inbox read as two places for one discussion. → `log-talk`: "this day log is that inbox"
 - **L70** Build. Rebasing and force-pushing a branch under review rewrote what the reviewer had read. A pushed branch is updated by merging main in. → `build-ticket`: "never by a rebase or a force-push"
 - **L71** Talk. The skill wrote a 3-line log entry and the hand rules one line, so each side rejected the other's file. One shape now: one line per talk, the talk itself on its issue. → `log-talk`: "one line per talk"
+- **L72** Build. The house rules called the Claude review a replacement for breaker rounds, while the gates still asked for both; the owner ruled that code PRs keep their breaker rounds and the Claude review comes in addition. → `chotu-flow`: "a breaker round never replaces"
+- **L73** Sync. A sync that pushes to main skips review and the owner's merge, and a PR opened with the workflow's own token starts no CI. The sync opens a PR with a token that starts workflows, and stops without one. → `docs-librarian`: "never pushes to main"
+- **L74** Claim. Claims wrote their since time in several forms, with and without a zone. One form now, and the claim check refuses any other. → `chotu-flow`: "<YYYY-MM-DD HH:MM> <zone>"
 
 Not for these skills: the board's API limits, filter names and generator speed (the board's own docs); the root index needing an agent-starter change, the token estimators, the AGENTS.md budget, the start hook and where worktrees go (the docs and starter repos' own tickets).

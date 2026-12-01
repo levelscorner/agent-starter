@@ -13,11 +13,11 @@ The librarian keeps the disk true. After each merge it writes the **sync**; once
 
 ## After every merge
 
-The docs repo's sync (`librarian.sync_workflow`, run on every merge) regenerates the index, tag pages, aliases and each area's section 9, and writes the state line after the merge, never before: many open PRs edit the state file, and an early line conflicts. The sync owns that line, so a PR never adds its own state line. The line records a merge, not a decision: under the shared docs rule, decisions reach the state file only through the owner's approved digest. The librarian checks that the sync ran; it does not do the sync a second time.
+The docs repo's sync (`librarian.sync_workflow`, run on every merge) regenerates the index, tag pages, aliases and each area's section 9, and writes the state line after the merge, never before. It opens a PR with those changes and never pushes to main; like every docs PR, only the owner merges it. It opens that PR with a token that starts workflows (a repo secret, never the workflow's built-in `GITHUB_TOKEN`), so the PR's required CI runs; without that secret the job stops with a clear message and changes nothing. The state line waits for the merge because many open PRs edit the state file, and an early line conflicts. The sync owns that line, so a PR never adds its own state line. The line records a merge, not a decision: under the shared docs rule, decisions reach the state file only through the owner's approved digest. The librarian checks that the sync ran; it does not do the sync a second time.
 
 1. `gh run list --repo <docs repo> --workflow <librarian.sync_workflow> --json databaseId,headSha,status,conclusion > runs.json`
 2. `python3 <this skill's folder>/librarian.py synced runs.json --merge <merge commit sha>` prints `synced`, or what failed.
-3. NOT SYNCED: read the run's log, fix the cause, and re-run the workflow. With no sync workflow at all, run the repo's own regenerate commands and `commands.check` by hand, once, in one small docs PR.
+3. NOT SYNCED: read the run's log, fix the cause, and re-run the workflow. Synced: the run's PR is open, and goes to the owner like any docs PR. With no sync workflow at all, run the repo's own regenerate commands and `commands.check` by hand, once, in one small docs PR.
 
 Done when `librarian.py synced` prints `synced` for the merge.
 
