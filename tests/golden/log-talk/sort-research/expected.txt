@@ -1,0 +1,4 @@
+bucket: knowledge (3, lasting knowledge)
+duplicate check: not found in areas/backend/generation-queue/README.md
+write: a research note (chotu-flow house rules section 10) in the area's research/ folder, in one docs PR, and its 3-line summary on an issue (section 14); then the log line with --bucket knowledge
+exit: 0

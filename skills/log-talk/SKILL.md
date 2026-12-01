@@ -17,10 +17,12 @@ A talk is sorted before anything is written (the owner's ruling, 30 Nov 2026): a
 |---|---|---|---|
 | 1 `decision` | a decision or a number | a ruling (`record-decision`) and/or a facts entry | `ruling`, `number` |
 | 2 `work` | work to do | an issue: a spec (`area-spec`, `to-spec`) or tickets (`area-tickets`, `to-tickets`) | `work` |
-| 3 `knowledge` | a technical why, a lesson, a trade-off | a comment on the talk's issue, or a line on the area page | `why`, `lesson`, `trade-off` |
+| 3 `knowledge` | a technical why, a lesson, a trade-off, or a point to look up first | a comment on the talk's issue, or a line on the area page; for research, a research note and its summary (`chotu-flow`'s sync karo) | `why`, `lesson`, `trade-off`, `research` |
 | 4 `none` | status, chit-chat, a one-off question, or a point already recorded | nothing and no log line; at most a link to where it already lives | `status`, `chit-chat`, `question` |
 
 Not sure which? Ask yourself one line: "will someone need this in 6 months?" Yes is bucket 3, no is bucket 4. Never ask the owner.
+
+**Guard first.** This skill is a stage of `chotu-flow`, so its guard applies: before writing anything, run `python3 <chotu-flow's folder>/flow.py guard` in the repo where the talk happens. Outside a PlatypusEngine repo it prints `not a PlatypusEngine repo: using the plain Pocock flow; nothing is written to chotu-docs`; then write nothing to the docs repo. On "sync karo", `chotu-flow` runs this sort for every point and routes it (`flow.py sync`, house rules section 14).
 
 ## Steps
 

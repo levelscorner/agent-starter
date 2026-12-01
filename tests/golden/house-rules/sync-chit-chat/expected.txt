@@ -1,0 +1,7 @@
+guard: example-org/docs, so the chotu flow applies
+bucket: none (4, not for docs)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+route: chit-chat
+write: nothing, and no log line
+report: chit-chat · nothing written
+exit: 0

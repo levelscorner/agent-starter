@@ -12,8 +12,13 @@ file, so the skill text is their one home.
                                             # on finish: Working now back to none, the status updated
   python3 flow.py size tiny --touches money
   python3 flow.py lessons                   # every lesson in LESSONS.md has a home in a skill
+  python3 flow.py guard                     # before writing anything: is this repo's origin under guard.org?
+  python3 flow.py sync --root <docs repo> --area <area id, or none> --kind <kind> --said '"the words"' \
+      [--issue-json issue.json] [--six-months yes|no]
+                                            # "sync karo": the guard, log-talk's sort, then the point's route
 """
 import argparse
+import importlib.util
 import json
 import posixpath
 import re
@@ -24,6 +29,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # no __pycache__ beside a synced skill
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flowconf  # noqa: E402
+import flowguard  # noqa: E402
+import flowlinks  # noqa: E402
 
 SKILL_MD = flowconf.HERE / "SKILL.md"
 NEVER_TINY = {"money", "safety", "security", "personal-data", "privacy"}
@@ -577,6 +584,91 @@ def cmd_lessons(args, conf):
     return 1 if problems or not lines else 0
 
 
+# ---------- guard and sync karo ----------
+
+def cmd_guard(args, conf):
+    ok, line = flowguard.check(conf)
+    print(line)
+    return 0 if ok else 1
+
+
+def sibling_script(skill, name):
+    """A sibling skill's script as a module, or None when that skill is not installed."""
+    folder = flowconf.sibling_skill(skill)
+    path = folder / f"{name}.py" if folder else None
+    if not path or not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# route: (what it writes, what follows, its report line after the route's name)
+ROUTES = {
+    "research": ("a research note (house rules section 10) at {folder}/research/<YYYY-MM-DD>-<slug>.md, in one docs PR",
+                 "{summary}{log}", "{issue} · {pr}"),
+    "decision": ("a ruling (house rules section 2) or a facts entry, in the owner's exact words, linking the issue, "
+                 "in one docs PR", "{log}", "{issue} · {pr} · RUL-<nn>"),
+    "work": ("a spec issue made from the issue (house rules section 3), with to-spec or area-spec",
+             "tickets (house rules section 4), with to-tickets or area-tickets, once the owner approves the spec; "
+             "then {log}", "{issue} · spec [#<spec>](https://github.com/<owner>/<repo>/issues/<spec>)"),
+    "knowledge": ("a comment on the issue: the comment line, the words as said in quotes, then why they last in one line",
+                  "{log}", "{comment}"),
+}
+
+
+def talk_issue(args, docs):
+    """(issue link, comment link, the issue line) for the talk's issue, or for the one still to open."""
+    if not args.issue_json:
+        num, url = "<issue>", f"https://github.com/{docs}/issues/<issue>"
+        return f"[#{num}]({url})", f"[#{num}]({url}#issuecomment-<id>)", None
+    url = json.loads(Path(args.issue_json).read_text(encoding="utf-8"))["url"]
+    try:
+        kind, link = flowlinks.parse(url, docs)
+    except ValueError as e:
+        sys.exit(f"error: --issue-json: {e}")
+    if kind != "issue":
+        sys.exit("error: --issue-json: the talk lives in an issue, not a pull request")
+    return link, f"[#{url.rsplit('/', 1)[-1]}]({url}#issuecomment-<id>)", f"issue: {link}, the talk's issue"
+
+
+def cmd_sync(args, conf):
+    ok, line = flowguard.check(conf)
+    print(line)
+    if not ok:
+        return 1
+    talk = sibling_script("log-talk", "talk")
+    if talk is None:
+        print("log-talk is not installed: sort by hand (house rules section 1), then route with section 14")
+        return 1
+    if args.kind not in talk.KINDS:
+        sys.exit(f"error: --kind is one of {', '.join(talk.KINDS)}")
+    paths, docs = conf["paths"], conf["repos"]["docs"]
+    no_area = args.area in ("none", paths["no_home"])
+    area = paths["no_home"] if args.area == "none" else args.area
+    bucket, why, found, check = talk.sort(argparse.Namespace(**{**vars(args), "area": area}), conf)
+    print("\n".join(talk.sort_lines(bucket, why, check)))
+    route = "chit-chat" if bucket == "none" else "research" if args.kind == "research" else bucket
+    print(f"route: {route}")
+    if route == "chit-chat":
+        print("write: nothing, and no log line" + ("; link to it instead of copying it" if found else ""))
+        print("report: chit-chat · nothing written" + (f"; already recorded {check[len('found '):]}" if found else ""))
+        return 0
+    issue, comment, issue_line = talk_issue(args, docs)
+    body = "the 3-line summary" if route == "research" else "the talk's summary"
+    print(issue_line or f"issue: none yet: open one in {docs} first, its body {body}")
+    write, then, report = ROUTES[route]
+    fill = {"folder": f"{paths['areas']}/{paths['research_no_home'] if no_area else area}",
+            "summary": "the 3-line summary as a comment on the issue; then " if issue_line else "",
+            "log": f"the log line with --area {area} --bucket {bucket}", "issue": issue, "comment": comment,
+            "pr": f"[PR #<pr>](https://github.com/{docs}/pull/<pr>)"}
+    print(f"write: {write.format(**fill)}")
+    print(f"then: {then.format(**fill)}")
+    print(f"report: {route} · {report.format(**fill)}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", help="path to the docs repo's flow.toml")
@@ -590,10 +682,17 @@ def main(argv=None):
     r.add_argument("--status", help="the status the top line takes now, for example 'draft ready'")
     z = sub.add_parser("size"); z.add_argument("size"); z.add_argument("--touches")
     sub.add_parser("lessons")
+    sub.add_parser("guard")
+    y = sub.add_parser("sync"); y.add_argument("--root", default=".")
+    y.add_argument("--area", required=True, help="the point's area, from talk.py area, or none")
+    y.add_argument("--kind", required=True, help="a talk.py sort kind, or research for a point to look up first")
+    y.add_argument("--said", required=True, help="the point's words, as said")
+    y.add_argument("--issue-json", help="the talk's issue, if it has one: gh issue view N --json number,url,body,comments")
+    y.add_argument("--six-months", choices=["yes", "no"], help='with --kind unsure: "will someone need this in 6 months?"')
     args = ap.parse_args(argv)
-    conf = flowconf.load(args.config)
+    conf = flowconf.load(args.config, getattr(args, "root", None))
     return {"stage": cmd_stage, "gates": cmd_gates, "claim": cmd_claim, "release": cmd_release,
-            "size": cmd_size, "lessons": cmd_lessons}[args.cmd](args, conf)
+            "size": cmd_size, "lessons": cmd_lessons, "guard": cmd_guard, "sync": cmd_sync}[args.cmd](args, conf)
 
 
 if __name__ == "__main__":

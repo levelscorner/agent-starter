@@ -1,6 +1,6 @@
 ---
 name: chotu-flow
-description: Entry point of the talk-to-ship flow for a repo that keeps one area page per topic. Use to find which stage an issue is in and which skill runs next, to pick a change's path by size, or before merging any pull request (gates check).
+description: Entry point of the talk-to-ship flow for a repo that keeps one area page per topic. Use to find which stage an issue is in and which skill runs next, to pick a change's path by size, before merging any pull request (gates check), or when anyone says "sync karo" (sort the discussion and route each point). Acts only in a PlatypusEngine repo (the guard).
 ---
 
 # chotu-flow
@@ -10,6 +10,8 @@ A change travels through GitHub issues, the **cache**, and is written into its a
 **The skills are a speed-up, never a dependency.** Where they are not installed (a fresh server, a bot in another tool), an agent follows [house-rules.md](house-rules.md), which gives the exact text each stage writes: log line, ruling, spec headings, ticket checkboxes, triage labels, handoff and resolution comment. Golden tests run each skill on one sample talk and fail unless its output is the text that file shows. A docs repo copies it into `docs/agents/`, beside its issue templates.
 
 **Setup.** The docs repo provides `docs/agents/flow.toml`, a copy of [config.example.toml](config.example.toml) with the repo's own names. Every script takes `--config <path>`. `flow.py` with no `--config` reads `docs/agents/flow.toml` from the base branch, the branch the pull request merges into, and never from the checkout the pull request can edit. A script given `--root` reads `<root>/docs/agents/flow.toml`. Anything left out falls back to the example. Scripts need Python 3.11 or newer and nothing else.
+
+**The guard** (the coordinator's call, 1 Dec 2026). The flow acts only in a repo whose `origin` remote is on github.com under `guard.org` (default `PlatypusEngine`: chotu, clotho, chotu-docs, chotu-craft, chotu-bench). Before writing anything, run `python3 <this skill's folder>/flow.py guard` in the repo where the work happens; `log-talk` and `record-decision` run it too when called through this skill. It reads `git remote get-url origin` with no shell. Anywhere else (EAG V3, leveldb, a folder that is not a git repo) it prints `not a PlatypusEngine repo: using the plain Pocock flow; nothing is written to chotu-docs` and exits 1: use Pocock's own skills there, and write nothing to the docs repo.
 
 **Wraps:** no single Matt Pocock skill; it routes between his (`to-spec`, `to-tickets`, `implement`, `wayfinder`, `triage`) and the house skills. **Where ours differs:**
 
@@ -42,6 +44,25 @@ Six of Matt Pocock's skills run beside the stages (the owner's ruling, 30 Nov 20
 | `pr` | writing any PR body | a short, plain body: what, why, one picture, before and after, merge danger | section 11 |
 | `code-review` | every code PR, at its current head, by a Claude agent that did not write it; required in addition to the breaker rounds, never in place of them | the `Reviewer:` comment the gates check counts as the Claude review | section 12 |
 | `wait-what` | the owner says a message did not land | the same message, said simply, with one example | section 13 |
+
+## Sync karo
+
+When anyone says **sync karo** (the owner's trigger, 1 Dec 2026), the agent that hears it (Claude, Grok, any session) files the discussion so far; nobody has to name a skill.
+
+1. Run the guard. Outside the org it stops there.
+2. Split the discussion into points. For each: `python3 <this skill's folder>/flow.py sync --root <docs repo> --area <area id, or none> --kind <kind> --said '"<the words>"' [--issue-json issue.json]`. It runs `log-talk`'s sort (house rules section 1), then prints the route, what to write and the report line. `--kind research` is a point to look up first.
+3. Write what each route says. Every record links its issue and its PR with numbers.
+4. Reply with one report line per point, filled in, in the order the points were said.
+
+| Route | When the sort says | Writes | Report line |
+|---|---|---|---|
+| research | `knowledge`, kind `research` | a research note in the area's `research/` folder (`areas/lab/research/` when no area fits), in one docs PR, and its 3-line summary on an issue | `research · <issue> · <PR>` |
+| decision | `decision` | a ruling or facts PR in the owner's exact words (`record-decision`) | `decision · <issue> · <PR> · RUL-<nn>` |
+| work | `work` | a spec issue (`to-spec`, `area-spec`), then tickets (`to-tickets`, `area-tickets`) once the owner approves the spec | `work · <issue> · spec <the spec issue>` |
+| knowledge | `knowledge` | a comment on the talk's issue | `knowledge · <the comment's link>` |
+| chit-chat | `none` | nothing | `chit-chat · nothing written` |
+
+Every route but chit-chat also writes `log-talk`'s log line. Done when each point is routed, each record is written with its links, and the reply has one report line per point. The exact text of each route: house rules section 14.
 
 ## Which stage am I in
 

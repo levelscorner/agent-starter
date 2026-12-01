@@ -42,7 +42,11 @@ BUCKETS = {
     "none": ("4, not for docs", "nothing"),
 }
 KINDS = {"ruling": "decision", "number": "decision", "work": "work", "why": "knowledge", "lesson": "knowledge",
-         "trade-off": "knowledge", "status": "none", "chit-chat": "none", "question": "none", "unsure": None}
+         "trade-off": "knowledge", "research": "knowledge", "status": "none", "chit-chat": "none", "question": "none",
+         "unsure": None}
+# a kind whose record is not its bucket's usual one (sync karo, the owner's ruling, 1 Dec 2026)
+WRITES = {"research": "a research note (chotu-flow house rules section 10) in the area's research/ folder, in one "
+                      "docs PR, and its 3-line summary on an issue (section 14)"}
 MIN_WORDS = 3  # fewer words than this match too much to call anything a duplicate
 
 
@@ -140,7 +144,8 @@ def duplicate(said, found_in):
     return False, "not found in " + " or ".join(checked)
 
 
-def cmd_sort(args, conf):
+def sort(args, conf):
+    """(bucket, why, found, the duplicate check line) for one talk; chotu-flow's sync karo runs it too."""
     bucket, why = KINDS[args.kind], ""
     if bucket is None:
         if not args.six_months:
@@ -153,14 +158,22 @@ def cmd_sort(args, conf):
     found, check = duplicate(args.said, places(args, conf))
     if found:
         bucket, why = "none", ": already recorded"
-    print(f"bucket: {bucket} ({BUCKETS[bucket][0]}{why})")
-    print(f"duplicate check: {check}")
+    return bucket, why, found, check
+
+
+def sort_lines(bucket, why, check):
+    return [f"bucket: {bucket} ({BUCKETS[bucket][0]}{why})", f"duplicate check: {check}"]
+
+
+def cmd_sort(args, conf):
+    bucket, why, found, check = sort(args, conf)
+    print("\n".join(sort_lines(bucket, why, check)))
     if found:
         print("write: nothing, and no log line; link to it instead of copying it")
     elif bucket == "none":
         print("write: nothing, and no log line")
     else:
-        print(f"write: {BUCKETS[bucket][1]}; then the log line with --bucket {bucket}")
+        print(f"write: {WRITES.get(args.kind, BUCKETS[bucket][1])}; then the log line with --bucket {bucket}")
     return 0
 
 

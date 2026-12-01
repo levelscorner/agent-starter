@@ -1,0 +1,4 @@
+# A PlatypusEngine repo cloned over ssh: the flow applies.
+script = "chotu-flow/flow.py"
+origin = "git@github.com:PlatypusEngine/chotu.git"
+args = ["guard"]

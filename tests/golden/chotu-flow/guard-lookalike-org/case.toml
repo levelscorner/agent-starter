@@ -1,0 +1,4 @@
+# An org whose name only starts with PlatypusEngine is another org.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/PlatypusEngine-labs/chotu.git"
+args = ["guard"]

@@ -1,0 +1,4 @@
+# "sync karo" on work to do: a spec issue made from the talk issue, tickets after the owner approves it.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../fixture-docs", "--area", "backend/generation-queue", "--issue-json", "{case}/../sort/issue.json", "--kind", "work", "--said", "\"build the timeout into the queue and show the user a message\""]

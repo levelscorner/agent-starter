@@ -1,0 +1,4 @@
+# "sync karo" on a research point with no area and no issue yet.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../fixture-docs", "--area", "none", "--kind", "research", "--said", "\"compare three hosted vector stores\""]

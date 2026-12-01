@@ -4,3 +4,7 @@ docs = "example-org/docs"
 
 [paths]
 no_home = "lab/scouting"
+
+[guard]                          # the sample talk runs in example-org's own repos
+org = "example-org"
+docs = "docs"

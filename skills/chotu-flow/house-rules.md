@@ -28,6 +28,20 @@ How to read a shape: `<name>` is filled in, and everything else is written exact
 - A claim writes `Working now: <agent> (<session>) since <YYYY-MM-DD HH:MM> <zone>` into the stage block, for example `Working now: Claude Code (docs-system) since 2026-12-01 10:30 IST`, and posts `<agent> (<session>) · stage <n> · claimed`. A release writes `Working now: none` and posts `<agent> (<session>) · stage <n> · done`.
 - A docs PR gets no breaker round and no decision check: CI green and a signed review, then the owner's yes, and only the owner merges it. A code PR gets breaker rounds and, in addition, a Claude review (section 12).
 
+## The guard: PlatypusEngine repos only
+
+The chotu flow acts only in a repo whose `origin` remote is on github.com under the org in `guard.org`: `PlatypusEngine`, whose repos are chotu, clotho, chotu-docs, chotu-craft and chotu-bench (the coordinator's call, 1 Dec 2026). Before writing anything, `chotu-flow`, sync karo (section 14), and `log-talk` and `record-decision` when called through it, run `python3 <chotu-flow's folder>/flow.py guard` in the repo where the talk happens. It reads `git remote get-url origin`, with no shell, and takes the https and ssh forms; an org or a host that only starts with the right name is another one.
+
+Anywhere else, such as EAG V3, leveldb or a folder that is not a git repo, it prints one line and exits 1. The agent then follows Pocock's own skills and writes nothing to the docs repo. By hand: run `git remote get-url origin`; unless it is github.com and the org, say the same line and stop.
+
+`flow.py sync` in agent-starter's own repo, with the default settings:
+
+<!-- golden: house-rules/sync-guard-elsewhere/expected.txt -->
+```text
+not a PlatypusEngine repo: using the plain Pocock flow; nothing is written to chotu-docs
+exit: 1
+```
+
 ## 1. Sort the talk, then its log line (stage 0, `log-talk`)
 
 Before anything is written, the talk goes into exactly one bucket (the owner's ruling, 30 Nov 2026):
@@ -36,7 +50,7 @@ Before anything is written, the talk goes into exactly one bucket (the owner's r
 |---|---|---|---|
 | 1 `decision` | a decision or a number | a ruling (`RUL-<nn>`, section 2) and/or a facts entry, then the log line | `ruling`, `number` |
 | 2 `work` | work to do | an issue: a spec (section 3, `to-spec`) or tickets (section 4, `to-tickets`), then the log line | `work` |
-| 3 `knowledge` | lasting knowledge: a technical why, a lesson, a trade-off | a comment on the talk's issue or a line on the area page, then the log line | `why`, `lesson`, `trade-off` |
+| 3 `knowledge` | lasting knowledge: a technical why, a lesson, a trade-off, or a point to look up first | a comment on the talk's issue or a line on the area page (for research, a research note: section 14), then the log line | `why`, `lesson`, `trade-off`, `research` |
 | 4 `none` | not for docs: status, chit-chat, a one-off question, or a point already recorded | nothing, and no log line; at most a link to where it already lives | `status`, `chit-chat`, `question` |
 
 - **Duplicates first.** Read the area page and the talk's issue, body and comments. A point that is already there is linked, never copied: the talk goes in bucket 4 and the reply gives the link. `talk.py sort` finds the same words; a point said in other words is a duplicate too.
@@ -743,4 +757,126 @@ The sample ruling, re-explained:
 - After: the same job fails at minute ten. The user sees "this job timed out".
 
 **What I need from you:** nothing.
+```
+
+## 14. Sync karo (any time, `chotu-flow`)
+
+When anyone says **sync karo** (the owner's trigger, 1 Dec 2026), the agent that hears it (Claude, Grok, any session) files the discussion so far, with no skill named:
+
+1. The guard (above). Elsewhere, it stops there.
+2. Split the discussion into points, and sort each one (section 1) into its route: `python3 <chotu-flow's folder>/flow.py sync --root <docs repo> --area <umbrella>/<area, or none> --kind <kind> --said '"<the words>"' [--issue-json issue.json]`. `--kind research` is a point to look up first; the other kinds are section 1's.
+3. Write what the route says. Every record links its issue and its PR with numbers.
+4. Reply to whoever said it with one report line per point, in the order the points were said, each `<...>` filled in.
+
+| Route | The sort says | Written | Report line |
+|---|---|---|---|
+| research | `knowledge`, kind `research` | a research note (section 10) in the area's `research/` folder, or `areas/lab/research/` when no area fits, in one docs PR; its 3-line summary on an issue | `research · <issue> · <PR>` |
+| decision | `decision` | a ruling (section 2) or a facts entry, in the owner's exact words, in one docs PR | `decision · <issue> · <PR> · RUL-<nn>` |
+| work | `work` | a spec issue (section 3, `to-spec`), then its tickets (section 4, `to-tickets`) once the owner approves the spec | `work · <issue> · spec <the spec issue>` |
+| knowledge | `knowledge` | a comment on the talk's issue | `knowledge · <the comment's link>` |
+| chit-chat | `none` | nothing, and no log line | `chit-chat · nothing written` |
+
+Every route but chit-chat also writes the log line (section 1). A talk with no issue yet gets one in the docs repo first; for research, its body is the 3-line summary.
+
+`flow.py sync` prints:
+
+```text
+guard: <owner>/<repo>, so the chotu flow applies
+bucket: <decision | work | knowledge | none> (<its number>, <its name>[: <why>])
+duplicate check: <as in section 1>
+route: <research | decision | work | knowledge | chit-chat>
+issue: <[#<n>](https://github.com/<owner>/<repo>/issues/<n>), the talk's issue | none yet: open one in <owner>/<repo> first, its body <the talk's summary | the 3-line summary>>
+write: <the route's record>
+then: <what follows, ending with the log line>
+report: <route> · <its links with numbers>
+```
+
+For chit-chat, only three lines follow the duplicate check: `route: chit-chat`, `write: nothing, and no log line` and `report: chit-chat · nothing written`. A point already recorded adds `; link to it instead of copying it` to the second and `; already recorded <where>` to the third.
+
+The research summary, three lines, after the comment line in a comment, or alone as a new issue's body:
+
+```text
+**Question:** <the question>
+**Answer:** <the answer and the pick, in one line>
+**Note:** `<the note's path>` in [PR #<n>](https://github.com/<owner>/<repo>/pull/<n>)
+```
+
+The knowledge comment:
+
+```text
+<agent> (<session>) · stage 0 · knowledge
+
+"<the words as said>"
+
+<why they last, in one line>
+```
+
+The sample talk, one point per route, in `example-org/docs`:
+
+Research: "find out how a Python worker can fail a job that stops moving".
+
+<!-- golden: house-rules/sync-research/expected.txt -->
+```text
+guard: example-org/docs, so the chotu flow applies
+bucket: knowledge (3, lasting knowledge)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+route: research
+issue: [#41](https://github.com/example-org/docs/issues/41), the talk's issue
+write: a research note (house rules section 10) at areas/backend/generation-queue/research/<YYYY-MM-DD>-<slug>.md, in one docs PR
+then: the 3-line summary as a comment on the issue; then the log line with --area backend/generation-queue --bucket knowledge
+report: research · [#41](https://github.com/example-org/docs/issues/41) · [PR #<pr>](https://github.com/example-org/docs/pull/<pr>)
+```
+
+Decision: the owner's "a job stuck for ten minutes should fail and tell the user".
+
+<!-- golden: house-rules/sync-decision/expected.txt -->
+```text
+guard: example-org/docs, so the chotu flow applies
+bucket: decision (1, decision or number)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+route: decision
+issue: [#41](https://github.com/example-org/docs/issues/41), the talk's issue
+write: a ruling (house rules section 2) or a facts entry, in the owner's exact words, linking the issue, in one docs PR
+then: the log line with --area backend/generation-queue --bucket decision
+report: decision · [#41](https://github.com/example-org/docs/issues/41) · [PR #<pr>](https://github.com/example-org/docs/pull/<pr>) · RUL-<nn>
+```
+
+Work: "build the timeout into the queue and show the user a message".
+
+<!-- golden: house-rules/sync-work/expected.txt -->
+```text
+guard: example-org/docs, so the chotu flow applies
+bucket: work (2, work to do)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+route: work
+issue: [#41](https://github.com/example-org/docs/issues/41), the talk's issue
+write: a spec issue made from the issue (house rules section 3), with to-spec or area-spec
+then: tickets (house rules section 4), with to-tickets or area-tickets, once the owner approves the spec; then the log line with --area backend/generation-queue --bucket work
+report: work · [#41](https://github.com/example-org/docs/issues/41) · spec [#<spec>](https://github.com/<owner>/<repo>/issues/<spec>)
+```
+
+Knowledge: "the timeout counts from the last progress tick, so a slow job that still moves never fails".
+
+<!-- golden: house-rules/sync-knowledge/expected.txt -->
+```text
+guard: example-org/docs, so the chotu flow applies
+bucket: knowledge (3, lasting knowledge)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+route: knowledge
+issue: [#41](https://github.com/example-org/docs/issues/41), the talk's issue
+write: a comment on the issue: the comment line, the words as said in quotes, then why they last in one line
+then: the log line with --area backend/generation-queue --bucket knowledge
+report: knowledge · [#41](https://github.com/example-org/docs/issues/41#issuecomment-<id>)
+```
+
+Chit-chat: "thanks, that reads well".
+
+<!-- golden: house-rules/sync-chit-chat/expected.txt -->
+```text
+guard: example-org/docs, so the chotu flow applies
+bucket: none (4, not for docs)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+route: chit-chat
+write: nothing, and no log line
+report: chit-chat · nothing written
 ```

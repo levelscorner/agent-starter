@@ -1,0 +1,9 @@
+guard: example-org/docs, so the chotu flow applies
+bucket: knowledge (3, lasting knowledge)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+route: research
+issue: [#41](https://github.com/example-org/docs/issues/41), the talk's issue
+write: a research note (house rules section 10) at areas/backend/generation-queue/research/<YYYY-MM-DD>-<slug>.md, in one docs PR
+then: the 3-line summary as a comment on the issue; then the log line with --area backend/generation-queue --bucket knowledge
+report: research · [#41](https://github.com/example-org/docs/issues/41) · [PR #<pr>](https://github.com/example-org/docs/pull/<pr>)
+exit: 0

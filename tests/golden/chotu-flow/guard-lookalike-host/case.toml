@@ -1,0 +1,4 @@
+# A host that only starts with github.com is another host.
+script = "chotu-flow/flow.py"
+origin = "https://github.com.example.net/PlatypusEngine/chotu.git"
+args = ["guard"]

@@ -1,13 +1,17 @@
 """Golden tests for the skills' helper scripts: a sample input goes in, the expected output must come out.
 
 Each case is a folder tests/golden/<skill>/<case>/ holding:
-  case.toml     script = "<skill>/<file>.py" (under skills/), args = [...]
+  case.toml     script = "<skill>/<file>.py" (under skills/), args = [...], and optionally origin = "<url>"
   inputs        any files the args name (paths are relative to the case folder)
   expected.txt  the exact stdout, then "--- stderr" and stderr if any, then "exit: <code>"
 
+With origin, the script runs in a fresh git repo whose origin remote is that URL ("" for a repo with no
+origin), since chotu-flow's guard reads the remote of the folder it runs in; {case} in an arg is the case folder.
+
 A doc can show a case's text: a fenced block right after the line <!-- golden: <case>/<file> --> must equal
-that file (for expected.txt, the stdout of a run that exits 0). Every case under tests/golden/house-rules/ is
-shown in skills/chotu-flow/house-rules.md this way, so the plain rules and the skills write the same text.
+that file (for expected.txt, the stdout; a run that exits 0 is shown without its exit line, any other run
+with it, so a reader sees it stop). Every case under tests/golden/house-rules/ is shown in
+skills/chotu-flow/house-rules.md this way, so the plain rules and the skills write the same text.
 A file that holds a ``` block of its own is shown in a longer fence (````), which ends at the same fence.
 
 Runs offline with the standard library (Python 3.11+); no model and no network.
@@ -17,9 +21,11 @@ Runs offline with the standard library (Python 3.11+); no model and no network.
   python3 scripts/skills_golden_test.py --write    # create expected.txt for new cases only; review it before committing
 """
 import difflib
+import os
 import re
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -30,16 +36,29 @@ SHOWN = "house-rules"  # every case in this folder must be shown in a doc
 TAG = re.compile(r"^<!-- golden: (\S+) -->\n(`{3,})[^`\n]*\n(.*?)^\2$", re.M | re.S)
 
 
-def run(case_dir):
-    with (case_dir / "case.toml").open("rb") as f:
-        case = tomllib.load(f)
-    script = ROOT / "skills" / case["script"]
-    proc = subprocess.run([sys.executable, "-I", str(script), *case["args"]], cwd=case_dir,
+def execute(script, args, cwd):
+    proc = subprocess.run([sys.executable, "-I", str(script), *args], cwd=cwd,
                           capture_output=True, text=True, timeout=60)
     out = proc.stdout
     if proc.stderr:
         out += "--- stderr\n" + proc.stderr
     return out + f"exit: {proc.returncode}\n"
+
+
+def run(case_dir):
+    with (case_dir / "case.toml").open("rb") as f:
+        case = tomllib.load(f)
+    script = ROOT / "skills" / case["script"]
+    if "origin" not in case:
+        return execute(script, case["args"], case_dir)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # nothing points git elsewhere
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp) / "repo"
+        subprocess.run(["git", "init", "-q", str(repo)], env=env, check=True, capture_output=True)
+        if case["origin"]:
+            subprocess.run(["git", "-C", str(repo), "remote", "add", "origin", case["origin"]],
+                           env=env, check=True, capture_output=True)
+        return execute(script, [a.replace("{case}", str(case_dir)) for a in case["args"]], repo)
 
 
 def doc_blocks():
@@ -59,9 +78,10 @@ def check_block(target, block):
         return f"no file tests/golden/{target}"
     want = path.read_text(encoding="utf-8")
     if path.name == "expected.txt":
-        if not want.endswith("exit: 0\n") or "--- stderr\n" in want:
-            return "a doc shows a run that succeeds, and this expected.txt is not one"
-        want = want[:-len("exit: 0\n")]
+        if "--- stderr\n" in want:
+            return "a doc shows a run's stdout, and this expected.txt has stderr"
+        if want.endswith("exit: 0\n"):
+            want = want[:-len("exit: 0\n")]  # a run that stops keeps its exit line
     if block == want:
         return None
     return "".join(difflib.unified_diff(want.splitlines(True), block.splitlines(True), target, "doc block"))

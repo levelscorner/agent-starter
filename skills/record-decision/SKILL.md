@@ -16,6 +16,8 @@ The owner rules; the agent writes it down where it is found again: a **ruling** 
 
 **Who:** the owner rules; any agent writes it down, after claiming the issue if there is one (`chotu-flow`). A ruling comes only from the owner's own words.
 
+**Guard first.** This skill is a stage of `chotu-flow`, so its guard applies: before writing anything, run `python3 <chotu-flow's folder>/flow.py guard` in the repo where the work happens. Outside a PlatypusEngine repo it prints `not a PlatypusEngine repo: using the plain Pocock flow; nothing is written to chotu-docs`; then write no ruling, facts entry or area line to the docs repo.
+
 ## Steps
 
 1. **Get the words.** Quote the owner verbatim at the moment of the ruling, with the date and where it was said; a paraphrase written later is not a ruling. An open answer: run `grilling`, one round at a time, each round sent through `owner.channel`, and stop until the owner answers. A relayed answer counts as the owner's words; the ruling's source names who relayed it.
