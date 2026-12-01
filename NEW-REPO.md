@@ -1,3 +1,8 @@
+---
+type: Repo Guide
+title: "Start a new repo"
+description: "The one prompt that starts a new repo from templates/repo, the commands the agent runs, and what to do after."
+---
 # Start a new repo
 
 ## The one prompt

@@ -1,3 +1,8 @@
+---
+type: Knowledge
+title: "What models get wrong"
+description: "Dated corrections: facts AI agents keep getting wrong about their own tools, one line each with how we know, newest first."
+---
 # What models get wrong
 
 Facts AI agents keep getting wrong about their own tools. One dated line each, with how we know. Newest first.

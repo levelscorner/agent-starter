@@ -1,3 +1,8 @@
+---
+type: Repo Guide
+title: "agent-starter"
+description: "The front page: what agent-starter is, who it is for, how to use it in 5 steps, what is where, and how to sync your tools."
+---
 # agent-starter
 
 One set of rules and skills that every AI coding agent can follow: Claude Code, Codex, Cursor, Grok, Hermes, and the next one.
@@ -17,11 +22,21 @@ Write a rule once here. A sync tool (rulesync) turns it into each agent's own fi
 4. Run `bash scripts/sync.sh` to write each agent's files. It stops before replacing any file you already have (see "Sync your tools" below).
 5. For cloud bots that read no files (Grok Bot, ChatGPT dots), add one standing instruction: "Before any job, read AGENTS.md in this repo."
 
-## What is in here
+## What is where
 
-| Folder | What it holds | When an agent reads it |
+Agents start at [index.md](index.md): every doc here with one line each, written by `scripts/okf_index.py` from each doc's header.
+
+| Path | What lives there | When an agent reads it |
 |---|---|---|
-| `rules/` | Short house rules: how we talk, code, research, design, use git, stay safe | Every time |
+| `AGENTS.md` | How to work in this repo: the rules to follow and this repo's own checks | First, every time |
+| `index.md` | The list of every doc, one line each; generated, never edited by hand | To find a doc |
+| `README.md` | This page, for people | When you are new here |
+| `NEW-REPO.md` | The one prompt that starts a new repo from the template | When a repo is created |
+| `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code reads AGENTS.md | Loaded by Claude Code |
+| `okf.toml` | Which folders `okf_index.py` lists and which it leaves out | When the index changes |
+| `package.json`, `rulesync*.jsonc` | The pinned sync tool (rulesync) and its two configs | When you run the sync |
+| `LICENSE` | MIT for our own text | When you copy something |
+| `rules/` | Short house rules: how we talk, code, research, plan, design, write docs, use git, stay safe | Every time |
 | `skills/` | Longer guides that load when a task needs them | When the task matches |
 | `templates/repo/` | The files every repo starts with | When a repo is created |
 | `knowledge/` | Dated corrections agents keep getting wrong | When the topic comes up |

@@ -1,0 +1,15 @@
+# agent-starter's own docs, readable by agents in Google's Open Knowledge Format v0.2.
+# Rule: rules/how-we-write-docs.md. scripts/check.sh runs `python3 scripts/okf_index.py --check`.
+# After adding or changing a doc: python3 scripts/okf_index.py
+# "." is the bundle so the repo root gets its own index.md.
+bundles = ["."]
+# skills/: copied skills keep their own text and header (AGENTS.md rule 4).
+# templates/: the new-repo template has its own okf.toml and is checked with --root templates/repo.
+skip = ["skills/**", "templates/**"]
+# CLAUDE.md is the one line @AGENTS.md (scripts/check.sh requires exactly that).
+exempt = ["CLAUDE.md"]
+
+[types]
+"." = "Repo Guide"
+"rules" = "Rule"
+"knowledge" = "Knowledge"

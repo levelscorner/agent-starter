@@ -1,4 +1,6 @@
 ---
+type: Rule
+title: "How we code"
 root: false
 targets: ["*"]
 description: "How we write and change code: simplest complete change, checks, speed"

@@ -1,3 +1,8 @@
+---
+type: Repo Guide
+title: "How to work in agent-starter"
+description: "Read first, person or agent: the rules to always follow, the skills to load when a task needs them, and this repo's own checks."
+---
 # How to work in agent-starter
 
 Read this first. It is a table of contents, not the whole book.
@@ -15,6 +20,7 @@ Read this first. It is a table of contents, not the whole book.
 
 ## Load when the task needs it
 
+- [index.md](index.md): every doc in this repo, one line each (generated; README.md has the what-is-where table).
 - [skills/](skills/): one folder per skill, each with a `SKILL.md`. Credits in [skills/CREDITS.md](skills/CREDITS.md).
 - [knowledge/what-models-get-wrong.md](knowledge/what-models-get-wrong.md): dated corrections.
 

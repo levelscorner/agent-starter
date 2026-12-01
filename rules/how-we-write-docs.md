@@ -1,4 +1,6 @@
 ---
+type: Rule
+title: "How we write docs"
 root: false
 targets: ["*"]
 description: "Every doc gets an agent header and an index line (OKF v0.2); every plan gets an HTML page"
