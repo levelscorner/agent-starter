@@ -1,5 +1,4 @@
 pr: #39 docs-only, head a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-- decision check: present (Claude Code, head a1b2c3d, no mismatch)
 - signed review: MISSING (Docs Bot's approval carries a condition or a scope ("approve unless the owner objects"); only a bare 'approve' counts: ask for one, or the owner decides)
 - CI: present (1 check passed)
 - owner's yes: present ("merge it, 29 Nov 2026")

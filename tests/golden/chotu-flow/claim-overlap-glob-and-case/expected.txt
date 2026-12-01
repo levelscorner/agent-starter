@@ -1,5 +1,5 @@
 issue: example-org/docs#40 a ticket
-- example-org/docs#41 is claimed by Agent B (bot) since 28 Nov 2026 18:00 UTC and touches skills; wait for its done
-- example-org/docs#42 is claimed by Agent C (bot) since 28 Nov 2026 18:05 UTC and touches docs/notes.md; wait for its done
+- example-org/docs#41 is claimed by Agent B (bot) since 2026-11-28 18:00 UTC and touches skills; wait for its done
+- example-org/docs#42 is claimed by Agent C (bot) since 2026-11-28 18:05 UTC and touches docs/notes.md; wait for its done
 BLOCK: 2 problems
 exit: 1

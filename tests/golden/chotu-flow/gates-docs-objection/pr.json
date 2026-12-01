@@ -52,21 +52,6 @@
         "login": "shared-bot-login"
       },
       "authorAssociation": "OWNER",
-      "body": "Breaker: Claude Code · decision check · head a1b2c3d\n\nOne pass, checked only against decisions already made. No mismatch with decisions made.\n",
-      "createdAt": "2026-11-28T10:30:00Z",
-      "id": "IC_x",
-      "includesCreatedEdit": false,
-      "isMinimized": false,
-      "minimizedReason": "",
-      "reactionGroups": [],
-      "url": "https://github.com/example-org/docs/pull/39#issuecomment-1",
-      "viewerDidAuthor": true
-    },
-    {
-      "author": {
-        "login": "shared-bot-login"
-      },
-      "authorAssociation": "OWNER",
       "body": "Reviewer: Docs Bot\nVerdict: CHANGES (follow-up PR)\nHead reviewed: a1b2c3d\n\nTwo lines disagree with the rulings.\n",
       "createdAt": "2026-11-28T10:30:00Z",
       "id": "IC_x",

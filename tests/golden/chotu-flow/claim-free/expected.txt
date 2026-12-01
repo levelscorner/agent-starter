@@ -1,7 +1,7 @@
 issue: example-org/docs#36 The flow as skills
 check by hand: Touches names "the issue templates" without a path
 ALLOW: free, and no claimed job touches the same paths
-top line: > **Stage:** 3 Tickets · ready · **Working now:** Claude Code (ticket9) since 28 Nov 2026 20:15 · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 3 h · **Touches:** `skills/`, `scripts/check.sh`, the issue templates
+top line: > **Stage:** 3 Tickets · ready · **Working now:** Claude Code (ticket9) since 2026-11-28 20:15 IST · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 3 h · **Touches:** `skills/`, `scripts/check.sh`, the issue templates
 comment: Claude Code (ticket9) · stage 3 · claimed
 then: assign yourself, write the top line into the body, post the comment, all before the first change
 exit: 0

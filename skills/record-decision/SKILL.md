@@ -12,7 +12,7 @@ The owner rules; the agent writes it down where it is found again: a **ruling** 
 - A decision is a ruling, not an ADR. An ADR is kept for a call that passes all three of `domain-modeling`'s tests (hard to reverse, surprising without context, a real trade-off), and it never holds a number.
 - Every number lives once, in the facts file (`paths.facts`), with the ruling that set it; pages quote it by tag.
 - The glossary is the docs repo's index and area pages, not a repo-local `GLOSSARY.md`.
-- The record is one docs PR with a decision check, merged the same day.
+- The record is one docs PR with no decision check: a signed review, then the owner's yes; only the owner merges it.
 
 **Who:** the owner rules; any agent writes it down, after claiming the issue if there is one (`chotu-flow`). A ruling comes only from the owner's own words.
 
@@ -29,9 +29,9 @@ The owner rules; the agent writes it down where it is found again: a **ruling** 
    - A number copied from code stays in code spans and is never tagged with the decided key, so a fix-up run cannot overwrite the code's value.
 6. **Area page.** "Now" gets or updates its "Decided, not live" line, linking the ruling. One changelog line: date, one line, the ruling id. A change to something in flight: edit the spec issue's "Changes by section" and comment `changed by <id> on <date>` on the spec; section 9 is generated from the issues, so nobody edits it by hand.
 7. **Check.** Run every command in `commands.check`. Docs that still cite a replaced ruling are updated in this PR or listed in its body.
-8. **PR.** One small docs PR with an `invalidates:` line. Post two review requests on the PR (`chotu-flow`): one for the decision check, one for the signed review. Then ping. It merges the same day, on the gates check's ALLOW.
+8. **PR.** One small docs PR with an `invalidates:` line. Post one review request on the PR (`chotu-flow`), for the signed review; a docs PR gets no decision check and no breaker round. Then ping. When CI is green and the review approves at this head, ask for the owner's yes through `owner.channel`; only the owner merges it.
 
-Done when the docs PR is open, every check passes, and both requests (decision check and signed review) are on the PR.
+Done when the docs PR is open, every check passes, and the review request for the signed review is on the PR.
 
 ## No ruling home yet
 

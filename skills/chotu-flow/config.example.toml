@@ -34,7 +34,8 @@ check = ["python3 scripts/okf_index.py --check"]
 
 [gates]
 ci_required = true               # a PR with no CI checks is blocked, unless --local-check names the repo's own check
-owner_yes = true                 # false: PRs merge on gates alone ("merge on gates"), except those below
+owner_yes = true                 # false: a code PR's gates pass without a quoted yes; a docs PR always needs one,
+                                 # since only the owner merges a docs PR, after his yes. The owner merges every PR.
 owner_yes_paths = []             # files whose change always needs the owner's yes, such as the merge rules
 break_rounds_max = 2             # code PRs: at most this many breaker rounds, then one last fix push
 merge_flags = "--squash"         # how the owner's merge command is printed

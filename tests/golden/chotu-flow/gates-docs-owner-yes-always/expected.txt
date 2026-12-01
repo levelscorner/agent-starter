@@ -1,0 +1,6 @@
+pr: #39 docs-only, head a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+- signed review: present (Docs Bot, head a1b2c3d, approve)
+- CI: present (1 check passed)
+- owner's yes: MISSING (only the owner merges a docs PR, after his yes; ask through the owner, then quote the words with --owner-yes)
+BLOCK: 1 gate missing
+exit: 1

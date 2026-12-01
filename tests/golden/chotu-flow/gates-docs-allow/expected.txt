@@ -1,8 +1,7 @@
 pr: #39 docs-only, head a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-- decision check: present (Claude Code, head a1b2c3d, no mismatch)
 - signed review: present (Docs Bot, head a1b2c3d, approve)
 - CI: present (1 check passed)
 - owner's yes: present ("go ahead and merge, 28 Nov 2026")
 ALLOW: every gate present
-merge: gh pr merge 39 --repo example-org/docs --squash --match-head-commit a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+the owner merges: gh pr merge 39 --repo example-org/docs --squash --match-head-commit a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
 exit: 0

@@ -19,7 +19,7 @@ A change travels through GitHub issues, the **cache**, and is written into its a
 | Stage | Skill | Writes | Gate to the next stage |
 |---|---|---|---|
 | 0 Talk | `log-talk` | 3 lines in the day's log, with the source and the area | the owner rules, or the talk ends with no decision |
-| 1 Decide | `record-decision` | the ruling with `replaces:`, decided numbers, the area's "Decided, not live" line, one docs PR | the decision check passes, a signed review approves at this head, and the docs PR merges the same day (gates check ALLOW) |
+| 1 Decide | `record-decision` | the ruling with `replaces:`, decided numbers, the area's "Decided, not live" line, one docs PR | CI green and a signed review approves at this head, then the owner's yes; the owner merges the docs PR (no decision check) |
 | 2 Spec | `area-spec` | one spec issue, the nine area headings written as today → after | the owner approves the spec |
 | 3 Tickets | `area-tickets` | sub-issues with native blocking links and the `area:` label | the owner approves the breakdown, a second yes; each ticket is ready for an agent |
 | 4 Build | `build-ticket` | code PR with an `areas:` line, docs twin PR, the definition-of-done answers | the gates check prints ALLOW; the owner merges |
@@ -58,7 +58,7 @@ Money, safety and personal data are never Tiny. `python3 flow.py size tiny --tou
 There are no fixed roles: any agent may do any job it claims. All agents may share one GitHub login, so the claim lives in the top block, not in the assignee.
 
 1. **Check.** Get the issue and every open issue in the repos this job touches (`repos` in the config), each as JSON with `number,title,body,state,url`: `gh issue list --repo <repo> --state open --limit 500 --json number,title,body,state,url > open-<repo>.json`.
-2. **Claim.** `python3 <this skill's folder>/flow.py claim issue.json open-*.json --agent "<agent> (<session>)"`. ALLOW prints the new top line (`Working now: <agent> since <date time>`) and the comment. Assign yourself, write that line into the body, and post `<agent> (<session>) · stage <n> · claimed`, all before the first change. A board field that mirrors Working now gets the same value.
+2. **Claim.** `python3 <this skill's folder>/flow.py claim issue.json open-*.json --agent "<agent> (<session>)"`. ALLOW prints the new top line (`Working now: <agent> (<session>) since <YYYY-MM-DD HH:MM> <zone>`, for example `Working now: Claude Code (docs-system) since 2026-12-01 10:30 IST`) and the comment. Assign yourself, write that line into the body, and post `<agent> (<session>) · stage <n> · claimed`, all before the first change. A board field that mirrors Working now gets the same value.
 3. **Release.** On finishing: `python3 flow.py release issue.json --agent "<agent> (<session>)"`, write its top line (`Working now: none`) into the body, and post `<agent> (<session>) · stage <n> · done`, in the same step.
 
 `--agent` is the full `<agent> (<session>)`; a claim is yours only when that whole name matches.
@@ -91,13 +91,13 @@ Run it before merging anything, and before telling the owner a PR is ready.
 
 1. `gh pr view <n> --json number,url,headRefOid,labels,files,body,comments,statusCheckRollup > pr.json`
 2. `python3 <this skill's folder>/flow.py gates pr.json`, adding `--owner-yes "<the owner's words, date>"` once the owner has said yes (asked and relayed through `owner.channel`). In a repo with no CI, run its own check and pass `--local-check "<command>: <result>"`.
-3. ALLOW prints the merge command, guarded by the full 40-character head SHA (`--match-head-commit` refuses a short one). BLOCK lists each missing gate. Done when it prints ALLOW, or the BLOCK list is posted on the PR.
+3. ALLOW prints the command the owner merges with, guarded by the full 40-character head SHA (`--match-head-commit` refuses a short one); only the owner runs it. BLOCK lists each missing gate. Done when it prints ALLOW and the owner has the PR link, or the BLOCK list is posted on the PR.
 
 The gates:
 
-- **Docs-only PR:** a decision check at this head (`Breaker: <bot> · decision check · head <sha>`, saying "no mismatch"); then a signed review approving at this head (`Reviewer: <bot> · head <sha>`, then `**Decision:** approve`), asked for by a review request on the PR, from a bot that did not write or dispatch it; CI green. An approval with a scope or a condition ("only", "once", "unless", "pending", "but", a bracket) is not an approval: only a bare `approve` counts. Docs PRs keep their `invalidates:` line.
+- **Docs-only PR:** no breaker round and no decision check; CI green and a signed review approving at this head (`Reviewer: <bot> · head <sha>`, then `**Decision:** approve`), asked for by a review request on the PR, from a bot that did not write or dispatch it; then the owner's yes. An approval with a scope or a condition ("only", "once", "unless", "pending", "but", a bracket) is not an approval: only a bare `approve` counts. Docs PRs keep their `invalidates:` line.
 - **Code PR:** breaker rounds (`Breaker: <bot> · round <n> · head <sha>`), clean at this head or `gates.break_rounds_max` rounds done, then one last fix push; at least one review by a Claude agent, whose `Breaker:` or `Reviewer:` line names it (any agent may break it); a proof run in the sandbox at this head (`Proof run: sandbox · head <sha> · pass`); the line `areas: <umbrella>/<area> (<sections>)` or `areas: none` in the body; CI green. After the last allowed round the gate passes even with findings open, so the last fix push answers each finding on the PR, and an unanswered one goes to the owner through `owner.channel`.
-- **The owner's yes:** needed unless the docs repo merges on gates (`gates.owner_yes = false`). A PR that changes a file in `gates.owner_yes_paths`, such as the merge rules, always needs it.
+- **The owner's yes, and the merge:** only the owner merges a docs PR, after his yes in chat, so a docs PR always needs it; no agent, bot or workflow merges one. A code PR needs it too unless the repo sets `gates.owner_yes = false` (the default is `true`); a PR that changes a file in `gates.owner_yes_paths`, such as the merge rules, always needs it. The owner merges every PR.
 
 In a public repo, `gates.merge_flags` adds `--author-email <noreply address>`, so the merge commit carries no personal email.
 

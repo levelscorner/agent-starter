@@ -55,7 +55,7 @@ Format: `- **L<n>** <stage>. <lesson> → \`<skill>\`: "<phrase>"`
 - **L49** Spec. The skill kept its own copy of the spec template, and the repo's template drifted from it. → `area-spec`: "keeps no copy"
 - **L50** Talk. A day's log with no agent header failed the docs repo's index check. → `log-talk`: "agent header"
 - **L51** Build. A repo with no CI blocked every PR at the CI gate. → `chotu-flow`: "--local-check"
-- **L52** Build. The owner let docs PRs merge on their gates, except changes to the merge rules. → `chotu-flow`: "merges on gates"
+- **L52** Build. Docs PRs first merged on their gates after a decision check. The owner then ruled that a docs PR gets no decision check, and that only he merges it, after his yes in chat. → `chotu-flow`: "only the owner merges a docs PR"
 - **L53** Decide. Ruling files written as `RUL-<n>.md` were invisible to the docs repo's check, which reads `RUL-NN-<slug>.md`. → `record-decision`: "RUL-NN-<slug>.md"
 - **L54** Any. Board fields copied from the issue's top line by hand drifted within hours. → `chotu-flow`: "board field"
 - **L65** Any. Sessions asked the owner in their own chats, so he answered in many places at once. The owner now works from one coordinating chat; every question, merge-yes request and status report goes there, and its relayed answers count as his. → `chotu-flow`: "Reaching the owner"

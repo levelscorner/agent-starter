@@ -89,6 +89,15 @@ def holder(working):
     return re.split(r"\s+since\s+", working.strip(), maxsplit=1)[0].strip()
 
 
+NOW_RE = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} \S+")
+
+
+def check_now(now):
+    if not NOW_RE.fullmatch(now.strip()):
+        sys.exit(f"error: --now is '<YYYY-MM-DD HH:MM> <zone>', for example '2026-12-01 10:30 IST'; got '{now}'")
+    return now.strip()
+
+
 def check_agent(me):
     if not re.fullmatch(r".+ \([^()]+\)", me.strip()):
         sys.exit(f"error: --agent is '<agent> (<session>)', for example 'Claude Code (ticket9)'; got '{me}'")
@@ -195,6 +204,8 @@ def cmd_claim(args, conf):
     issue = load_issues([args.issue])[0]
     line = top_line(issue.get("body", ""))
     me, problems = check_agent(args.agent), []
+    # one form for every agent: date, time and zone, since agents run in different zones
+    now = check_now(args.now or datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %Z"))
     print(f"issue: {issue_ref(issue)} {issue.get('title', '')}")
     if not line:
         print("BLOCK: the body has no stage block; add it first (chotu-flow)")
@@ -232,7 +243,6 @@ def cmd_claim(args, conf):
     if not is_free(working):
         print(f"ALLOW: already yours ({working})")
         return 0
-    now = args.now or datetime.now().astimezone().strftime("%d %b %Y %H:%M %Z")  # agents run in different zones
     print("ALLOW: free, and no claimed job touches the same paths")
     print(f"top line: {set_field(line, 'Working now', f'{me} since {now}')}")
     print(f"comment: {me} · stage {stage_num(line)} · claimed")
@@ -271,22 +281,6 @@ def at_head(sha, head):
 
 def first_line(body):
     return body.strip().splitlines()[0] if body.strip() else ""
-
-
-def decision_check(comments, head):
-    found = None
-    for c in comments:
-        m = re.match(rf"Breaker:\s*([^·]+?)\s*·\s*decision check\s*·\s*head\s+`?{SHA}", first_line(c["body"]), re.I)
-        if m:
-            found = (m.group(1), m.group(2), bool(re.search(r"\bno mismatch", c["body"], re.I)))
-    if not found:
-        return False, 'no "Breaker: <bot> · decision check · head <sha>" comment'
-    bot, sha, clean = found
-    if not at_head(sha, head):
-        return False, f"the decision check is at head {sha}, not the current head"
-    if not clean:
-        return False, f"{bot} found a mismatch at head {sha}"
-    return True, f"{bot}, head {sha}, no mismatch"
 
 
 def signed_review(comments, head):
@@ -396,9 +390,8 @@ def cmd_gates(args, conf):
     print(f"pr: #{pr['number']} {'docs-only' if docs_only else 'code'}, head {head}")
     if not docs_only and conf["labels"]["docs_only"] in {lab["name"] for lab in pr.get("labels", [])}:
         print(f"note: labelled docs-only but changes {code[0]}; the code gates apply")
-    if docs_only:
-        checks = [("decision check", decision_check(comments, head)),
-                  ("signed review", signed_review(comments, head))]
+    if docs_only:  # no breaker or decision-check round on a docs PR: the signed review and CI
+        checks = [("signed review", signed_review(comments, head))]
     else:
         areas = re.search(r"^\s*`?areas:`?\s*\S.*$", pr.get("body", ""), re.M | re.I)
         why = "code PRs carry 'areas: <umbrella>/<area> (<sections>)' or 'areas: none'; invalidates: is for docs PRs"
@@ -416,11 +409,12 @@ def cmd_gates(args, conf):
     rule_files = [p for p in paths if p in gates_conf["owner_yes_paths"]]
     if yes:
         checks.append(("owner's yes", (True, f'"{yes}"')))
-    elif gates_conf["owner_yes"] or rule_files:
-        why = f"it changes {rule_files[0]}, which always needs it; " if rule_files else ""
+    elif docs_only or gates_conf["owner_yes"] or rule_files:
+        why = (f"it changes {rule_files[0]}, which always needs it; " if rule_files else
+               "only the owner merges a docs PR, after his yes; " if docs_only else "")
         checks.append(("owner's yes", (False, f"{why}ask through {gates_owner(conf)}, then quote the words with --owner-yes")))
     else:
-        checks.append(("owner's yes", (True, "not needed: this repo merges on gates")))
+        checks.append(("owner's yes", (True, "not asked for on a code PR, as gates.owner_yes = false; the owner still merges")))
     missing = 0
     for name, (ok, why) in checks:
         print(f"- {name}: {'present' if ok else 'MISSING'} ({why})")
@@ -431,7 +425,7 @@ def cmd_gates(args, conf):
     repo = re.sub(r"^https://github\.com/([^/]+/[^/]+)/pull/\d+$", r"\1", pr.get("url", ""))
     repo_flag = f" --repo {repo}" if repo and repo != pr.get("url") else ""
     print("ALLOW: every gate present")
-    print(f"merge: gh pr merge {pr['number']}{repo_flag} {gates_conf.get('merge_flags', '--squash')} --match-head-commit {head}")
+    print(f"the owner merges: gh pr merge {pr['number']}{repo_flag} {gates_conf.get('merge_flags', '--squash')} --match-head-commit {head}")
     return 0
 
 
@@ -487,7 +481,7 @@ def main(argv=None):
     g = sub.add_parser("gates"); g.add_argument("pr"); g.add_argument("--owner-yes")
     g.add_argument("--local-check", help="in a repo with no CI: the check you ran and its result")
     c = sub.add_parser("claim"); c.add_argument("issue"); c.add_argument("open_issues", nargs="*")
-    c.add_argument("--agent", required=True); c.add_argument("--now", help="date and time for 'since' (default: now)")
+    c.add_argument("--agent", required=True); c.add_argument("--now", help="'<YYYY-MM-DD HH:MM> <zone>' for 'since' (default: now, with the local zone)")
     r = sub.add_parser("release"); r.add_argument("issue"); r.add_argument("--agent", required=True)
     z = sub.add_parser("size"); z.add_argument("size"); z.add_argument("--touches")
     sub.add_parser("lessons")
