@@ -6,6 +6,8 @@ Standard library only, Python 3.11+. Settings come from the docs repo's docs/age
   python3 handoff.py write --agent "Claude Code (session)" --stage 4 --done "..." --next "..." \
       --read <url or path> [--read ...] [--skill <name> ...] [--waits "..."]
   python3 handoff.py check comment.md
+
+Matt Pocock's handoff part, its suggested skills, is always there ("none" when no skill applies); ours only adds.
 """
 import argparse
 import re
@@ -29,8 +31,7 @@ def cmd_write(args, conf):
         lines.append(f"**Waits on:** {args.waits}")
     lines.append("**Read:**")
     lines += [f"- {r if r.startswith('http') else '`' + r + '`'}" for r in args.read]
-    if args.skill:
-        lines.append(f"**Skills to load:** {', '.join(args.skill)}")
+    lines.append(f"**Suggested skills:** {', '.join(args.skill) if args.skill else 'none'}")  # Pocock's handoff part
     print("\n".join(lines))
     return 0
 
@@ -50,6 +51,8 @@ def cmd_check(args, conf):
         for item in re.findall(r"^- (.+)$", read.group(1), re.M):
             if not LINKISH.match(item.strip()):
                 problems.append(f"Read item is not a link or path: {item.strip()[:50]}")
+    if not re.search(r"^\*\*Suggested skills:\*\* \S", text, re.M):
+        problems.append("no '**Suggested skills:**' line: the skills the next agent should load, or none (Pocock's handoff part)")
     if len(lines) > conf["handoff"]["max_lines"]:
         problems.append(f"{len(lines)} lines (most {conf['handoff']['max_lines']}): the content belongs in what you link")
     for n, ln in enumerate(lines, 1):

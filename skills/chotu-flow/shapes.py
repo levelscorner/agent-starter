@@ -1,7 +1,8 @@
 """Checks a text against the plain-rule shape of one of the six Matt Pocock skills the flow uses (owner, 30 Nov 2026).
 
 Each shape is written out in house-rules.md with a filled example. A text a skill wrote and a text an agent wrote
-by hand are held to the same rules, so either one passes or both fail.
+by hand are held to the same rules, so either one passes or both fail. Each shape keeps every heading and fixed line
+of Pocock's skill, in his order, and ours only adds (the owner's ruling, 1 Dec 2026).
 
   python3 shapes.py check to-questionnaire form.md    # a question for the owner: one decision, one form
   python3 shapes.py check chief-of-staff brief.md     # a coordinating session's brief to a subagent
@@ -75,7 +76,10 @@ def most_lines(lines, most, why):
 
 # ---------- to-questionnaire ----------
 
-FROM = re.compile(r"^\*\*From:\*\* .+ \([^()]+\) · \*\*Issue:\*\* \[[^\]]+\]\(https?://\S+\) · \*\*Waits on it:\*\* \S")
+FROM = re.compile(r"^\*\*From:\*\* .+ \([^()]+\), \*\*To:\*\* .+, \*\*How your answers will be used:\*\* .+ · "
+                  r"\*\*Issue:\*\* \[[^\]]+\]\(https?://\S+\) · \*\*Waits on it:\*\* \S")
+# Pocock's questionnaire sections, in his order; "The question" fills his one theme heading.
+FORM_SECTIONS = ["Context", "How to answer", "The question", "Anything else?"]
 
 
 def question_part(lines):
@@ -89,8 +93,8 @@ def question_part(lines):
         out.append("## The question: 2 to 4 numbered options, '1. **<option>**: <what follows>'")
     if sum("(recommended)" in o for o in options) != 1:
         out.append("## The question: mark exactly one option '(recommended)'")
-    if not any(re.match(r"^\*\*Answer:\*\*", ln) for ln in lines):
-        out.append("## The question: end with an '**Answer:**' line")
+    if not any(re.match(r"^> \*\*Answer:\*\*", ln) for ln in lines):
+        out.append("## The question: end with Pocock's answer stub, '> **Answer:**'")
     return out
 
 
@@ -99,15 +103,19 @@ def check_questionnaire(text, path):
     out = []
     if not re.match(r"^# Question for the owner: \S", lines[0] if lines else ""):
         out.append("first line: '# Question for the owner: <the decision in a few words>'")
+    if not any(re.match(r"^\*\*Purpose:\*\* \S", ln) for ln in lines):
+        out.append("no '**Purpose:** <why it is asked, and the decision that rides on it>' line")
     if not any(FROM.match(ln) for ln in lines):
-        out.append("no '**From:** <agent> (<session>) · **Issue:** <link> · **Waits on it:** <what waits on the answer>' line")
+        out.append("no '**From:** <agent> (<session>), **To:** the owner, **How your answers will be used:** <where> · "
+                   "**Issue:** <link> · **Waits on it:** <what waits on the answer>' line")
     secs = sections(text)
-    out += need_sections(secs, ["Context", "The question"])
+    out += need_sections(secs, FORM_SECTIONS)
     if "Context" in secs and not 1 <= len(filled(secs["Context"])) <= 3:
         out.append("## Context: one to three lines")
+    out += [f"## {n}: say something" for n in ("How to answer", "Anything else?") if n in secs and not filled(secs[n])]
     if "The question" in secs:
         out += question_part(secs["The question"])
-    return out + bare_numbers(lines) + most_lines(lines, 20, "one decision, one form")
+    return out + bare_numbers(lines) + most_lines(lines, 30, "one decision, one form")
 
 
 # ---------- chief-of-staff ----------
@@ -203,11 +211,12 @@ def pr_sections(secs):
         out.append("## Summary: the smallest picture in a fenced block (a diff sketch, a call tree or a file tree)")
     ev = secs.get("Evidence")
     if ev is not None and not (any(re.match(r"^- \*\*Before:\*\* \S", ln) for ln in ev)
-                               and any(re.match(r"^- \*\*After:\*\* \S", ln) for ln in ev)):
-        out.append("## Evidence: '- **Before:** <run or output>' and '- **After:** <run or output>'")
-    door = re.compile(r"^\*\*Door:\*\* (one-way|two-way)\. \*\*Blast radius:\*\* [\w-]+\.$")
-    if "Merge danger" in secs and not any(door.match(ln) for ln in secs["Merge danger"]):
-        out.append("## Merge danger: '**Door:** <one-way or two-way>. **Blast radius:** <one word>.'")
+                               and any(re.match(r"^(- |\s+)\*\*After:\*\* \S", ln) for ln in ev)):
+        out.append("## Evidence: '- **Before:** <run or output>', then '  **After:** <run or output>' under it")
+    danger = secs.get("Merge Danger")
+    if danger is not None and not (any(re.match(r"^\*\*Door:\*\* (one-way|two-way)\.?$", ln) for ln in danger)
+                                   and any(re.match(r"^\*\*Blast Radius:\*\* [\w-]+\.?$", ln) for ln in danger)):
+        out.append("## Merge Danger: '**Door:** <one-way or two-way>', then '**Blast Radius:** <one word>', each on its own line")
     return out
 
 
@@ -221,7 +230,7 @@ def check_pr(text, path):
     if not re.search(r"\b(Closes|Fixes|Part of) (#\d+|https://github\.com/[\w.-]+/[\w.-]+/issues/\d+)", text):
         out.append("no issue link: 'Closes #<n>' or 'Part of #<n>'")
     secs = sections(text)
-    out += need_sections(secs, ["Summary", "Evidence", "Merge danger"]) + pr_sections(secs)
+    out += need_sections(secs, ["Summary", "Evidence", "Merge Danger"]) + pr_sections(secs)  # Pocock's, in his order
     if not re.search(r"^(areas|invalidates): \S", text, re.M):
         out.append("no 'areas: <umbrella>/<area> (<sections>)', 'areas: none' or 'invalidates: <docs>' line")
     out += [f"line {n}: no agent authorship lines (Co-Authored-By, Generated with)"

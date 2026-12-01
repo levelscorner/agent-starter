@@ -1,8 +1,9 @@
 - stage block: '**Area:**' names the area page this spec changes
 - missing section: ## Gates
+- missing section: ## Further Notes
 - Changes by section: no '### 1. What the user gets'
 - Changes by section › 2. How it works: 'After' is empty (write 'No change.' or 'None, because ...')
 - ## User Stories: numbered 'As a <who>, I want <what>, so that <why>' lines, filled in
 - ## Done when: at least one '- [ ] <check>' line
-6 problems
+7 problems
 exit: 1

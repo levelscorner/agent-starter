@@ -7,7 +7,7 @@ description: Stage 0 of chotu-flow. Use when a discussion, an owner message or a
 
 A talk is sorted before anything is written (the owner's ruling, 30 Nov 2026): a decision or a number, work to do, lasting knowledge, or not for docs. A point that is already recorded is linked, never copied. A kept talk lives in a GitHub issue, its body the summary and its comments the history, and the day's log keeps one line per talk: the source, the area that is its home, the bucket and the link to that issue. Decisions wait for `record-decision`. Stage map, comment format and settings: `chotu-flow`; the same text by hand: section 1 of `chotu-flow`'s [house-rules.md](../chotu-flow/house-rules.md).
 
-**Wraps:** nothing in Matt Pocock's set. His `grill-with-docs` may run during the talk; this skill runs after it. **Where ours differs:** `grill-with-docs` writes the glossary and ADRs as it goes; here a talk writes only what its bucket says, and every decision goes through `record-decision` so it gets a ruling and a `replaces:` link.
+**Wraps:** nothing in Matt Pocock's set. His `grill-with-docs` may run during the talk; this skill runs after it. **What ours adds:** `grill-with-docs` still writes the glossary and ADRs as it goes; after it, the talk is sorted into a bucket and writes that bucket's record and one log line, and every decision also goes through `record-decision`, so it gets a ruling and a `replaces:` link.
 
 **Who:** any agent or bot that heard the talk. Logging claims nothing.
 

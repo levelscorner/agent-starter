@@ -14,12 +14,19 @@ with it, so a reader sees it stop). Every case under tests/golden/house-rules/ i
 skills/chotu-flow/house-rules.md this way, so the plain rules and the skills write the same text.
 A file that holds a ``` block of its own is shown in a longer fence (````), which ends at the same fence.
 
+Our flow is a strict superset of Matt Pocock's skills (the owner's ruling, 1 Dec 2026): ours only adds.
+tests/golden/pocock-1.3.1-parts.toml lists the output parts of each of his skills we wrap, in his order. Every
+block in house-rules.md tagged <!-- pocock: <skill>/<shape> --> (a fenced block, or the lines up to a blank
+line), and every sample the snapshot names, must hold each of his parts in his order; a shape no block shows
+fails, and so does a "Where ours differs" line left in a skill.
+
 Runs offline with the standard library (Python 3.11+); no model and no network.
 
   python3 scripts/skills_golden_test.py            # run every case
   python3 scripts/skills_golden_test.py log-talk   # only cases whose path contains this text
   python3 scripts/skills_golden_test.py --write    # create expected.txt for new cases only; review it before committing
 """
+import datetime
 import difflib
 import os
 import re
@@ -34,6 +41,8 @@ CASES = ROOT / "tests" / "golden"
 DOCS = [ROOT / "skills" / "chotu-flow" / "house-rules.md"]
 SHOWN = "house-rules"  # every case in this folder must be shown in a doc
 TAG = re.compile(r"^<!-- golden: (\S+) -->\n(`{3,})[^`\n]*\n(.*?)^\2$", re.M | re.S)
+POCOCK = CASES / "pocock-1.3.1-parts.toml"  # his parts; CI has no plugin installed, so this copy is checked in
+POCOCK_TAG = re.compile(r"^<!-- pocock: (\S+) -->$")
 
 
 def execute(script, args, cwd):
@@ -114,12 +123,116 @@ def check_docs(filters):
     return checked, failed
 
 
+def pocock_blocks(text):
+    """(shape, block) for each block tagged <!-- pocock: <skill>/<shape> -->: a fenced block (a golden tag may
+    sit between), or else the lines up to the next blank line, such as a table."""
+    lines = text.splitlines(keepends=True)
+    out = []
+    for i, ln in enumerate(lines):
+        m = POCOCK_TAG.match(ln.rstrip("\n"))
+        if not m:
+            continue
+        j = i + 1
+        if j < len(lines) and lines[j].startswith("<!-- golden: "):
+            j += 1
+        fence = re.match(r"^(`{3,})", lines[j]) if j < len(lines) else None
+        if fence:
+            end = next((k for k in range(j + 1, len(lines)) if lines[k].rstrip("\n") == fence.group(1)), len(lines))
+            out.append((m.group(1), "".join(lines[j + 1:end])))
+        else:
+            end = next((k for k in range(j, len(lines)) if not lines[k].strip()), len(lines))
+            out.append((m.group(1), "".join(lines[j:end])))
+    return out
+
+
+def part_pattern(part):
+    want = part.get("line", part.get("text", ""))
+    rx = (r"^[ \t]*" if "line" in part else "") + re.escape(want)
+    return want, re.compile(rx, re.M | (re.I if part.get("nocase") else 0))
+
+
+def missing_parts(text, parts):
+    """Each of his parts that is missing from the text or out of his order; [] when all are there in order."""
+    out, pos = [], 0
+    for part in parts:
+        want, rx = part_pattern(part)
+        m = rx.search(text, pos)
+        if m:
+            pos = m.end()
+        elif rx.search(text):
+            out.append(f"'{want}' is out of his order")
+        elif not part.get("optional"):
+            out.append(f"no '{want}'")
+    return out
+
+
+def snapshot_problems(snap):
+    """{<skill>/<shape>: shape} from the snapshot, and what is wrong with the snapshot itself."""
+    shapes, problems = {}, []
+    for skill in snap.get("skill", []):
+        name = skill.get("name", "?")
+        if not skill.get("shape"):
+            if not skill.get("fixed_parts"):
+                problems.append(f"{name}: no [[skill.shape]] and no fixed_parts note")
+            if not str(skill.get("source", "")).startswith("skills/") or not isinstance(skill.get("read"), datetime.date):
+                problems.append(f"{name}: a source path under skills/ and a read date")
+        for shape in skill.get("shape", []):
+            key = f"{name}/{shape.get('name', '?')}"
+            shapes[key] = shape
+            if not shape.get("parts"):
+                problems.append(f"{key}: no parts")
+            for part in shape.get("parts", []):
+                source, read = part.get("source", shape.get("source", "")), part.get("read", shape.get("read"))
+                if not str(source).startswith("skills/") or not isinstance(read, datetime.date):
+                    problems.append(f"{key}: part '{part_pattern(part)[0]}' has no source path under skills/ or no read date")
+    return shapes, problems
+
+
+def check_pocock(filters):
+    """Every shape keeps Pocock's parts in his order, and no skill says "Where ours differs"; (checked, failed)."""
+    if filters and not any(f in "pocock" for f in filters):
+        return 0, 0
+    with POCOCK.open("rb") as f:
+        shapes, problems = snapshot_problems(tomllib.load(f))
+    checked = failed = 0
+    for p in problems:
+        checked, failed = checked + 1, failed + 1
+        print(f"FAIL pocock snapshot: {p}")
+    shown = set()
+    for doc in DOCS:
+        rel = doc.relative_to(ROOT).as_posix()
+        for key, block in pocock_blocks(doc.read_text(encoding="utf-8")):
+            checked += 1
+            shown.add(key)
+            why = [f"no shape {key} in {POCOCK.name}"] if key not in shapes else missing_parts(block, shapes[key]["parts"])
+            failed += bool(why)
+            print(f"{'FAIL' if why else 'PASS'} pocock {key} › {rel}" + "".join(f"\n  - {w}" for w in why))
+    for key, shape in shapes.items():
+        checked += 1
+        if key not in shown:
+            failed += 1
+            print(f"FAIL pocock {key}: no block in {DOCS[0].name} shows it (tag one <!-- pocock: {key} -->)")
+        for sample in shape.get("samples", []):
+            checked += 1
+            path = CASES / sample
+            why = [f"no file tests/golden/{sample}"] if not path.is_file() else \
+                missing_parts(path.read_text(encoding="utf-8"), shape["parts"])
+            failed += bool(why)
+            print(f"{'FAIL' if why else 'PASS'} pocock {key} › tests/golden/{sample}" + "".join(f"\n  - {w}" for w in why))
+    for doc in sorted((ROOT / "skills").glob("*/SKILL.md")) + DOCS:
+        checked += 1
+        if "Where ours differs" in doc.read_text(encoding="utf-8"):
+            failed += 1
+            print(f"FAIL pocock {doc.relative_to(ROOT).as_posix()}: says \"Where ours differs\"; ours only adds, so say \"What ours adds\"")
+    return checked, failed
+
+
 def main(argv):
     write = "--write" in argv
     filters = [a for a in argv if not a.startswith("--")]
     cases = sorted(p.parent for p in CASES.glob("*/*/case.toml"))
     cases = [c for c in cases if not filters or any(f in str(c.relative_to(CASES)) for f in filters)]
-    if not cases:
+    if not cases and not any(f in "pocock" for f in filters):
         print("golden: no cases found")
         return 1
     failed = 0
@@ -143,7 +256,8 @@ def main(argv):
         print(f"FAIL {name}")
         sys.stdout.writelines(difflib.unified_diff(want.splitlines(True), got.splitlines(True), "expected", "got"))
     doc_checked, doc_failed = check_docs(filters)
-    total, failed = len(cases) + doc_checked, failed + doc_failed
+    pocock_checked, pocock_failed = check_pocock(filters)
+    total, failed = len(cases) + doc_checked + pocock_checked, failed + doc_failed + pocock_failed
     print(f"golden: {total - failed} passed, {failed} failed")
     return 1 if failed else 0
 

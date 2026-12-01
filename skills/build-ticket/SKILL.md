@@ -7,13 +7,13 @@ description: Stage 4 of chotu-flow. Use to build a claimed ticket into a pull re
 
 One ticket becomes one pull request that proves the ticket's acceptance criteria. The definition of done is the checklist, and its answers also land on the area page, so the next change starts from known proof. Stage map, claim rules, gates and settings: `chotu-flow`.
 
-**Wraps:** Matt Pocock's `implement` and `implement-spec` (both user-only, so an agent follows this file), `tdd` and `code-review`. **Where ours differs:**
+**Wraps:** Matt Pocock's `implement` and `implement-spec` (both user-only, so an agent follows this file), `tdd` and `code-review`. **What ours adds:**
 
 - The claim comes first, with its lock on the ticket's `Touches:` paths.
 - The PR body carries the definition of done, every line ticked or `n/a: <reason>`, and its line: a code PR `areas: <umbrella>/<area> (<sections>)` or `areas: none` after checking; a docs PR `invalidates:`.
 - When the change alters how the area works, a docs twin PR updates the area page; both go to the owner together, and he merges both.
 - The definition-of-done answers on tests, running and risk land in area sections 6, 7 and 8.
-- The owner merges, after the gates check. `implement` commits and stops; `implement-spec` merges its own integration branch.
+- The gates check before any merge into the default branch, and the owner's merge. His steps still run: `implement` commits to the branch and stops; `implement-spec` merges its ticket branches into its integration branch and marks its draft PR ready, and that PR then goes through the gates check to the owner.
 
 **Who:** any agent, after claiming the ticket.
 

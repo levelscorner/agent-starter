@@ -62,6 +62,10 @@ One price list, quoted by tag.
 
 - One decision check; a signed review on the docs PR.
 
+## Further Notes
+
+None.
+
 ## Open questions for the owner
 
 1. None, because the owner ruled on all of them.

@@ -7,11 +7,11 @@ description: Stage 1 of chotu-flow. Use when the owner rules on something: write
 
 The owner rules; the agent writes it down where it is found again: a **ruling** (the owner's words, date, source, what it replaces and its links), the decided numbers, and the area page's "Now". This is the first of the two times a change reaches the area page; the second is at ship. Stage map, comment format and settings: `chotu-flow`; the same text by hand: `chotu-flow`'s [house-rules.md](../chotu-flow/house-rules.md).
 
-**Wraps:** Matt Pocock's `grilling` (when the owner's answer is still open) and `domain-modeling` (when a term changes). **Where ours differs:**
+**Wraps:** Matt Pocock's `grilling` (when the owner's answer is still open) and `domain-modeling` (when a term changes). **What ours adds:**
 
-- A decision is a ruling, not an ADR. An ADR is kept for a call that passes all three of `domain-modeling`'s tests (hard to reverse, surprising without context, a real trade-off), and it never holds a number.
+- Every decision also gets a ruling. `domain-modeling`'s ADR is still offered, as he says, for a call that passes all three of his tests (hard to reverse, surprising without context, a real trade-off); its numbers live in the facts file, which it links.
 - Every number lives once, in the facts file (`paths.facts`), with the ruling that set it; pages quote it by tag.
-- The glossary is the docs repo's index and area pages, not a repo-local `GLOSSARY.md`.
+- A resolved term still goes into `GLOSSARY.md` the moment it is settled, as `domain-modeling` says; ours also adds it to the docs repo's index and the area page's `aliases:`.
 - The record is one docs PR with no decision check: a signed review, then the owner's yes; only the owner merges it.
 
 **Who:** the owner rules; any agent writes it down, after claiming the issue if there is one (`chotu-flow`). A ruling comes only from the owner's own words.

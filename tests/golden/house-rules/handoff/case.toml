@@ -1,2 +1,2 @@
 script = "issue-handoff/handoff.py"
-args = ["write", "--agent", "Claude Code (sample)", "--stage", "4", "--done", "the timeout and its test, on a local branch", "--next", "open the PR with its areas: line", "--read", "https://github.com/example-org/app/issues/43", "--read", "app/queue/timeout.py"]
+args = ["write", "--agent", "Claude Code (sample)", "--stage", "4", "--done", "the timeout and its test, on a local branch", "--next", "open the PR with its areas: line", "--read", "https://github.com/example-org/app/issues/43", "--read", "app/queue/timeout.py", "--skill", "build-ticket"]

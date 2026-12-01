@@ -6,7 +6,9 @@ Standard library only, Python 3.11+. Settings come from the docs repo's docs/age
   python3 tickets.py plan breakdown.json --root <docs repo> --out <dir>   # writes <dir>/publish.sh and <dir>/<key>.md
   python3 tickets.py plan breakdown.json --root <docs repo> --stdout      # prints the same files, for review
 
-Each body fills the repo's own ticket template (paths.ticket_template); this skill keeps no copy.
+Each body fills the repo's own ticket template (paths.ticket_template); this skill keeps no copy. The template keeps
+Matt Pocock's four to-tickets headings, in his order; ours only adds (owner, 1 Dec 2026). A ticket's blockers are set
+twice: as native links (--blocked-by) and in his "## Blocked by", whose numbers publish.sh fills in as it goes.
 A ticket's "kind" is "code" (the default: its PR carries an areas: line) or "docs" (its PR keeps invalidates:).
 
 breakdown.json:
@@ -27,10 +29,31 @@ import flowconf  # noqa: E402
 
 PR_RE = re.compile(r"^https://github\.com/[^/]+/[^/]+/pull/\d+$")
 FIELDS = ("key", "title", "type", "estimate", "dod", "touches", "what", "criteria")
+POCOCK = ["Parent", "What to build", "Acceptance criteria", "Blocked by"]  # his issue template (1.3.1), in his order
 
 
 def var(key):
     return "t_" + re.sub(r"\W", "_", key)
+
+
+def slot(key):
+    """Where a blocker's number goes in a body until publish.sh knows it."""
+    return f"@{var(key)}@"
+
+
+def ticket_blockers(t):
+    return [b for b in t.get("blocked_by", []) if not PR_RE.match(b)]
+
+
+def blocked_by(t, plan, prs):
+    """Pocock's "## Blocked by": each blocking ticket, or his line for none."""
+    titles = {x["key"]: x["title"] for x in plan["tickets"]}
+    blockers = ticket_blockers(t)
+    if blockers:
+        return "\n".join(f"- {titles[b]} (#{slot(b)})" for b in blockers)
+    if prs:
+        return "None among the tickets; it waits for the pull requests under Also waits for."
+    return "None (can start immediately)"
 
 
 def ref(parent):
@@ -104,6 +127,7 @@ def body(t, plan, conf, template):
         "Acceptance criteria": "\n".join([f"- [ ] {c}" for c in t["criteria"]] + [
             f"- [ ] Definition of done: categories {', '.join(t['dod'])} apply; every line ticked or `n/a: reason`",
             f"- [ ] {pr_line}"]),
+        "Blocked by": blocked_by(t, plan, prs),
         "Also waits for": "\n".join(f"- {p} merged (a pull request cannot be a native blocker)" for p in prs) or "none",
     }
     parts = re.split(r"^(## .+)$", template, flags=re.M)
@@ -118,9 +142,13 @@ def body(t, plan, conf, template):
         name = heading[3:].strip()
         content = fill.get(name, re.sub(r"<!--.*?-->", "", text, flags=re.S).strip())
         out.append(f"\n{heading}\n\n{content}\n")
-    missing = [n for n in fill if n not in [h[3:].strip() for h in parts[1::2]]]
+    names = [h[3:].strip() for h in parts[1::2]]
+    missing = [n for n in fill if n not in names]
     if missing:
         sys.exit(f"error: the ticket template has no section {', '.join(missing)}")
+    if [n for n in names if n in POCOCK] != POCOCK:
+        sys.exit("error: the ticket template has Pocock's to-tickets headings out of his order: "
+                 + ", ".join(f"## {n}" for n in POCOCK))
     return "".join(out)
 
 
@@ -133,11 +161,21 @@ def script(ordered, plan, conf):
            "# The area label first: publishing with a missing label fails.",
            "labels=$(gh label list --repo \"$REPO\" --limit 1000 --json name --jq '.[].name')",
            f"grep -qxF {q(label)} <<<\"$labels\" || gh label create {q(label)} --repo \"$REPO\" --description {q('Area: ' + plan['area_name'])}", ""]
+    if any(ticket_blockers(t) for t in ordered):
+        out += ["# A body's '## Blocked by' gets each blocker's number as that blocker is made; --blocked-by sets the same links natively."]
     for t in ordered:
-        blockers = [b for b in t.get("blocked_by", []) if not PR_RE.match(b)]
+        blockers = ticket_blockers(t)
         v = var(t["key"])
-        cmd = (f"{v}=$(gh issue create --repo \"$REPO\" --parent {q(str(plan['parent']))} --title {q(t['title'])} "
-               f"--body-file {q(t['key'] + '.md')} --label {q(conf['labels']['ready'])} --label {q(label)}")
+        source = q(t["key"] + ".md")
+        if blockers:
+            fills = " ".join(f"-e \"s/{slot(b)}/${var(b)}/g\"" for b in blockers)
+            cmd = f"{v}=$(sed {fills} {source} | gh issue create --repo \"$REPO\""
+            body_file = "-"
+        else:
+            cmd = f"{v}=$(gh issue create --repo \"$REPO\""
+            body_file = source
+        cmd += (f" --parent {q(str(plan['parent']))} --title {q(t['title'])} "
+                f"--body-file {body_file} --label {q(conf['labels']['ready'])} --label {q(label)}")
         if blockers:
             cmd += " --blocked-by \"" + ",".join(f"${var(b)}" for b in blockers) + "\""
         out += [cmd + ")", f"{v}=${{{v}##*/}}", f"echo {q(t['key'] + ': #')}\"${v}\""]

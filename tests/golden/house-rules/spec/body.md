@@ -45,7 +45,9 @@ A job with no progress for ten minutes fails, and the user sees why.
 
 ## Testing Decisions
 
-- A test job that never finishes fails at ten minutes.
+- A good test runs a job through the queue and checks only what the user sees: the job's state and its message.
+- Tested: the queue. Tests already like it: the queue's retry tests.
+- The seam the owner confirmed: a test job that never finishes fails at ten minutes.
 
 ## Tickets
 
@@ -60,6 +62,10 @@ A job with no progress for ten minutes fails, and the user sees why.
 ## Out of Scope
 
 - How many times a job retries.
+
+## Further Notes
+
+- The ten minutes count from the job's last progress tick.
 
 ## Open questions for the owner
 

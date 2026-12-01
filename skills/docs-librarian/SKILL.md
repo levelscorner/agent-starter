@@ -7,7 +7,7 @@ description: Use right after a pull request merges (the sync steps) and once a w
 
 The librarian keeps the disk true. After each merge it writes the **sync**; once a week its **sweep** finds docs with no home and merged changes that never reached their area page. Stage map and settings: `chotu-flow`.
 
-**Wraps:** nothing in Matt Pocock's set; his skills end at the merge. **Where ours differs:** this is the write-back after the merge, the step that keeps area pages and the state file current.
+**Wraps:** nothing in Matt Pocock's set; his skills end at the merge. **What ours adds:** the write-back after the merge, the step that keeps area pages and the state file current.
 
 **Who:** any agent, after claiming the sync or sweep issue, if there is one.
 

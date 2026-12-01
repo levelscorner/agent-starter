@@ -1,0 +1,3 @@
+--- stderr
+error: the ticket template has no section Blocked by
+exit: 1

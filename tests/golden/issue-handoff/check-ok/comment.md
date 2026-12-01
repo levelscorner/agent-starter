@@ -6,4 +6,4 @@ Claude Code (ticket10) · stage 4 · handoff
 **Read:**
 - https://github.com/example-org/docs/issues/37
 - `skills/build-ticket/SKILL.md`
-**Skills to load:** chotu-flow, build-ticket
+**Suggested skills:** chotu-flow, build-ticket

@@ -1,0 +1,3 @@
+# A docs repo's spec template that dropped Pocock's "## Further Notes": the check names the template, whatever the body holds.
+script = "area-spec/spec.py"
+args = ["check", "body.md", "--template", "spec.md"]

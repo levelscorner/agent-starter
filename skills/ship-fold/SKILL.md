@@ -7,7 +7,7 @@ description: Stage 5 of chotu-flow. Use when a spec's last ticket has merged: pr
 
 Ship means deployed, with every "Done when" check passing on the live app; "all PRs merged" is not shipped. Then the spec's change becomes the area page's plain current text and the spec closes, so the issue stops being a second truth. This is the second time a change reaches the area page; the first was at decide. Stage map, claim rules and settings: `chotu-flow`.
 
-**Wraps:** nothing in Matt Pocock's set; his flow ends when `implement-spec` merges. **Where ours differs:** that merge is not the end here. The fold writes the change back to the area page, and the issues close only after it.
+**Wraps:** nothing in Matt Pocock's set; his flow ends when `implement-spec` merges. **What ours adds:** a step after that merge. The fold writes the change back to the area page, and the issues close only after it.
 
 **Who:** any agent, after claiming the spec. The owner confirms the epic is done, asked through `owner.channel`.
 

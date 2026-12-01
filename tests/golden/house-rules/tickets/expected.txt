@@ -33,6 +33,10 @@ The queue fails a job with no progress for ten minutes and shows the user why.
 - [ ] Definition of done: categories T apply; every line ticked or `n/a: reason`
 - [ ] The PR's `areas:` line names the area sections it changes
 
+## Blocked by
+
+None (can start immediately)
+
 ## Also waits for
 
 none

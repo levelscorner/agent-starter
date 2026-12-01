@@ -9,6 +9,8 @@ The chotu-flow skills are a speed-up, never a dependency. An agent with none of 
 
 How to read a shape: `<name>` is filled in, and everything else is written exactly as shown. Label and repo names are the defaults of `flow.toml`, which a repo may rename. Each shape ends with the text for one sample talk. agent-starter's golden tests (`tests/golden/house-rules/`) run each skill on that talk and fail unless its output is the text shown here.
 
+**Pocock's parts stay.** The flow is a strict superset of Matt Pocock's skills, version 1.3.1 (the owner's ruling, 1 Dec 2026): every heading, fixed line and step his skill writes stays, in his order, and ours only adds: sections between or after his, extra lines, extra places it is posted. Each section below says what ours adds. agent-starter's `tests/golden/pocock-1.3.1-parts.toml` lists his parts, and its golden runner fails when a shape marked `<!-- pocock: ... -->` here misses one or moves it.
+
 **The sample talk.** On 30 Nov 2026 at 09:30, in a planning chat, the owner said "a job stuck for ten minutes should fail and tell the user". The talk lives in issue 41 of `example-org/docs`.
 
 ## Where the work lives
@@ -24,7 +26,7 @@ How to read a shape: `<name>` is filled in, and everything else is written exact
 | a pull request | `[PR #<n>](https://github.com/<owner>/<repo>/pull/<n>)` |
 | a ruling | `RUL-<nn>`, at least two digits: `RUL-08` |
 
-- The first line of a flow issue's body is its stage block, as the repo's issue template shows it. Every comment starts with `<agent> (<session>) · stage <n> · <what changed>`.
+- The first line of a flow issue's body is its stage block, as the repo's issue template shows it. Every comment starts with `<agent> (<session>) · stage <n> · <what changed>`; a triage comment puts Pocock's disclaimer line above it (section 5).
 - A claim writes `Working now: <agent> (<session>) since <YYYY-MM-DD HH:MM> <zone>` into the stage block, for example `Working now: Claude Code (docs-system) since 2026-12-01 10:30 IST`, and posts `<agent> (<session>) · stage <n> · claimed`. A release writes `Working now: none` and posts `<agent> (<session>) · stage <n> · done`.
 - A docs PR gets no breaker round and no decision check: CI green and a signed review, then the owner's yes, and only the owner merges it. A code PR gets breaker rounds and, in addition, a Claude review (section 12).
 
@@ -196,26 +198,49 @@ Waiting for the owner to confirm these words on the decision's issue.
 
 ## 3. Spec (stage 2, `area-spec`)
 
-Made from the talk's issue: its body, its comments and the rulings it links. The title is `Spec: <the outcome>`; the labels are `decision-needed` and the area label:
+Made from the talk's issue: its body, its comments and the rulings it links. Pocock's `to-spec` steps stay, in his order: explore the repo (its glossary's words, and the rulings and ADRs in the area); sketch the seams where the change is tested, the existing and highest ones first, and check them with the owner (one question, section 8); then write the spec in his template and publish it. The title is `Spec: <the outcome>`; the labels are `decision-needed` and the area label:
 
 ```text
 gh issue create --repo <repo> --title "Spec: <the outcome>" --body-file body.md --label decision-needed --label area:<umbrella>/<area>
 ```
 
-The body fills the repo's spec template and keeps its headings, in its order:
+The body fills the repo's spec template, which keeps Pocock's seven headings in his order; ours are added between and after them:
 
-- Line 1 is the stage block: `> **Stage:** 2 Spec · waiting on the owner · **Working now:** none · **Area:** <Umbrella › Area> · **Touches:** the area page · **Next:** the owner approves`.
-- The `## ` headings: Problem Statement, Solution, Decisions so far, User Stories, Changes by section, Implementation Decisions, Testing Decisions, Tickets, Done when, Gates, Out of Scope, Open questions for the owner.
+<!-- pocock: to-spec/spec -->
+```markdown
+> **Stage:** 2 Spec · waiting on the owner · **Working now:** none · **Area:** <Umbrella › Area> · **Touches:** the area page · **Next:** the owner approves
+
+## Problem Statement
+## Solution
+## Decisions so far
+## User Stories
+## Changes by section
+## Implementation Decisions
+## Testing Decisions
+## Tickets
+## Done when
+## Gates
+## Out of Scope
+## Further Notes
+## Open questions for the owner
+```
+
+- Line 1 is the stage block.
 - Decisions so far: each ruling, quoted, with its date and links.
 - User Stories: numbered lines, `1. As a <who>, I want <what>, so that <why>.`
 - Changes by section: `### Now`, then one `### ` per numbered section of the area page (`### 1. What the user gets` to `### 9. In flight`), each with a `- **Today:** ` and a `- **After:** ` line, never empty (`No change.`, or `None, because ...`). Now's After reads `Live: ... Decided, not live: ...`; 9's After is `generated from the issues`.
+- Testing Decisions: Pocock's three (what makes a good test, which modules, the tests already like it), and the seams the owner confirmed.
 - Tickets: empty until stage 3.
 - Done when: `- [ ] <a check on the live app>` lines.
+- Further Notes: any further notes about the change, or `None.`
 
-On the owner's yes, `decision-needed` comes off, `ready-for-agent` goes on, and the stage block reads `2 Spec · ready`.
+On the owner's yes, `decision-needed` comes off, Pocock's `ready-for-agent` goes on, and the stage block reads `2 Spec · ready`.
+
+**What ours adds:** the stage block; the sections Decisions so far, Changes by section, Tickets, Done when and Gates between his, and Open questions for the owner after his Further Notes; the area label; and a wait for the owner's yes before his `ready-for-agent` label goes on, with `decision-needed` until then.
 
 The sample talk's spec body (the sample template has the area sections 1, 2 and 9; `spec.py check` prints `ok` on it):
 
+<!-- pocock: to-spec/spec -->
 <!-- golden: house-rules/spec/body.md -->
 ```markdown
 > **Stage:** 2 Spec · waiting on the owner · **Working now:** none · **Area:** Backend › Generation queue · **Touches:** the area page · **Next:** the owner approves
@@ -265,7 +290,9 @@ A job with no progress for ten minutes fails, and the user sees why.
 
 ## Testing Decisions
 
-- A test job that never finishes fails at ten minutes.
+- A good test runs a job through the queue and checks only what the user sees: the job's state and its message.
+- Tested: the queue. Tests already like it: the queue's retry tests.
+- The seam the owner confirmed: a test job that never finishes fails at ten minutes.
 
 ## Tickets
 
@@ -281,6 +308,10 @@ A job with no progress for ten minutes fails, and the user sees why.
 
 - How many times a job retries.
 
+## Further Notes
+
+- The ten minutes count from the job's last progress tick.
+
 ## Open questions for the owner
 
 1. None, because RUL-08 settles the timeout.
@@ -288,17 +319,27 @@ A job with no progress for ten minutes fails, and the user sees why.
 
 ## 4. Tickets (stage 3, `area-tickets`)
 
-After the owner's second yes, for the breakdown. Each ticket is a sub-issue of the spec, published blockers first, with the labels `ready-for-agent` and the area label. The area label is made first when the repo lacks it:
+Pocock's `to-tickets` steps stay, in his order: gather the spec, explore the code, draft tracer-bullet slices with their blocking edges, quiz the owner, then publish blockers first. His quiz is the owner's second yes, the one for the breakdown: a numbered list to `owner.channel`, each ticket with his three lines, then his three questions (is each ticket the right size, is each blocking edge real, should any merge or split), until the owner says yes:
+
+<!-- pocock: to-tickets/breakdown -->
+```text
+1. **Title**: <a short name>
+   - **Blocked by**: <the tickets that must finish first, or none>
+   - **What it delivers**: <the end-to-end behaviour it makes work>
+```
+
+Each ticket is a sub-issue of the spec, published blockers first, with the labels `ready-for-agent` and the area label. Its blockers are written twice: as GitHub's native blocking links (`--blocked-by`), and in Pocock's `## Blocked by` section, which lists each blocking ticket by number. The area label is made first when the repo lacks it:
 
 ```text
 gh label create area:<umbrella>/<area> --repo <repo> --description 'Area: <Umbrella › Area>'
 gh issue create --repo <repo> --parent <spec> --title '<title>' --body-file <key>.md --label ready-for-agent --label area:<umbrella>/<area> --blocked-by <its blockers' numbers, comma-separated>
 ```
 
-`--blocked-by` is left out for a ticket with no blockers.
+`--blocked-by` is left out for a ticket with no blockers. A blocker's number is known only once it is made, so the publish script fills each one into the body's `## Blocked by` as it goes.
 
-The body fills the repo's ticket template:
+The body fills the repo's ticket template, which keeps Pocock's four headings in his order:
 
+<!-- pocock: to-tickets/issue -->
 ```text
 > **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** <Umbrella › Area> · **Type:** <AFK or HITL> · **Estimate:** <n> h · **Touches:** `<path>`, `<path>`
 
@@ -318,15 +359,22 @@ The body fills the repo's ticket template:
 - [ ] Definition of done: categories <A, B> apply; every line ticked or `n/a: reason`
 - [ ] The PR's `areas:` line names the area sections it changes
 
+## Blocked by
+
+<one line per blocking ticket: - <its title> (#<n>); or None (can start immediately)>
+
 ## Also waits for
 
 <one line per open PR it waits for: - <PR URL> merged (a pull request cannot be a native blocker); or none>
 ```
 
-A docs ticket's last checkbox is instead ``- [ ] The PR's `invalidates:` line names the docs it changes or makes stale``.
+A docs ticket's last checkbox is instead ``- [ ] The PR's `invalidates:` line names the docs it changes or makes stale``. A ticket that waits only for pull requests says `None among the tickets; it waits for the pull requests under Also waits for.` under `## Blocked by`.
+
+**What ours adds:** the stage block; the definition-of-done and PR-line checkboxes after his criteria; GitHub's native blocking links beside his `## Blocked by` (his skill leaves the section out when native links are set; the owner keeps both, 1 Dec 2026); `## Also waits for` after it, for pull requests, which cannot be native blockers; the area label beside his `ready-for-agent`; the owner as the one his quiz asks.
 
 The skill prints the order, the publish script, then each body. The sample talk's one ticket:
 
+<!-- pocock: to-tickets/issue -->
 <!-- golden: house-rules/tickets/expected.txt -->
 ```text
 order: stuck-jobs
@@ -364,26 +412,117 @@ The queue fails a job with no progress for ten minutes and shows the user why.
 - [ ] Definition of done: categories T apply; every line ticked or `n/a: reason`
 - [ ] The PR's `areas:` line names the area sections it changes
 
+## Blocked by
+
+None (can start immediately)
+
 ## Also waits for
 
 none
 ```
 
-## 5. Triage labels
+## 5. Triage labels and comments (`triage`)
 
-These are all the flow's labels:
+Pocock's `triage` roles keep his label names, and the flow's labels are added beside them (the owner's ruling, 1 Dec 2026). As he says, every triaged issue or PR carries one category role and one state role; two state roles at once go to the owner before anything else. These are all the labels:
 
-| Label (`flow.toml` key) | On | When |
-|---|---|---|
-| `decision-needed` (`labels.waiting_on_owner`) | a spec, or any issue that waits on the owner | until the owner's yes |
-| `ready-for-agent` (`labels.ready`) | an approved spec, and every ticket | once its gate passed: any agent may claim it |
-| `area:<umbrella>/<area>` (`labels.area_prefix`) | every spec and ticket | always; the name is the area page's `area:` |
-| `docs-only` (`labels.docs_only`) | a pull request | every changed file is a text doc |
+<!-- pocock: triage/roles -->
+| Label (`flow.toml` key) | Kind | On | When |
+|---|---|---|---|
+| `bug` | category (Pocock) | an issue or PR | something is broken |
+| `enhancement` | category (Pocock) | an issue or PR | a new feature or an improvement |
+| `needs-triage` | state (Pocock) | an issue or PR | the maintainer has yet to evaluate it |
+| `needs-info` | state (Pocock) | an issue or PR | waiting on the reporter for more information |
+| `ready-for-agent` (`labels.ready`) | state (Pocock) | a fully specified issue, an approved spec, every ticket | once its gate passed: any agent may claim it |
+| `ready-for-human` | state (Pocock) | an issue or PR | a person must build it (for a PR: merge it), with the reason in its brief |
+| `wontfix` | state (Pocock) | an issue or PR | it will not be done; closed with his comment |
+| `decision-needed` (`labels.waiting_on_owner`) | ours | a spec, or any issue that waits on the owner | until the owner's yes; it sits beside the state role, and never stands in for `needs-info` |
+| `area:<umbrella>/<area>` (`labels.area_prefix`) | ours | every spec and ticket | always; the name is the area page's `area:` |
+| `docs-only` (`labels.docs_only`) | ours | a pull request | every changed file is a text doc |
+
+His states move as he says: an unlabelled issue goes to `needs-triage`, then to `needs-info`, `ready-for-agent`, `ready-for-human` or `wontfix`; `needs-info` goes back to `needs-triage` once the reporter answers. His steps stay too: gather the context (with his already-built and already-rejected checks), recommend, verify the claim, grill if needed, then apply the outcome; a quick override is done as the owner says, and earlier triage notes are read first.
+
+What needs attention: his three lists, oldest first, each line tagged `[issue]` or `[PR]`:
+
+<!-- pocock: triage/attention -->
+```text
+1. **Unlabeled**: <n>, never triaged
+   - [issue] <title> (#<n>): <one line>
+2. **`needs-triage`**: <n>, evaluation in progress
+3. **`needs-info` with reporter activity since the last triage notes**: <n>, to look at again
+```
+
+Every triage comment starts with his disclaimer line; ours adds the comment line under it. `needs-info` posts his triage notes:
+
+<!-- pocock: triage/needs-info -->
+```markdown
+> *This was generated by AI during triage.*
+
+<agent> (<session>) · stage <n> · triage: needs-info
+
+## Triage Notes
+
+**What we've established so far:**
+
+- <a point>
+
+**What we still need from you (@<reporter>):**
+
+- <a specific question>
+```
+
+`ready-for-agent` posts his agent brief; `ready-for-human` posts the same brief and says why a person must do it:
+
+<!-- pocock: triage/agent-brief -->
+```markdown
+> *This was generated by AI during triage.*
+
+<agent> (<session>) · stage <n> · triage: ready-for-agent
+
+## Agent Brief
+
+**Category:** <bug or enhancement>
+**Summary:** <one line>
+
+**Current behavior:**
+<what happens now>
+
+**Desired behavior:**
+<what should happen, with its edge cases>
+
+**Key interfaces:**
+- `<a type, function or config shape>`: <what changes and why>
+
+**Acceptance criteria:**
+- [ ] <a testable criterion>
+
+**Out of scope:**
+- <what this does not change>
+```
+
+`wontfix` closes the issue with a comment: already built (where it lives), a rejected bug (a polite reason), or a rejected enhancement, which also gets his file `.out-of-scope/<concept>.md`:
+
+<!-- pocock: triage/out-of-scope -->
+```markdown
+# <Concept>
+
+<what this project does not do>
+
+## Why this is out of scope
+
+<the lasting reason>
+
+## Prior requests
+
+- #<n>: "<the request's title>"
+```
+
+**What ours adds:** `decision-needed`, the area label and `docs-only` beside his roles; the comment line under his disclaimer; the owner as his maintainer, asked through `owner.channel`.
 
 ## 6. Handoff comment (any stage, `issue-handoff`)
 
-Posted on the job's issue by whoever stops before the job is done; in the same step the stage block says `Working now: none` and its `Next:` matches. `**Waits on:**` is there only when something waits, `**Skills to load:**` only when a skill is named. Links and paths only, at most 25 lines, no secrets, no email addresses.
+Pocock's `handoff` steps stay: the handoff is saved in the system's temp folder (`$TMPDIR`, else `/tmp`), it names the skills the next agent should load in his suggested skills part, it links what other records already hold instead of copying it, it leaves out secrets and personal data, and it fits what the next session will do. Whoever stops before the job is done also posts the same text on the job's issue; in the same step the stage block says `Working now: none` and its `Next:` matches. `**Waits on:**` is there only when something waits; `**Suggested skills:**` is always there, `none` when no skill applies. Links and paths only, at most 25 lines, no email addresses.
 
+<!-- pocock: handoff/handoff -->
 ```text
 <agent> (<session>) · stage <n> · handoff
 
@@ -393,11 +532,14 @@ Posted on the job's issue by whoever stops before the job is done; in the same s
 **Read:**
 - <a URL>
 - `<a repo path>`
-**Skills to load:** <skill>, <skill>
+**Suggested skills:** <skill>, <skill>
 ```
+
+**What ours adds:** the same text posted as a comment on the job's issue, so a bot on another machine can read it; the comment line, the Done, Next, Waits on and Read parts; the stage block and the claim's release in the same step; a 25-line limit.
 
 The sample talk's handoff, from the agent building its ticket:
 
+<!-- pocock: handoff/handoff -->
 <!-- golden: house-rules/handoff/expected.txt -->
 ```text
 Claude Code (sample) · stage 4 · handoff
@@ -407,6 +549,7 @@ Claude Code (sample) · stage 4 · handoff
 **Read:**
 - https://github.com/example-org/app/issues/43
 - `app/queue/timeout.py`
+**Suggested skills:** build-ticket
 ```
 
 ## 7. Resolution comment (closing, `ship-fold`)
@@ -438,59 +581,86 @@ Claude Code (sample) · stage 5 · resolved
 
 ## The six skills of 30 Nov
 
-Six of Matt Pocock's skills join the flow (the owner's ruling, 30 Nov 2026). Each has a plain rule below that gives the same output, so an agent without the skill writes the same text. Three of them (`to-questionnaire`, `chief-of-staff`, `wait-what`) are user-only, so an agent always follows its section here. `python3 <chotu-flow's folder>/shapes.py check <skill> <file>` prints `ok` on a text in the shape, whoever wrote it.
+Six of Matt Pocock's skills join the flow (the owner's ruling, 30 Nov 2026). Each has a plain rule below that gives the same output, his parts and steps kept and ours added, so an agent without the skill writes the same text. Three of them (`to-questionnaire`, `chief-of-staff`, `wait-what`) are user-only, so an agent always follows its section here. `python3 <chotu-flow's folder>/shapes.py check <skill> <file>` prints `ok` on a text in the shape, whoever wrote it.
 
 ## 8. Question for the owner (any stage, `to-questionnaire`)
 
-Every question for the owner is one form: one decision, two to four options, one of them recommended, and enough context to answer without opening anything. It goes to `owner.channel`, one question at a time, and on the decision's issue, which carries the `decision-needed` label until the answer.
+Every question for the owner is one form in Pocock's questionnaire structure, kept whole. His steps stay: who it goes to (the owner, who holds the decision), what is needed back (the one decision), then the form, written to `to-questionnaire-<slug>.md` with its path reported. It also goes to `owner.channel`, one question at a time, and on the decision's issue, which carries the `decision-needed` label until the answer.
 
-- Line 1 names the decision. The `**From:**` line says who asks, links the issue and says what waits on the answer.
-- Context: one to three lines.
-- One `### ` question, one idea, ending with `?`. Each option says what follows and what it costs. Exactly one is `(recommended)`. Then `**Answer:**`.
+- Line 1 names the decision. `**Purpose:**` says why it is asked and what rides on it. The `**From:**` line says who asks, to whom and how the answer is used, then links the issue and says what waits on the answer.
+- `## Context`: one to three lines, enough to answer without opening anything. `## How to answer`: by when, and that "I don't know" is a useful answer.
+- `## The question` is his theme heading: one `### ` question, one idea, ending with `?`; his `_Why this matters:_` line where the question could be misread; the options, each saying what follows and what it costs, exactly one `(recommended)`; then his answer stub, `> **Answer:**`.
+- `## Anything else?` is his closing catch-all.
 - Name things, never bare numbers: "the stuck-jobs ruling", with a number only inside a link.
-- At most 20 lines.
+- At most 30 lines.
 
-**Where ours differs:** Pocock's form is a discovery questionnaire with many questions grouped by theme; ours asks one decision per form, with a recommended pick, because the owner answers one question at a time.
+**What ours adds:** one decision per form, so the owner answers one question at a time; two to four options under the question, one recommended; the issue link and what waits on the answer on his `**From:**` line; the post to `owner.channel` and on the decision's issue.
 
+<!-- pocock: to-questionnaire/questionnaire -->
 ````markdown
 # Question for the owner: <the decision in a few words>
 
-**From:** <agent> (<session>) · **Issue:** [#<n>](https://github.com/<owner>/<repo>/issues/<n>) · **Waits on it:** <what waits on the answer>
+**Purpose:** <why this is asked, and the decision that rides on it>
+
+**From:** <agent> (<session>), **To:** the owner, **How your answers will be used:** <where the answer goes> · **Issue:** [#<n>](https://github.com/<owner>/<repo>/issues/<n>) · **Waits on it:** <what waits on the answer>
 
 ## Context
 
 <one to three lines>
 
+## How to answer
+
+<by when, and how long it takes>. "I don't know" is a useful answer.
+
 ## The question
 
 ### <the one question>?
 
+_Why this matters: <only where the question could be misread>_
+
 1. **<option>** (recommended): <what follows, and its cost>
 2. **<option>**: <what follows, and its cost>
 
-**Answer:**
+> **Answer:**
+
+## Anything else?
+
+<anything we did not ask that we should know?>
 ````
 
 The sample talk's open question:
 
+<!-- pocock: to-questionnaire/questionnaire -->
 <!-- golden: house-rules/to-questionnaire/form.md -->
 ```markdown
 # Question for the owner: does a timed-out job retry?
 
-**From:** Claude Code (sample) · **Issue:** [#41](https://github.com/example-org/docs/issues/41) · **Waits on it:** the stuck-jobs spec
+**Purpose:** the stuck-jobs spec cannot say how a timeout ends until this is decided.
+
+**From:** Claude Code (sample), **To:** the owner, **How your answers will be used:** the stuck-jobs spec quotes it · **Issue:** [#41](https://github.com/example-org/docs/issues/41) · **Waits on it:** the stuck-jobs spec
 
 ## Context
 
 A job with no progress for ten minutes now fails, under the stuck-jobs ruling. Every job retries twice, under the retries ruling. Nobody has said whether a timeout uses those retries.
 
+## How to answer
+
+Today, in one line. "I don't know" is a useful answer.
+
 ## The question
 
 ### Does a job that times out use its retries?
 
+_Why this matters: it decides whether the user hears in ten minutes or in thirty._
+
 1. **No, it fails at once** (recommended): the user hears within ten minutes.
 2. **Yes, it retries**: a slow job gets more tries, but the user may wait thirty minutes.
 
-**Answer:**
+> **Answer:**
+
+## Anything else?
+
+Anything about stuck jobs we did not ask that we should know?
 ```
 
 ## 9. Brief to a subagent (a long goal, `chief-of-staff`)
@@ -501,9 +671,10 @@ One session holds a long goal and gets it done through subagents, each with one 
 - A brief points, it never pastes: links and repo paths only. The subagent reads what they point to.
 - A report comes back in the shape `Report:` names. The coordinator records reports without relaying them, and asks the owner one question at a time (section 8).
 - Two tracks at once: finish this job, and after each report make one change that helps the next job (a check, a lint rule, a line in a doc).
+- Pocock's stance stays whole: subagents run in the background, so the coordinator stays in the talk; where the harness allows, it suggests recurring schedules that help the goal; before any work it improves the agents' world (narrow functions, lint rules that force correctness, a coding-standards file, data sources such as logs, test databases and a browser), and it allows no workarounds.
 - No secrets and no email addresses; at most 25 lines.
 
-**Where ours differs:** Pocock's skill is a stance for the coordinator; ours adds the brief's fixed labels, so every subagent starts the same way.
+**What ours adds:** the brief's fixed labels, so every subagent starts the same way; the report shape; the coordinator recording reports without relaying them.
 
 ```text
 Goal: <the long goal, one line>
@@ -534,7 +705,7 @@ Report: the PR link, the full head sha, the CI result and one line of notes
 
 ## 10. Research note (before a decision or a build, `research`)
 
-Research comes first: a decision or a build that depends on looking something up waits for its note. The note is saved in the repo as `research/<YYYY-MM-DD>-<slug>.md` (or in the folder the repo already keeps research in) and linked from the talk's issue.
+Research comes first: a decision or a build that depends on looking something up waits for its note. Pocock's steps stay: a background agent does the reading, so the session keeps working; it reads primary sources and follows each claim back to the source that owns it; it writes one Markdown file that cites each claim's source, saved where the repo keeps such notes: `research/<YYYY-MM-DD>-<slug>.md`, or the folder the repo already keeps research in. The note is linked from the talk's issue.
 
 - Primary sources first: the vendor's docs, the source code, the spec.
 - Each finding ends with its label and source: `(research: [<title>](<url>), updated <YYYY-MM-DD>, read <YYYY-MM-DD>)`, `(measured: <command>, run <YYYY-MM-DD>)` or `(seen: <where>, <YYYY-MM-DD>)`. A page that shows no date says `no date shown`.
@@ -542,7 +713,7 @@ Research comes first: a decision or a build that depends on looking something up
 - `## Not checked` lists every source that failed or was left out, or `- none`. A failed source is "not checked", never "nothing found".
 - Cite only links you opened; never guess a URL.
 
-**Where ours differs:** Pocock's note has no fixed shape; ours has the header every doc carries, dated sources, options and a pick.
+**What ours adds:** his note has no fixed shape, so ours adds one: the header every doc carries, the question and answer lines, a label and dates on each finding's source, options and a pick, and `## Not checked`.
 
 ```markdown
 ---
@@ -618,13 +789,14 @@ Short and plain: the plan doc holds the depth, the PR body points to it.
 
 - `**What:**` and `**Why:**` first, one line each, then the issue link: `Closes #<n>` on the last PR of an issue, `Part of #<n>` before it.
 - `## Summary`: the smallest picture that makes the point, in a fenced block: a diff sketch, a call tree or a file tree.
-- `## Evidence`: before and after, as a run or its output.
-- `## Merge danger`: a one-way door cannot be walked back (deleted data, a public promise); a two-way door can. The blast radius is one word.
+- `## Evidence`: before and after, as a run or its output: `- **Before:** <...>`, with `**After:** <...>` on the next line, under it.
+- `## Merge Danger`: `**Door:** <one-way or two-way>`, then `**Blast Radius:** <one word>`, each on its own line, each with an optional line under it. A one-way door cannot be walked back (deleted data, a public promise); a two-way door can.
 - The `areas:` line on a code PR, the `invalidates:` line on a docs PR. The repo's own template, such as the definition of done, follows.
 - At most 30 lines before the definition of done. No Co-Authored-By or "Generated with" lines.
 
-**Where ours differs:** Pocock's body starts at the Summary; ours adds the What and Why lines, the issue link and the `areas:` line the gates check reads.
+**What ours adds:** his three sections stay with his headings and lines; ours adds the What and Why lines and the issue link before them, and after them the `areas:` line the gates check reads and the repo's own template.
 
+<!-- pocock: pr/body -->
 ````markdown
 **What:** <what changed, one plain line>
 **Why:** <why, one plain line>. Closes #<n>
@@ -638,17 +810,24 @@ Short and plain: the plan doc holds the depth, the PR body points to it.
 ## Evidence
 
 - **Before:** <a run or its output>
-- **After:** <a run or its output>
+  **After:** <a run or its output>
 
-## Merge danger
+## Merge Danger
 
-**Door:** <one-way or two-way>. **Blast radius:** <one word>.
+**Door:** <one-way or two-way>
+
+<optional: why>
+
+**Blast Radius:** <one word>
+
+<optional: what could break>
 
 areas: <umbrella>/<area> (<sections>)
 ````
 
 The sample talk's code PR:
 
+<!-- pocock: pr/body -->
 <!-- golden: house-rules/pr/body.md -->
 ````markdown
 **What:** a job with no progress for ten minutes fails and tells the user.
@@ -667,27 +846,29 @@ The sample talk's code PR:
 ## Evidence
 
 - **Before:** `pytest tests/test_timeout.py` fails: the stuck test job is still running at ten minutes.
-- **After:** the same command passes: the job fails at ten minutes with its message.
+  **After:** the same command passes: the job fails at ten minutes with its message.
 
-## Merge danger
+## Merge Danger
 
-**Door:** two-way. **Blast radius:** queue.
+**Door:** two-way
+
+**Blast Radius:** queue
 
 areas: backend/generation-queue (1. What the user gets, 2. How it works)
 ````
 
 ## 12. Code review (stage 4, `code-review`)
 
-The review a Claude agent gives every code PR, in addition to its breaker rounds, never in place of them (the owner's ruling, 1 Dec 2026: code PRs still get breaker rounds). Its first line is the `Reviewer:` line the gates check counts as the Claude review; a breaker round never counts as it.
+The review a Claude agent gives every code PR, in addition to its breaker rounds, never in place of them (the owner's ruling, 1 Dec 2026: code PRs still get breaker rounds). Pocock's `code-review` steps and his two reports stay, in his format: pin the fixed point (the PR's base), find the spec (the ticket) and the standards files, run the Standards and Spec reviews as two parallel subagents, then show the two reports under his headings, `## Standards` and `## Spec`, with his one-line summary under them, in the session as he does. The same result is then posted on the PR, with the `Reviewer:` line the gates check counts as the Claude review above it; a breaker round never counts as it.
 
 - A Claude agent that did not write the PR reviews it at its current head; a new head needs a new review.
-- Two lists, kept apart: Standards (the repo's written rules, and code smells as judgement calls) and Spec (what the ticket asked for: missing, extra or wrong). Never merge or rerank them.
-- One line per finding: where, what, and the rule or the spec line it breaks. A clean list says `- none: <why>`.
-- `**Summary:**` gives the findings per list and the worst in each. `**Decision:**` is `approve` or `changes`, bare.
-- Posted as a comment on the PR.
+- Two lists, kept apart: Standards (the repo's written rules, and his code smells as judgement calls) and Spec (what the ticket asked for: missing, extra or wrong). Never merge or rerank them.
+- One line per finding: where, what, and the rule or the spec line it breaks. A clean list says `- none: <why>`; a PR with no spec says `- no spec available` under `## Spec`.
+- `**Summary:**` is his one-line summary: the findings per list and the worst in each. `**Decision:**` is `approve` or `changes`, bare.
 
-**Where ours differs:** Pocock's review prints its two reports in the session; ours is a PR comment with the head and a bare decision, so the gates check can read it.
+**What ours adds:** the same result also posted as a comment on the PR, with the `Reviewer:` line and its head above his reports and a bare `**Decision:**` under them, so the gates check can read it; on a code PR, in addition to the breaker rounds.
 
+<!-- pocock: code-review/review -->
 ```text
 Reviewer: <Claude agent> (<session>) · head <full 40-character sha>
 
@@ -705,6 +886,7 @@ Reviewer: <Claude agent> (<session>) · head <full 40-character sha>
 
 The review of the sample talk's code PR:
 
+<!-- pocock: code-review/review -->
 <!-- golden: house-rules/code-review/review.md -->
 ```text
 Reviewer: Claude Code (sample) · head 3f2a9c1e5b7d4a6f8e0c2b4d6f8a0c2e4b6d8f0a
@@ -725,12 +907,13 @@ Reviewer: Claude Code (sample) · head 3f2a9c1e5b7d4a6f8e0c2b4d6f8a0c2e4b6d8f0a
 
 When the owner says a message did not land ("I do not understand", "wait, what?"), say it again, simply.
 
+- Pocock's three asks stay: a little context, ASD-STE100 Simplified Technical English, and the words of the repo's `GLOSSARY.md` (through `GLOSSARY-MAP.md` when it has more than one).
 - The point in one line first. Then where we are, then one example with real values, before and after. Last, what you need from the owner: one question, or nothing.
-- Short sentences: at most 20 words, one idea each, plain words, the glossary's names (Simplified Technical English).
+- Short sentences: at most 20 words, one idea each, plain words.
 - Name things, never bare numbers: a PR, issue or ruling by what it is, its number only inside a link.
 - Nothing new: the same message, said simply. At most 12 lines.
 
-**Where ours differs:** Pocock's skill is a prompt the owner types; ours fixes the four parts, so every re-explanation has the same shape.
+**What ours adds:** four fixed parts, so every re-explanation has the same shape; the 20-word and 12-line limits.
 
 ```text
 **In one line:** <the point, in plain words>

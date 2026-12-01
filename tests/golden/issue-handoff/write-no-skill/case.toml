@@ -1,0 +1,3 @@
+# No skill named: Pocock's suggested skills part is still there, and says none.
+script = "issue-handoff/handoff.py"
+args = ["write", "--agent", "Claude Code (sample)", "--stage", "3", "--done", "the breakdown, approved", "--next", "run publish.sh", "--read", "https://github.com/example-org/docs/issues/42"]

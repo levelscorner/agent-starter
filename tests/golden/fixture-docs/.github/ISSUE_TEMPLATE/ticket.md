@@ -20,6 +20,12 @@ title: ""
 
 - [ ] <!-- a check someone can run -->
 
+## Blocked by
+
+<!-- One line per blocking ticket, - <its title> (#<n>), or: -->
+
+None (can start immediately)
+
 ## Also waits for
 
 <!-- Waits that cannot be native links, such as an open pull request. -->

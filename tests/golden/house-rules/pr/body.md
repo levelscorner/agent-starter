@@ -14,10 +14,12 @@
 ## Evidence
 
 - **Before:** `pytest tests/test_timeout.py` fails: the stuck test job is still running at ten minutes.
-- **After:** the same command passes: the job fails at ten minutes with its message.
+  **After:** the same command passes: the job fails at ten minutes with its message.
 
-## Merge danger
+## Merge Danger
 
-**Door:** two-way. **Blast radius:** queue.
+**Door:** two-way
+
+**Blast Radius:** queue
 
 areas: backend/generation-queue (1. What the user gets, 2. How it works)
