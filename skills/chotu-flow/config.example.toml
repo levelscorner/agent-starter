@@ -21,8 +21,8 @@ research_no_home = "lab"         # folder under areas for a research note no are
 state = "STATE.md"               # one line per merge, written after the merge
 
 [guard]                          # the chotu flow acts only in a repo whose origin remote is on github.com under org;
-org = "PlatypusEngine"           # anywhere else it prints one line, falls back to the plain Pocock flow and writes
-docs = "chotu-docs"              # nothing to the org's docs repo, named here. Both names are public.
+org = "example-org"             # anywhere else it prints one line, falls back to the plain Pocock flow and writes
+docs = "example-docs"           # nothing to the org's docs repo, named here. Real names stay in the docs repo copy, never here.
 
 [owner]
 channel = "the owner"              # where every owner question, merge-yes request and status report goes,

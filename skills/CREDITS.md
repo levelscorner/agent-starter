@@ -28,6 +28,36 @@ Every skill copied from another project keeps its licence file in its folder. Ve
 | docs-librarian | ours | MIT (ours) | 1.0 | written by us |
 | web-quality | adapted from https://github.com/affaan-m/everything-claude-code (rules/web) | MIT (notice in LICENSE here) | 25278e7 | adapted by us |
 
+## Matt Pocock skills (headings kept word for word)
+
+`chotu-flow`, `area-spec`, `area-tickets`, `record-decision`, `build-ticket`, `issue-handoff` and `skills/chotu-flow/house-rules.md` keep headings, fixed lines and steps from [mattpocock/skills](https://github.com/mattpocock/skills) version 1.3.1 word for word, under the MIT Licence. The copyright notice and permission notice required by that licence:
+
+```
+MIT License
+
+Copyright (c) 2026 Matt Pocock
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+Source: https://github.com/mattpocock/skills (licence file on `main`, fetched 2 Dec 2026).
+
 ## Ideas borrowed into rules and skills
 
 Written in our own words, with a link in the file that uses them: ponytail, caveman, humanizer, taste-skill, ui-ux-pro-max, superpowers, gstack, graphify, codex-plugin-cc, last30days, the Perplexity MCP server, Firecrawl, Zapier MCP, impeccable and Vercel's plugin. See `rules/*.md` for the links.

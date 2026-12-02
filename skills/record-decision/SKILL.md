@@ -16,7 +16,7 @@ The owner rules; the agent writes it down where it is found again: a **ruling** 
 
 **Who:** the owner rules; any agent writes it down, after claiming the issue if there is one (`chotu-flow`). A ruling comes only from the owner's own words.
 
-**Guard first.** This skill is a stage of `chotu-flow`, so its guard applies: before writing anything, run `python3 <chotu-flow's folder>/flow.py guard` in the repo where the work happens. Outside a PlatypusEngine repo it prints `not a PlatypusEngine repo: using the plain Pocock flow; nothing is written to chotu-docs`; then write no ruling, facts entry or area line to the docs repo.
+**Guard first.** This skill is a stage of `chotu-flow`, so its guard applies: before writing anything, run `python3 <chotu-flow's folder>/flow.py guard` in the repo where the work happens. Outside a repo under `guard.org` it prints `not a example-org repo: using the plain Pocock flow; nothing is written to example-docs`; then write no ruling, facts entry or area line to the docs repo.
 
 ## Steps
 

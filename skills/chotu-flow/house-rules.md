@@ -9,7 +9,7 @@ The chotu-flow skills are a speed-up, never a dependency. An agent with none of 
 
 How to read a shape: `<name>` is filled in, and everything else is written exactly as shown. Label and repo names are the defaults of `flow.toml`, which a repo may rename. Each shape ends with the text for one sample talk. agent-starter's golden tests (`tests/golden/house-rules/`) run each skill on that talk and fail unless its output is the text shown here.
 
-**Pocock's parts stay.** The flow is a strict superset of Matt Pocock's skills, version 1.3.1 (the owner's ruling, 1 Dec 2026): every heading, fixed line and step his skill writes stays, in his order, and ours only adds: sections between or after his, extra lines, extra places it is posted. Each section below says what ours adds. agent-starter's `tests/golden/pocock-1.3.1-parts.toml` lists his parts, and its golden runner fails when a shape marked `<!-- pocock: ... -->` here misses one or moves it.
+**Pocock's parts stay.** The flow is a strict superset of Matt Pocock's skills, version 1.3.1 (the owner's ruling, 1 Dec 2026): every heading, fixed line and step his skill writes stays, in his order, and ours only adds: sections between or after his, extra lines, extra places it is posted. Each section below says what ours adds. agent-starter's `tests/golden/pocock-1.3.1-parts.toml` lists his parts, and its golden runner fails when a shape marked `<!-- pocock: ... -->` here misses one or moves it. Those copied parts are © 2026 Matt Pocock, used under the MIT Licence; the copyright and permission notice are in [CREDITS.md](../CREDITS.md).
 
 **The sample talk.** On 30 Nov 2026 at 09:30, in a planning chat, the owner said "a job stuck for ten minutes should fail and tell the user". The talk lives in issue 41 of `example-org/docs`.
 
@@ -30,9 +30,9 @@ How to read a shape: `<name>` is filled in, and everything else is written exact
 - A claim writes `Working now: <agent> (<session>) since <YYYY-MM-DD HH:MM> <zone>` into the stage block, for example `Working now: Claude Code (docs-system) since 2026-12-01 10:30 IST`, and posts `<agent> (<session>) · stage <n> · claimed`. A release writes `Working now: none` and posts `<agent> (<session>) · stage <n> · done`.
 - A docs PR gets no breaker round and no decision check: CI green and a signed review, then the owner's yes, and only the owner merges it. A code PR gets breaker rounds and, in addition, a Claude review (section 12).
 
-## The guard: PlatypusEngine repos only
+## The guard: only repos under guard.org
 
-The chotu flow acts only in a repo whose `origin` remote is on github.com under the org in `guard.org`: `PlatypusEngine`, whose repos are chotu, clotho, chotu-docs, chotu-craft and chotu-bench (the coordinator's call, 1 Dec 2026). Before writing anything, `chotu-flow`, sync karo (section 14), and `log-talk` and `record-decision` when called through it, run `python3 <chotu-flow's folder>/flow.py guard` in the repo where the talk happens. It reads `git remote get-url origin`, with no shell, and takes the https and ssh forms; an org or a host that only starts with the right name is another one.
+The chotu flow acts only in a repo whose `origin` remote is on github.com under the org in `guard.org` (example default `example-org`, with example-app, example-api, example-docs, example-craft and example-bench). The docs repo's `flow.toml` sets the real names (the coordinator's call, 1 Dec 2026). Before writing anything, `chotu-flow`, sync karo (section 14), and `log-talk` and `record-decision` when called through it, run `python3 <chotu-flow's folder>/flow.py guard` in the repo where the talk happens. It reads `git remote get-url origin`, with no shell, and takes the https and ssh forms; an org or a host that only starts with the right name is another one.
 
 Anywhere else, such as EAG V3, leveldb or a folder that is not a git repo, it prints one line and exits 1. The agent then follows Pocock's own skills and writes nothing to the docs repo. By hand: run `git remote get-url origin`; unless it is github.com and the org, say the same line and stop.
 
@@ -40,7 +40,7 @@ Anywhere else, such as EAG V3, leveldb or a folder that is not a git repo, it pr
 
 <!-- golden: house-rules/sync-guard-elsewhere/expected.txt -->
 ```text
-not a PlatypusEngine repo: using the plain Pocock flow; nothing is written to chotu-docs
+not a example-org repo: using the plain Pocock flow; nothing is written to example-docs
 exit: 1
 ```
 

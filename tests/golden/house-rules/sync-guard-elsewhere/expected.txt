@@ -1,2 +1,2 @@
-not a PlatypusEngine repo: using the plain Pocock flow; nothing is written to chotu-docs
+not a example-org repo: using the plain Pocock flow; nothing is written to example-docs
 exit: 1

@@ -1,6 +1,6 @@
 ---
 name: chotu-flow
-description: Entry point of the talk-to-ship flow for a repo that keeps one area page per topic. Use to find which stage an issue is in and which skill runs next, to pick a change's path by size, before merging any pull request (gates check), or when anyone says "sync karo" (sort the discussion and route each point). Acts only in a PlatypusEngine repo (the guard).
+description: Entry point of the talk-to-ship flow for a repo that keeps one area page per topic. Use to find which stage an issue is in and which skill runs next, to pick a change's path by size, before merging any pull request (gates check), or when anyone says "sync karo" (sort the discussion and route each point). Acts only in a repo under the org named in `guard.org` (the guard).
 ---
 
 # chotu-flow
@@ -11,7 +11,7 @@ A change travels through GitHub issues, the **cache**, and is written into its a
 
 **Setup.** The docs repo provides `docs/agents/flow.toml`, a copy of [config.example.toml](config.example.toml) with the repo's own names. Every script takes `--config <path>`. `flow.py` with no `--config` reads `docs/agents/flow.toml` from the base branch, the branch the pull request merges into, and never from the checkout the pull request can edit. A script given `--root` reads `<root>/docs/agents/flow.toml`. Anything left out falls back to the example. Scripts need Python 3.11 or newer and nothing else.
 
-**The guard** (the coordinator's call, 1 Dec 2026). The flow acts only in a repo whose `origin` remote is on github.com under `guard.org` (default `PlatypusEngine`: chotu, clotho, chotu-docs, chotu-craft, chotu-bench). Before writing anything, run `python3 <this skill's folder>/flow.py guard` in the repo where the work happens; `log-talk` and `record-decision` run it too when called through this skill. It reads `git remote get-url origin` with no shell. Anywhere else (EAG V3, leveldb, a folder that is not a git repo) it prints `not a PlatypusEngine repo: using the plain Pocock flow; nothing is written to chotu-docs` and exits 1: use Pocock's own skills there, and write nothing to the docs repo.
+**The guard** (the coordinator's call, 1 Dec 2026). The flow acts only in a repo whose `origin` remote is on github.com under `guard.org` (example defaults `example-org`: example-app, example-api, example-docs, example-craft, example-bench). Before writing anything, run `python3 <this skill's folder>/flow.py guard` in the repo where the work happens; `log-talk` and `record-decision` run it too when called through this skill. It reads `git remote get-url origin` with no shell. Anywhere else (EAG V3, leveldb, a folder that is not a git repo) it prints `not a example-org repo: using the plain Pocock flow; nothing is written to example-docs` and exits 1: use Pocock's own skills there, and write nothing to the docs repo.
 
 **Wraps:** no single Matt Pocock skill; it routes between his (`to-spec`, `to-tickets`, `implement`, `wayfinder`, `triage`) and the house skills. The flow is a strict superset of his skills, version 1.3.1 (the owner's ruling, 1 Dec 2026): every heading, fixed line and step of his stays, in his order, and ours only adds. agent-starter's `tests/golden/pocock-1.3.1-parts.toml` lists his parts, and the golden runner fails when a house rules shape misses one or moves it. **What ours adds:**
 

@@ -1,4 +1,4 @@
-# "sync karo" in a repo whose origin is not under PlatypusEngine (here agent-starter itself): one line, nothing written.
+# "sync karo" in a repo whose origin is not under example-org (here agent-starter itself): one line, nothing written.
 script = "chotu-flow/flow.py"
 origin = "https://github.com/levelscorner/agent-starter.git"
 args = ["sync", "--area", "backend/generation-queue", "--kind", "ruling", "--said", "\"a job stuck for ten minutes should fail and tell the user\""]
