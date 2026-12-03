@@ -1,0 +1,3 @@
+# A decision written in another script must not shrink to its digits.
+script = "log-talk/talk.py"
+args = ["sort", "--root", ".", "--area", "money/plans", "--kind", "ruling", "--said", "सब्सक्रिप्शन की दरें 5 10 15 कर दो"]
