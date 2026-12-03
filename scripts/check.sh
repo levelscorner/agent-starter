@@ -142,8 +142,10 @@ done < <(own_files)
 
 # --- Nothing private or secret anywhere (public repo) ---
 LEAK='/Users/|/home/[a-z]|~/ws/|mycdb|nvapi-|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|BEGIN [A-Z ]*PRIVATE KEY|@gmail\.com'
+# check-more-secrets holds fake key shapes the handoff check must catch. They are not real keys.
 private_hits=$(grep -rIl -E "$LEAK" \
-  --exclude-dir=.git --exclude=.git --exclude-dir=node_modules --exclude-dir=.superpowers --exclude=check.sh . 2>/dev/null)
+  --exclude-dir=.git --exclude=.git --exclude-dir=node_modules --exclude-dir=.superpowers \
+  --exclude-dir=check-more-secrets --exclude=check.sh . 2>/dev/null)
 [ -z "$private_hits" ] || fail "private path or secret in: $(echo $private_hits)"
 
 # The leak pattern must catch common key shapes. Fixtures are built at run time
