@@ -1,0 +1,11 @@
+[
+  {"name": "postgres-migrations", "source": "library", "kind": "skill", "category": 1, "area": "backend/database",
+   "description": "Forward-only Postgres schema migrations and backfills", "status": "library",
+   "risk": null, "risk_class": null, "confidence": "high", "load": "postgres-migrations/SKILL.md"},
+  {"name": "pr-review", "source": "claude-skills", "kind": "skill", "category": 4, "area": "process",
+   "description": "Review a pull request before merge", "status": "other",
+   "risk": null, "risk_class": null, "confidence": "medium", "load": "pr-review/SKILL.md"},
+  {"name": "auto-publish", "source": "claude-plugin:example", "kind": "command", "category": 3, "area": "growth",
+   "description": "Posts a release note to every channel", "status": "other",
+   "risk": "posts on its own", "risk_class": "quarantine", "confidence": "low", "load": "commands/auto-publish.md"}
+]
