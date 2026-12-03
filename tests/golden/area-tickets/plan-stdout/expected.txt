@@ -37,7 +37,7 @@ Issue templates with the stage block.
 
 - [ ] a spec template with the nine sections
 - [ ] Definition of done: categories R apply; every line ticked or `n/a: reason`
-- [ ] The PR's `invalidates:` line names the docs it changes or makes stale
+- [ ] The PR's `areas:` line names the area sections it changes
 
 ## Blocked by
 
@@ -63,7 +63,7 @@ The claim and lock rules, written once.
 
 - [ ] the owner confirms the rules
 - [ ] Definition of done: categories R apply; every line ticked or `n/a: reason`
-- [ ] The PR's `invalidates:` line names the docs it changes or makes stale
+- [ ] The PR's `areas:` line names the area sections it changes
 
 ## Blocked by
 

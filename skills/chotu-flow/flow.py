@@ -495,7 +495,7 @@ def cmd_gates(args, conf):
         checks = [("signed review", signed_review(comments, head, conf))]
     else:
         areas = re.search(r"^\s*`?areas:`?\s*\S.*$", pr.get("body", ""), re.M | re.I)
-        why = "code PRs carry 'areas: <umbrella>/<area> (<sections>)' or 'areas: none'; invalidates: is for docs PRs"
+        why = "a PR carries 'areas: <umbrella>/<area> (<sections>)' or 'areas: none'"
         status, why_rounds = breaker_rounds(comments, head, gates_conf["break_rounds_max"], conf)
         if status == "owner":
             owner_decision = why_rounds

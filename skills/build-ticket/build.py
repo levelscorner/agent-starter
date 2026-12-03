@@ -17,7 +17,7 @@ import flowconf  # noqa: E402
 
 ISSUE_LINK = re.compile(r"\b(?:Closes|Fixes|Resolves|Part of)\s+(?:#\d+|https://github\.com/\S+/issues/\d+)"
                         r"|https://github\.com/[^/\s]+/[^/\s]+/issues/\d+", re.I)
-AREAS = re.compile(r"^\s*`?(areas|invalidates):`?\s*(.*)$", re.M | re.I)
+AREAS = re.compile(r"^\s*`?areas:`?\s*(.*)$", re.M | re.I)
 LINE = re.compile(r"^- \[( |x|X)\] \*\*([A-Z]+\d+)\.")
 
 
@@ -49,14 +49,11 @@ def cmd_check(args, conf):
     problems, notes = [], []
     if not ISSUE_LINK.search(body):
         problems.append("no ticket link: write 'Closes #<n>' or the ticket's URL, so the generated lists reach this PR")
-    lines_found = {m.group(1).lower() for m in AREAS.finditer(body)}
+    has_areas = AREAS.search(body) is not None
+    if not has_areas:
+        problems.append("no areas: line: a PR carries 'areas: <umbrella>/<area> (<sections>)', or 'areas: none' after checking")
     # An areas: line is the code path even when --code was left off. The flag cannot hide it.
-    code = args.code or "areas" in lines_found
-    if code and "areas" not in lines_found:
-        problems.append("no areas: line: a code PR carries 'areas: <umbrella>/<area> (<sections>)', or 'areas: none' after checking"
-                        + ("; invalidates: is for docs PRs" if "invalidates" in lines_found else ""))
-    if not code and "invalidates" not in lines_found:
-        problems.append("no invalidates: line: a docs PR names the docs it changes or makes stale, or 'invalidates: none'")
+    code = args.code or has_areas
     lines = dod_lines(body, conf["dod"]["heading"])
     if lines is None:
         problems.append(f"no '{conf['dod']['heading']}' section: paste the PR template's checklist")
@@ -93,8 +90,8 @@ def cmd_land(args, conf):
             by_section.setdefault(lands[cat], []).append(lid)
         else:
             unmapped.append(lid)
-    areas = next((m for m in AREAS.finditer(body) if m.group(1).lower() == "areas"), None)
-    named = set(re.findall(r"(?<![\w/-])([1-9])(?![\w/-])", areas.group(2))) if areas else set()
+    areas = AREAS.search(body)
+    named = set(re.findall(r"(?<![\w/-])([1-9])(?![\w/-])", areas.group(1))) if areas else set()
     for section in sorted(by_section, key=lambda s: s.split(".")[0]):
         num = section.split(".")[0]
         mark = "" if num in named else "  (not in the areas: line; add it, or say why it does not change)"

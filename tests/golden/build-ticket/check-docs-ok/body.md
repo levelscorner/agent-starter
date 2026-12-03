@@ -4,7 +4,7 @@ The map page.
 
 Closes #12
 
-invalidates: plans/old-map.md
+areas: how-we-build/docs-system (2)
 
 ## Definition of done
 

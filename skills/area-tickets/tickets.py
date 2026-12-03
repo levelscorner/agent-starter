@@ -9,7 +9,7 @@ Standard library only, Python 3.11+. Settings come from the docs repo's docs/age
 Each body fills the repo's own ticket template (paths.ticket_template); this skill keeps no copy. The template keeps
 Matt Pocock's four to-tickets headings, in his order; ours only adds (owner, 1 Dec 2026). A ticket's blockers are set
 twice: as native links (--blocked-by) and in his "## Blocked by", whose numbers publish.sh fills in as it goes.
-A ticket's "kind" is "code" (the default: its PR carries an areas: line) or "docs" (its PR keeps invalidates:).
+A ticket's "kind" is "code" (the default) or "docs". Every PR carries an areas: line.
 
 breakdown.json:
   {"repo": "OWNER/REPO", "parent": 12, "area": "how-we-build/docs-system", "area_name": "How we build › Docs system",
@@ -118,8 +118,7 @@ def body(t, plan, conf, template):
     paths = ", ".join(f"`{p}`" for p in t["touches"])
     top = (f"> **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** {plan['area_name']} · "
            f"**Type:** {t['type']} · **Estimate:** {t['estimate']} · **Touches:** {paths}")
-    pr_line = ("The PR's `invalidates:` line names the docs it changes or makes stale" if t.get("kind") == "docs"
-               else "The PR's `areas:` line names the area sections it changes")
+    pr_line = "The PR's `areas:` line names the area sections it changes"
     prs = [b for b in t.get("blocked_by", []) if PR_RE.match(b)]
     fill = {
         "Parent": ref(plan["parent"]),

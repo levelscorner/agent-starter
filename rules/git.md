@@ -21,7 +21,7 @@ cursor:
 
 - Say what changed, why, and how it was checked (the command and its result).
 - A change that alters behaviour updates its document in the same PR.
-- List what the change could make wrong in an `invalidates:` line: docs, public pages, other repos. Write `invalidates: none` after checking. In a code repo whose docs live in an area map, a code PR writes `areas: <umbrella>/<area> (<sections>)` (or `areas: none`) instead; see how-we-write-docs, section 6.
+- Name the area sections this change updates in an `areas:` line, as `umbrella/area (sections)`. Write `areas: none` after checking.
 - A code PR gets its breaker rounds before it merges, and at least one Claude review (the `code-review` skill) in addition to them. The Claude review never replaces a breaker round.
 - A docs PR gets no breaker or decision rounds. Only the owner merges it, after approving it in chat: no auto-merge, and no merge on gates (owner rule, 1 Dec 2026).
 - Before merge, run the speed check in [how-we-code](https://github.com/levelscorner/agent-starter/blob/main/rules/how-we-code.md).
