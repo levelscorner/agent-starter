@@ -50,16 +50,18 @@ def cmd_check(args, conf):
     if not ISSUE_LINK.search(body):
         problems.append("no ticket link: write 'Closes #<n>' or the ticket's URL, so the generated lists reach this PR")
     lines_found = {m.group(1).lower() for m in AREAS.finditer(body)}
-    if args.code and "areas" not in lines_found:
+    # An areas: line is the code path even when --code was left off. The flag cannot hide it.
+    code = args.code or "areas" in lines_found
+    if code and "areas" not in lines_found:
         problems.append("no areas: line: a code PR carries 'areas: <umbrella>/<area> (<sections>)', or 'areas: none' after checking"
                         + ("; invalidates: is for docs PRs" if "invalidates" in lines_found else ""))
-    if not args.code and "invalidates" not in lines_found:
+    if not code and "invalidates" not in lines_found:
         problems.append("no invalidates: line: a docs PR names the docs it changes or makes stale, or 'invalidates: none'")
     lines = dod_lines(body, conf["dod"]["heading"])
     if lines is None:
         problems.append(f"no '{conf['dod']['heading']}' section: paste the PR template's checklist")
         lines = []
-    never = set(conf["dod"]["never_na"]) if args.code else set()
+    never = set(conf["dod"]["never_na"]) if code else set()
     for lid, ticked, text, cat_na in lines:
         na = bool(re.search(r"\bn/a:\s*\S", text, re.I))
         if lid in never and (na or cat_na) and not ticked:

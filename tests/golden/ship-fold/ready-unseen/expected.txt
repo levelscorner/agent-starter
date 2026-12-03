@@ -1,0 +1,4 @@
+- ticked with no proof (a link, or 'measured' / 'seen'): Login works (unseen)
+- ticked with no proof (a link, or 'measured' / 'seen'): Cost is low, not measured yet
+BLOCK: 2 problems; ship means deployed and every check passing
+exit: 1

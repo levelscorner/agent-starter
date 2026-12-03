@@ -19,7 +19,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "chotu-flow"))
 import flowconf  # noqa: E402
 
 FIRST = re.compile(r"^.+? · stage \d+ · handoff$")
-SECRET = re.compile(r"(?i)\b(password|passwd|secret|token|api[_-]?key)\b\s*[:=]\s*\S{6,}|-----BEGIN [A-Z ]*PRIVATE KEY")
+# A name like GITHUB_TOKEN or client_secret has no word boundary before the keyword.
+# Bearer and the shapes scripts/check.sh already rejects are caught too.
+SECRET = re.compile(
+    r"(?i:(?:^|[^A-Za-z0-9])\w*(?:password|passwd|secret|token|api[_-]?key)\w*\s*[:=]\s*\S{6,}"
+    r"|authorization:\s*bearer\s+\S{6,})"
+    r"|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}"
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY"
+)
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 LINKISH = re.compile(r"^(https?://\S+|`[^`]+`|\[[^\]]+\]\(https?://[^)]+\))$")
 

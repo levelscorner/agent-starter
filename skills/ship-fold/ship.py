@@ -31,18 +31,33 @@ def section(body, heading):
     return m.group(1) if m else None
 
 
+def proved(text, evidence):
+    """A proof word counts on its own, not inside a longer word and not after a 'not'."""
+    for item in evidence:
+        if item.lower().startswith("http"):
+            if re.search(r"https://\S+", text, re.I):
+                return True
+            continue
+        for match in re.finditer(rf"\b{re.escape(item)}\b", text, re.I):
+            before = text[:match.start()]
+            if re.search(r"(?i)(?:\bnot|\bno|\bnever)\s+$", before):
+                continue
+            return True
+    return False
+
+
 def cmd_ready(args, conf):
     body = body_of(args.spec)
     problems = []
     done = section(body, "Done when")
-    checks = re.findall(r"^- \[( |x|X)\] (.+)$", done or "", re.M)
+    checks = re.findall(r"^[ \t]*[-*+] \[( |x|X)\] (.+)$", done or "", re.M)
     if not checks:
         problems.append("the spec has no '## Done when' checks")
     for mark, text in checks:
         short = text[:70]
         if mark == " ":
             problems.append(f"not passed on the live app yet: {short}")
-        elif not any(e.lower() in text.lower() for e in conf["ship"]["evidence"]):
+        elif not proved(text, conf["ship"]["evidence"]):
             problems.append(f"ticked with no proof (a link, or 'measured' / 'seen'): {short}")
     tickets = json.loads(Path(args.tickets).read_text(encoding="utf-8")) if args.tickets else []
     still_open = [t for t in tickets if str(t.get("state", "")).lower() != "closed"]
@@ -130,7 +145,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", help="path to the docs repo's flow.toml")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("ready"); r.add_argument("spec"); r.add_argument("tickets", nargs="?")
+    r = sub.add_parser("ready"); r.add_argument("spec"); r.add_argument("tickets")
     f = sub.add_parser("fold"); f.add_argument("spec")
     c = sub.add_parser("resolution"); c.add_argument("--agent", required=True); c.add_argument("--stage", required=True)
     c.add_argument("--answer", action="append", default=[], help="one line of the answer; 3 to 5 of them")

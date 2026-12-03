@@ -91,7 +91,10 @@ def check(body, template):
     if done and not re.search(r"^- \[ \] \S", section(b, 2, done) or "", re.M):
         problems.append("## Done when: at least one '- [ ] <check>' line")
     gates = next((h for h in have if h.startswith("Gates")), None)
-    if gates and re.search(r"decision[ -]check", section(b, 2, gates) or "", re.I):  # the owner's ruling, 1 Dec 2026
+    # "no decision check" is the rule. Any other use of the phrase still asks for one.
+    gates_text = section(b, 2, gates) or "" if gates else ""
+    asked = re.sub(r"\bno\s+decision[ -]check", "", gates_text, flags=re.I)
+    if re.search(r"decision[ -]check", asked, re.I):
         problems.append("## Gates: no PR gets a decision check; a docs PR gets CI and a signed review, then the owner's yes")
     return problems
 

@@ -19,6 +19,10 @@ confirmed: false
 
 - "w"
 
+## Links
+
+- [#1](https://github.com/o/r/issues/1)
+
 ## Replaces
 
 none
