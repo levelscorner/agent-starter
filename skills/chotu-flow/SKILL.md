@@ -7,7 +7,7 @@ description: Entry point of the talk-to-ship flow for a repo that keeps one area
 
 A change travels through GitHub issues, the **cache**, and is written into its area page, the **disk**, twice: when it is decided and when it ships. Area pages say what is true now; issues say what is changing. This skill is the map; each stage has its own skill.
 
-**Setup.** The docs repo provides `docs/agents/flow.toml`, a copy of [config.example.toml](config.example.toml) with the repo's own names. Every script takes `--config <path>`; without it, it reads `./docs/agents/flow.toml`, then the example's values. Scripts need Python 3.11 or newer and nothing else.
+**Setup.** The docs repo provides `docs/agents/flow.toml`, a copy of [config.example.toml](config.example.toml) with the repo's own names. Every script takes `--config <path>`. `flow.py` with no `--config` reads `docs/agents/flow.toml` from the base branch, the branch the pull request merges into, and never from the checkout the pull request can edit. A script given `--root` reads `<root>/docs/agents/flow.toml`. Anything left out falls back to the example. Scripts need Python 3.11 or newer and nothing else.
 
 **Wraps:** no single Matt Pocock skill; it routes between his (`to-spec`, `to-tickets`, `implement`, `wayfinder`, `triage`) and the house skills. **Where ours differs:**
 
@@ -63,7 +63,7 @@ There are no fixed roles: any agent may do any job it claims. All agents may sha
 
 `--agent` is the full `<agent> (<session>)`; a claim is yours only when that whole name matches.
 
-The **lock**: each ticket's top block lists `Touches:`, the files and folders it changes, in backticks. Paths compare without case, a trailing `*` or `**` means the folder, and any other pattern is refused. A claimed job, and every path another claimed job lists, stay untouched until that job says done. BLOCK names the job in the way.
+The **lock**: each ticket's top block lists `Touches:`, the files and folders it changes, in backticks. Paths compare without case, `.` and `..` are resolved, `.` or `/` means the whole repo, a trailing `*` or `**` means the folder, and any other pattern is refused. Another claim's pattern still locks the folder in front of the pattern. A claimed job, and every path another claimed job lists, stay untouched until that job says done. BLOCK names the job in the way.
 
 A claim never expires by time. To take over a quiet claim, ask on its issue and through `owner.channel`; take it only after the owner's yes, quoted in the takeover comment.
 
@@ -96,14 +96,14 @@ Run it before merging anything, and before telling the owner a PR is ready.
 The gates:
 
 - **Docs-only PR:** no breaker round and no decision check; CI green and a signed review approving at this head (`Reviewer: <bot> · head <sha>`, then `**Decision:** approve`), asked for by a review request on the PR, from a bot that did not write or dispatch it; then the owner's yes. An approval with a scope or a condition ("only", "once", "unless", "pending", "but", a bracket) is not an approval: only a bare `approve` counts. Docs PRs keep their `invalidates:` line.
-- **Code PR:** breaker rounds (`Breaker: <bot> · round <n> · head <sha>`), clean at this head or `gates.break_rounds_max` rounds done, then one last fix push; at least one review by a Claude agent, whose `Breaker:` or `Reviewer:` line names it (any agent may break it); a proof run in the sandbox at this head (`Proof run: sandbox · head <sha> · pass`); the line `areas: <umbrella>/<area> (<sections>)` or `areas: none` in the body; CI green. After the last allowed round the gate passes even with findings open, so the last fix push answers each finding on the PR, and an unanswered one goes to the owner through `owner.channel`.
+- **Code PR:** breaker rounds (`Breaker: <bot> · round <n> · head <sha>`), clean at this head; at least one review by a Claude agent, whose `Breaker:` or `Reviewer:` line names it (any agent may break it); a proof run in the sandbox at this head (`Proof run: sandbox · head <sha> · pass`); the line `areas: <umbrella>/<area> (<sections>)` or `areas: none` in the body; CI green. At most `gates.break_rounds_max` rounds. When that last round is not clean, the script prints OWNER DECISION and no merge command: the owner decides. A pull request that still carries the label `breaker:found` is blocked.
 - **The owner's yes, and the merge:** only the owner merges a docs PR, after his yes in chat, so a docs PR always needs it; no agent, bot or workflow merges one. A code PR needs it too unless the repo sets `gates.owner_yes = false` (the default is `true`); a PR that changes a file in `gates.owner_yes_paths`, such as the merge rules, always needs it. The owner merges every PR.
 
 In a public repo, `gates.merge_flags` adds `--author-email <noreply address>`, so the merge commit carries no personal email.
 
 A PR is docs-only when every changed file is a text doc (`gates.docs_files`) or an image inside `gates.image_dirs`, and none sits under `.github/`, `scripts/` or `tools/`; anything else gets the code gates, whatever its labels say.
 
-A gate passed at an older head is missing: re-read every review and every blocking PR at its current head. Every bot may post under one GitHub login, so the owner's yes is the owner's own words, quoted with a date, never inferred from a login. The script cannot see who wrote a PR; checking that the reviewer is someone else is yours.
+A gate passed at an older head is missing: re-read every review and every blocking PR at its current head. The last review from each reviewer at this head counts, and one objection blocks even when a later review approves. A comment counts only when `author.login` is in `owner.logins` (the example login is a placeholder); the repo is public, so any other comment is ignored. When `gates.ci_checks` lists names, those checks must be green. A secret scanner does not stand in for them. `gates.merge_flags` is only `--squash`, `--merge` or `--rebase`. Every bot may post under one GitHub login, so the owner's yes is the owner's own words, quoted with a date, never inferred from a login. The script cannot see who wrote a PR; checking that the reviewer is someone else is yours.
 
 ## Build and ship until their skills exist
 

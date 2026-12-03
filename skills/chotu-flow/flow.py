@@ -15,6 +15,7 @@ file, so the skill text is their one home.
 """
 import argparse
 import json
+import posixpath
 import re
 import sys
 from datetime import datetime
@@ -85,8 +86,16 @@ def stage_num(line):
 
 
 def holder(working):
-    """The agent in a Working now value, without its 'since <date>' part."""
-    return re.split(r"\s+since\s+", working.strip(), maxsplit=1)[0].strip()
+    """The agent in a Working now value, without its trailing 'since <date>'.
+
+    The split is the last 'since' that is followed by a date, so a session name
+    that itself contains the word still matches the claim.
+    """
+    text = working.strip()
+    dated = re.match(r"^(.*)\s+since\s+\d{4}-\d{2}-\d{2}\b", text, re.I)
+    if dated and dated.group(1).strip():
+        return dated.group(1).strip()
+    return re.split(r"\s+since\s+", text, maxsplit=1)[0].strip()
 
 
 NOW_RE = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} \S+")
@@ -160,9 +169,19 @@ def cmd_stage(args, conf):
 # ---------- claim and release ----------
 
 def norm_path(p):
-    """Lower case, no leading ./, and a trailing /, * or ** read as the folder itself."""
-    p = re.sub(r"^\./", "", p.strip()).lower()
-    return re.sub(r"(/\*\*|/\*|\*\*|\*|/)+$", "", p)
+    """A repo-relative path: lower case, `.` and `..` resolved, no trailing folder mark.
+
+    `.`, `/` and a path that leaves the repo mean the whole repo (an empty string),
+    so a claim of one of those overlaps every other claim.
+    """
+    raw = re.sub(r"^\./", "", p.strip().replace("\\", "/"))
+    folder = re.sub(r"(/\*\*|/\*|\*\*|\*|/)+$", "", raw)
+    if folder in {"", ".", "/"}:
+        return ""
+    folder = posixpath.normpath(folder)
+    if folder in {"", ".", "/"} or folder == ".." or folder.startswith("../") or posixpath.isabs(folder):
+        return ""
+    return folder.lower()
 
 
 def touches(line):
@@ -183,7 +202,22 @@ def touches(line):
 
 
 def overlaps(a, b):
+    if a == "" or b == "":
+        return True
     return a == b or a.startswith(b + "/") or b.startswith(a + "/")
+
+
+def glob_prefix(pattern):
+    """The fixed folder in front of the first pattern character. Empty covers the repo."""
+    head = re.split(r"[*?\[\]]", pattern.strip(), maxsplit=1)[0]
+    if not head.strip("./"):
+        return ""
+    return norm_path(head)
+
+
+def overlaps_glob(path, pattern):
+    """A pattern locks its fixed prefix, so `skills/*/flow.py` covers everything under skills/."""
+    return overlaps(path, glob_prefix(pattern))
 
 
 def issue_ref(issue):
@@ -229,8 +263,13 @@ def cmd_claim(args, conf):
         owner = field(oline, "Working now")
         if is_free(owner) or holder(owner) == me:
             continue
-        theirs, _, _ = touches(oline)
-        hits = sorted({raw for a, _ in mine for b, raw in theirs if overlaps(a, b)})
+        theirs, _, their_globs = touches(oline)
+        hits = {raw for a, _ in mine for b, raw in theirs if overlaps(a, b)}
+        for a, _ in mine:
+            for g in their_globs:
+                if overlaps_glob(a, g):
+                    hits.add(g.strip())
+        hits = sorted(hits)
         if hits:
             problems.append(f"{issue_ref(other)} is claimed by {owner} and touches {', '.join(hits)}; wait for its done")
     for item in by_hand:
@@ -269,10 +308,17 @@ def cmd_release(args, conf):
 # ---------- gates ----------
 
 SHA = r"([0-9a-f]{7,40})"
+MERGE_FLAGS = {"--squash", "--merge", "--rebase"}
 
 
 def gates_owner(conf):
     return conf["owner"]["channel"]
+
+
+def allowed_author(comment, conf):
+    """A review, breaker or proof comment counts only from owner.logins. The repo is public."""
+    login = str((comment.get("author") or {}).get("login") or "")
+    return login in set(conf["owner"].get("logins") or [])
 
 
 def at_head(sha, head):
@@ -283,54 +329,84 @@ def first_line(body):
     return body.strip().splitlines()[0] if body.strip() else ""
 
 
-def signed_review(comments, head):
-    found = None
-    for c in comments:
-        body = c["body"]
-        m = re.match(rf"Reviewer:\s*([^·\n]+?)\s*(?:·\s*head\s+`?{SHA}`?)?\s*$", first_line(body), re.I)
-        if not m:
-            continue
-        sha = m.group(2)
-        if not sha:
-            h = re.search(rf"^Head reviewed:\s*`?{SHA}", body, re.I | re.M)
-            sha = h.group(1) if h else None
-        d = re.search(r"\*\*Decision:\*\*\s*(.+)$|^Verdict:\s*(.+)$", body, re.I | re.M)
-        decision = (d.group(1) or d.group(2)).strip() if d else ""
-        found = (m.group(1), sha, decision)
-    if not found:
-        return False, 'no "Reviewer: <bot> · head <sha>" comment'
-    bot, sha, decision = found
-    if not at_head(sha, head):
-        return False, f"{bot}'s review is at head {sha or '(none named)'}, not the current head"
+def _review_of(body):
+    m = re.match(rf"Reviewer:\s*([^·\n]+?)\s*(?:·\s*head\s+`?{SHA}`?)?\s*$", first_line(body), re.I)
+    if not m:
+        return None
+    sha = m.group(2)
+    if not sha:
+        h = re.search(rf"^Head reviewed:\s*`?{SHA}", body, re.I | re.M)
+        sha = h.group(1) if h else None
+    d = re.search(r"\*\*Decision:\*\*\s*(.+)$|^Verdict:\s*(.+)$", body, re.I | re.M)
+    decision = (d.group(1) or d.group(2)).strip() if d else ""
+    return m.group(1).strip(), sha, decision
+
+
+def _not_bare(bot, decision):
     if not decision.lower().startswith("approve"):
-        return False, f"{bot} did not approve (decision: {decision.split()[0].lower() if decision else 'none written'})"
+        word = decision.split()[0].lower() if decision else "none written"
+        return f"{bot} did not approve (decision: {word})"
     if not re.fullmatch(r"approved?\.?", decision.strip(), re.I):
-        return False, (f"{bot}'s approval carries a condition or a scope (\"{decision[:70]}\"); only a bare "
-                       "'approve' counts: ask for one, or the owner decides")
-    return True, f"{bot}, head {sha}, approve"
+        return (f"{bot}'s approval carries a condition or a scope (\"{decision[:70]}\"); only a bare "
+                "'approve' counts: ask for one, or the owner decides")
+    return None
 
 
-def breaker_rounds(comments, head, rounds_max):
+def signed_review(comments, head, conf):
+    """The last review from each allowed reviewer at this head. Any objection blocks."""
+    latest = {}
+    for c in comments:
+        if not allowed_author(c, conf):
+            continue
+        found = _review_of(c["body"])
+        if found:
+            latest[found[0]] = found[1:]
+    if not latest:
+        return False, 'no "Reviewer: <bot> · head <sha>" comment'
+    current, stale = [], []
+    for bot, (sha, decision) in latest.items():
+        if at_head(sha, head):
+            current.append((bot, sha, decision))
+        else:
+            stale.append((bot, sha))
+    problems = [p for bot, _, decision in current if (p := _not_bare(bot, decision))]
+    if problems:
+        return False, "; ".join(problems)
+    if not current:
+        bot, sha = stale[0]
+        return False, f"{bot}'s review is at head {sha or '(none named)'}, not the current head"
+    bot, sha, _ = current[-1]
+    if len(current) == 1:
+        return True, f"{bot}, head {sha}, approve"
+    names = ", ".join(name for name, _, _ in current)
+    return True, f"{names}, head {sha}, approve"
+
+
+def breaker_rounds(comments, head, rounds_max, conf):
+    """'pass', 'owner' (the cap is reached and a finding is still open) or 'missing'."""
     rounds = []
     for c in comments:
+        if not allowed_author(c, conf):
+            continue
         m = re.match(rf"Breaker:\s*([^·]+?)\s*·\s*(?:round|run)\s+(\d+)[^·]*·\s*head\s+`?{SHA}", first_line(c["body"]), re.I)
         if m:
             clean = bool(re.search(r"\*\*Severity:\*\*\s*(none|S4)\b", c["body"], re.I))
             rounds.append((int(m.group(2)), m.group(1), m.group(3), clean))
     if not rounds:
-        return False, "no breaker round yet; post a break request on the PR"
+        return "missing", "no breaker round yet; post a break request on the PR"
     top = max(r[0] for r in rounds)
     last = [r for r in rounds if r[0] == top]
     if all(at_head(r[2], head) and r[3] for r in last):
-        return True, f"round {top} clean at this head"
+        return "pass", f"round {top} clean at this head"
     if top >= rounds_max:
-        return True, (f"{top} rounds done (the most allowed), even if findings are open; the last fix push answers "
-                      "each one on the PR, and an unanswered one goes to the owner")
-    return False, f"round {top} is not clean at this head; round {top + 1} at the current head"
+        return "owner", f"round {top} findings are still open; the owner decides"
+    return "missing", f"round {top} is not clean at this head; round {top + 1} at the current head"
 
 
-def claude_review(comments):
+def claude_review(comments, conf):
     for c in comments:
+        if not allowed_author(c, conf):
+            continue
         line = first_line(c["body"])
         m = re.match(r"(Breaker|Reviewer):\s*([^·\n]*Claude[^·\n]*?)\s*(?:·|$)", line, re.I)
         if m and "decision check" not in line.lower():
@@ -338,9 +414,11 @@ def claude_review(comments):
     return False, "no Breaker: or Reviewer: comment from a Claude agent"
 
 
-def proof_run(comments, head):
+def proof_run(comments, head, conf):
     found = None
     for c in comments:
+        if not allowed_author(c, conf):
+            continue
         m = re.match(rf"Proof run:\s*([^·]+?)\s*·\s*head\s+`?{SHA}`?\s*·\s*(pass|fail)", first_line(c["body"]), re.I)
         if m:
             found = m.groups()
@@ -354,17 +432,21 @@ def proof_run(comments, head):
     return True, f"{where}, head {sha}, pass"
 
 
-def ci(rollup, required):
+def ci(rollup, required, needed):
     if not rollup:
         return (not required), "no CI checks ran" if required else "no CI checks (not required)"
-    bad = []
+    bad, names = [], []
     for chk in rollup:
         name = chk.get("name") or chk.get("context") or "?"
+        names.append(name)
         result = (chk.get("conclusion") or chk.get("state") or chk.get("status") or "").upper()
         if result not in {"SUCCESS", "NEUTRAL", "SKIPPED"}:
             bad.append(f"{name} {result.lower() or 'pending'}")
     if bad:
         return False, "; ".join(bad)
+    missing = [n for n in needed if n not in names]
+    if missing:
+        return False, "missing " + ", ".join(missing)
     return True, f"{len(rollup)} check{'s' if len(rollup) > 1 else ''} passed"
 
 
@@ -390,20 +472,28 @@ def cmd_gates(args, conf):
     print(f"pr: #{pr['number']} {'docs-only' if docs_only else 'code'}, head {head}")
     if not docs_only and conf["labels"]["docs_only"] in {lab["name"] for lab in pr.get("labels", [])}:
         print(f"note: labelled docs-only but changes {code[0]}; the code gates apply")
+    found_label = conf["labels"].get("breaker_found", "breaker:found")
+    label_names = {lab["name"] for lab in pr.get("labels", [])}
+    owner_decision = None
     if docs_only:  # no breaker or decision-check round on a docs PR: the signed review and CI
-        checks = [("signed review", signed_review(comments, head))]
+        checks = [("signed review", signed_review(comments, head, conf))]
     else:
         areas = re.search(r"^\s*`?areas:`?\s*\S.*$", pr.get("body", ""), re.M | re.I)
         why = "code PRs carry 'areas: <umbrella>/<area> (<sections>)' or 'areas: none'; invalidates: is for docs PRs"
-        checks = [("breaker rounds", breaker_rounds(comments, head, gates_conf["break_rounds_max"])),
-                  ("Claude review", claude_review(comments)),
-                  ("proof run", proof_run(comments, head)),
+        status, why_rounds = breaker_rounds(comments, head, gates_conf["break_rounds_max"], conf)
+        if status == "owner":
+            owner_decision = why_rounds
+        checks = [("breaker rounds", (status == "pass" or status == "owner", why_rounds)),
+                  ("Claude review", claude_review(comments, conf)),
+                  ("proof run", proof_run(comments, head, conf)),
                   ("areas line", (bool(areas), areas.group(0).strip() if areas else why))]
+    if found_label in label_names:
+        checks.append(("breaker label", (False, f"label {found_label} is still on the PR")))
     rollup, local = pr.get("statusCheckRollup", []), (args.local_check or "").strip()
     if not rollup and local:
         checks.append(("CI", (True, f"no CI in this repo; its own check ran: {local}")))
     else:
-        checks.append(("CI", ci(rollup, gates_conf["ci_required"])))
+        checks.append(("CI", ci(rollup, gates_conf["ci_required"], gates_conf.get("ci_checks") or [])))
     yes = (args.owner_yes or "").strip()
     paths = [f["path"] for f in pr.get("files", [])]
     rule_files = [p for p in paths if p in gates_conf["owner_yes_paths"]]
@@ -415,6 +505,9 @@ def cmd_gates(args, conf):
         checks.append(("owner's yes", (False, f"{why}ask through {gates_owner(conf)}, then quote the words with --owner-yes")))
     else:
         checks.append(("owner's yes", (True, "not asked for on a code PR, as gates.owner_yes = false; the owner still merges")))
+    flags = gates_conf.get("merge_flags", "--squash")
+    if flags not in MERGE_FLAGS:
+        checks.append(("merge flags", (False, "gates.merge_flags is --squash, --merge or --rebase")))
     missing = 0
     for name, (ok, why) in checks:
         print(f"- {name}: {'present' if ok else 'MISSING'} ({why})")
@@ -422,10 +515,13 @@ def cmd_gates(args, conf):
     if missing:
         print(f"BLOCK: {missing} gate{'s' if missing > 1 else ''} missing")
         return 1
+    if owner_decision:
+        print(f"OWNER DECISION: {owner_decision}")
+        return 1
     repo = re.sub(r"^https://github\.com/([^/]+/[^/]+)/pull/\d+$", r"\1", pr.get("url", ""))
     repo_flag = f" --repo {repo}" if repo and repo != pr.get("url") else ""
     print("ALLOW: every gate present")
-    print(f"the owner merges: gh pr merge {pr['number']}{repo_flag} {gates_conf.get('merge_flags', '--squash')} --match-head-commit {head}")
+    print(f"the owner merges: gh pr merge {pr['number']}{repo_flag} {flags} --match-head-commit {head}")
     return 0
 
 

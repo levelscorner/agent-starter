@@ -1,0 +1,21 @@
+{
+  "number": 99,
+  "url": "https://github.com/o/r/pull/99",
+  "headRefOid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "labels": [],
+  "files": [
+    {
+      "path": "skills/x/x.py"
+    }
+  ],
+  "body": "areas: none\n",
+  "comments": [
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "body": "Reviewer: Nef Anyo \u00b7 head aaaaaaa\n\n**Decision:** approve\n"
+    }
+  ],
+  "statusCheckRollup": []
+}

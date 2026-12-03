@@ -10,6 +10,7 @@ Settings come from the docs repo's docs/agents/flow.toml (defaults: chotu-flow/c
   python3 ruling.py replace --root <docs repo> --number 4 --by "RUL-09, 28 Nov 2026"
 """
 import argparse
+import json
 import re
 import sys
 from collections import defaultdict
@@ -23,19 +24,35 @@ FILE = re.compile(r"^RUL-(\d+)-[a-z0-9-]+\.md$")
 
 
 def slug(title):
-    words = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-").split("-")
-    return "-".join(words[:8])
+    words = [w for w in re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-").split("-") if w]
+    return "-".join(words[:8]) or "ruling"
 
 
 def rulings(folder):
-    """{number: [file names]} from file names and number: keys."""
-    seen = defaultdict(list)
+    """({number: [file names]}, mismatches). A file is registered under its name and its number: key."""
+    seen, mismatches = defaultdict(list), []
+    if not folder.is_dir():
+        return seen, mismatches
     for f in sorted(folder.glob("*.md")):
         m = FILE.match(f.name)
         key = re.search(r"^number:\s*(\d+)\s*$", f.read_text(encoding="utf-8"), re.M)
-        if m or key:
-            seen[int(key.group(1) if key else m.group(1))].append(f.name)
-    return seen
+        name_n = int(m.group(1)) if m else None
+        key_n = int(key.group(1)) if key else None
+        if name_n is not None and key_n is not None and name_n != key_n:
+            mismatches.append((f.name, name_n, key_n))
+        for n in dict.fromkeys(n for n in (key_n, name_n) if n is not None):
+            seen[n].append(f.name)
+    return seen, mismatches
+
+
+def quote(value):
+    return json.dumps(value, ensure_ascii=False)
+
+
+def control_error(label, value):
+    if any(ord(ch) < 32 for ch in value):
+        return f"{label} cannot contain a newline or a control character"
+    return None
 
 
 def cmd_next(args, conf):
@@ -43,15 +60,18 @@ def cmd_next(args, conf):
     if not folder.is_dir():
         print(f"next: RUL-01 (no {conf['paths']['rulings']} folder yet; see 'No ruling home yet' in record-decision)")
         return 0
-    seen = rulings(folder)
+    seen, mismatches = rulings(folder)
     odd = sorted(f.name for f in folder.glob("RUL-*.md") if not FILE.match(f.name))
     nxt = max(seen, default=0) + 1
-    files = sum(len(v) for v in seen.values())
+    files = len({name for names in seen.values() for name in names})
     print(f"next: RUL-{nxt:02d} ({files} ruling files in {conf['paths']['rulings']}); file: RUL-{nxt:02d}-<slug>.md")
     problems = 0
-    for n, files in sorted(seen.items()):
-        if len(files) > 1:
-            print(f"duplicate: RUL-{n:02d} is used by {', '.join(files)}; give one of them a new number in this PR")
+    for name, name_n, key_n in mismatches:
+        print(f"mismatch: {name} is RUL-{name_n:02d} in its file name and number: {key_n}")
+        problems += 1
+    for n, names in sorted(seen.items()):
+        if len(names) > 1:
+            print(f"duplicate: RUL-{n:02d} is used by {', '.join(names)}; give one of them a new number in this PR")
             problems += 1
     for name in odd:
         print(f"misnamed: {name}; ruling files are RUL-NN-<slug>.md")
@@ -70,20 +90,29 @@ def cmd_new(args, conf):
     words = [w.strip().strip('"') for w in args.words if w.strip().strip('"')]
     if not words:
         errors.append("--words holds the owner's exact words, quoted at the moment of the ruling")
+    for label, value in (("--title", args.title), ("--source", args.source), ("--replaces", args.replaces or "")):
+        if err := control_error(label, value):
+            errors.append(err)
+    for w in words:
+        if err := control_error("--words", w):
+            errors.append(err)
+    rid = f"RUL-{args.number:02d}"
     if args.root:
-        taken = rulings(Path(args.root) / conf["paths"]["rulings"]).get(args.number)
+        folder = Path(args.root) / conf["paths"]["rulings"]
+        taken = rulings(folder)[0].get(args.number)
         if taken:
             errors.append(f"RUL-{args.number:02d} is taken by {', '.join(taken)}; run ruling.py next")
+        if (folder / f"{rid}-{slug(args.title)}.md").is_file():
+            errors.append(f"{rid}-{slug(args.title)}.md already exists; run ruling.py next")
     if errors:
         sys.exit("error: " + "; ".join(errors))
-    rid = f"RUL-{args.number:02d}"
     replaces = args.replaces or "none"
-    q = lambda s: '"' + s.replace('"', '\\"') + '"'
     print(f"file: {conf['paths']['rulings']}/{rid}-{slug(args.title)}.md")
     print("\n".join([
-        "---", "type: Ruling", f"title: {q(f'{rid}: {args.title}')}", f"description: {q(args.title + '.')}",
+        "---", "type: Ruling", f"title: {quote(f'{rid}: {args.title}')}",
+        f"description: {quote(args.title + '.')}",
         f"number: {args.number}", f"date: {args.date}", "status: stands", f"area: {args.area}",
-        f"replaces: {q(replaces)}", f"source: {q(args.source)}", "confirmed: false", "---",
+        f"replaces: {quote(replaces)}", f"source: {quote(args.source)}", "confirmed: false", "---",
         f"# {rid}: {args.title}", "",
         f"**Status:** stands. **Date:** {args.date}. **Area:** {args.area}.", "",
         "## The owner's words", "",
@@ -96,7 +125,7 @@ def cmd_new(args, conf):
 
 def cmd_replace(args, conf):
     folder = Path(args.root) / conf["paths"]["rulings"]
-    files = rulings(folder).get(args.number, [])
+    files = rulings(folder)[0].get(args.number, [])
     if len(files) != 1:
         sys.exit(f"error: RUL-{args.number:02d} matches {len(files)} files; fix the numbering first (ruling.py next)")
     path = folder / files[0]
@@ -104,7 +133,9 @@ def cmd_replace(args, conf):
     end = text.find("\n---", 4)
     head, body = text[:end], text[end:]
     head = re.sub(r"^status:.*$", "status: replaced", head, count=1, flags=re.M)
-    by = '"' + args.by.replace('"', '\\"') + '"'
+    if err := control_error("--by", args.by):
+        sys.exit(f"error: {err}")
+    by = quote(args.by)
     if re.search(r"^replaced_by:", head, re.M):
         head = re.sub(r"^replaced_by:.*$", f"replaced_by: {by}", head, count=1, flags=re.M)
     else:

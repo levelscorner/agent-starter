@@ -1,0 +1,39 @@
+{
+  "number": 66,
+  "url": "https://github.com/example-org/engine/pull/66",
+  "headRefOid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "labels": [],
+  "files": [
+    {
+      "path": "internal/retry/timer.go"
+    }
+  ],
+  "body": "areas: none\n",
+  "comments": [
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "body": "Breaker: Venus \u00b7 round 2 \u00b7 head bbbbbbb\n\n**Severity:** S1 blocker\n"
+    },
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "body": "Reviewer: Claude Code (s) \u00b7 head aaaaaaa\n\n**Decision:** approve\n"
+    },
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "body": "Proof run: sandbox \u00b7 head aaaaaaa \u00b7 pass\n"
+    }
+  ],
+  "statusCheckRollup": [
+    {
+      "name": "make check",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS"
+    }
+  ]
+}

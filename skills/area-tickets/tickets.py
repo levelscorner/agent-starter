@@ -47,6 +47,8 @@ def validate(plan):
     for k in keys:
         if k and var(k) in shell and shell[var(k)] != k:
             errors.append(f"keys '{shell[var(k)]}' and '{k}' give the same shell name; rename one")
+        elif k and not re.fullmatch(r"[A-Za-z0-9_-]+", str(k)):
+            errors.append(f"ticket {k}: key is letters, digits, - and _ only")
         elif k:
             shell[var(k)] = k
     if len(set(keys)) != len(keys):
