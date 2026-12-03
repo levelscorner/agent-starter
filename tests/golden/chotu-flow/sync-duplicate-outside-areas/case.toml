@@ -1,0 +1,4 @@
+# A README outside the areas folder (here the docs repo's own, reached through ..) is not an area page: refused.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../fixture-docs", "--area", "backend/generation-queue", "--kind", "number", "--said", "\"let's keep 3 videos at once per user on every plan\"", "--duplicate", "areas/../README.md"]

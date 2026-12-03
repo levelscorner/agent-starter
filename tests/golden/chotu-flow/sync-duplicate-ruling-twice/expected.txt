@@ -1,0 +1,4 @@
+guard: example-org/docs, so the chotu flow applies
+--- stderr
+error: --duplicate: 2 files hold RUL-02 in decisions/rulings (RUL-02-retries-twice.md, RUL-02-two-plans-a-month.md); fix the numbers first
+exit: 1

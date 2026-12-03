@@ -1,0 +1,4 @@
+# An area page the docs repo does not hold: refused, so a point is never dropped on a wrong claim.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../house-rules/sync-duplicate/docs", "--area", "backend/generation-queue", "--kind", "number", "--said", "\"let's keep 3 videos at once per user on every plan\"", "--duplicate", "areas/backend/no-such-area/README.md"]

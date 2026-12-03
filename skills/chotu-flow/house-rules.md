@@ -55,7 +55,7 @@ Before anything is written, the talk goes into exactly one bucket (the owner's r
 | 3 `knowledge` | lasting knowledge: a technical why, a lesson, a trade-off, or a point to look up first | a comment on the talk's issue or a line on the area page (for research, a research note: section 14), then the log line | `why`, `lesson`, `trade-off`, `research` |
 | 4 `none` | not for docs: status, chit-chat, a one-off question, or a point already recorded | nothing, and no log line; at most a link to where it already lives | `status`, `chit-chat`, `question` |
 
-- **Duplicates first.** Read the area page and the talk's issue, body and comments. A point that is already there is linked, never copied: the talk goes in bucket 4 and the reply gives the link. `talk.py sort` finds the same words; a point said in other words is a duplicate too.
+- **Duplicates first.** Read the area page, the talk's issue (body and comments) and the area's rulings (`RUL-<nn>` files). A point that is already there is linked, never copied: the talk goes in bucket 4 and the reply gives the link. `talk.py sort` finds only the same words; a point recorded in other words is a duplicate too, so reading comes first, and sync karo takes what you found as `--duplicate <where>` (section 14).
 - **When unsure,** ask yourself one line: "will someone need this in 6 months?" Yes is bucket 3, no is bucket 4 (`--kind unsure --six-months yes` or `no`). Never ask the owner.
 - Buckets 1 to 3 put the talk on its issue as a comment (the comment line, the owner's exact words in quotes, the outcome), write their record, then add one log line.
 
@@ -232,6 +232,7 @@ The body fills the repo's spec template, which keeps Pocock's seven headings in 
 - Testing Decisions: Pocock's three (what makes a good test, which modules, the tests already like it), and the seams the owner confirmed.
 - Tickets: empty until stage 3.
 - Done when: `- [ ] <a check on the live app>` lines.
+- Gates: the gates each PR of the change passes, as `chotu-flow`'s gates check lists them: a docs PR gets CI green and a signed review, then the owner's yes, with no decision check and no breaker round, and only the owner merges it; a code PR gets breaker rounds, with a Claude review on top (section 12). `spec.py check` refuses Gates that ask for a decision check.
 - Further Notes: any further notes about the change, or `None.`
 
 On the owner's yes, `decision-needed` comes off, Pocock's `ready-for-agent` goes on, and the stage block reads `2 Spec · ready`.
@@ -947,9 +948,10 @@ The sample ruling, re-explained:
 When anyone says **sync karo** (the owner's trigger, 1 Dec 2026), the agent that hears it (Claude, Grok, any session) files the discussion so far, with no skill named:
 
 1. The guard (above). Elsewhere, it stops there.
-2. Split the discussion into points, and sort each one (section 1) into its route: `python3 <chotu-flow's folder>/flow.py sync --root <docs repo> --area <umbrella>/<area, or none> --kind <kind> --said '"<the words>"' [--issue-json issue.json]`. `--kind research` is a point to look up first; the other kinds are section 1's.
-3. Write what the route says. Every record links its issue and its PR with numbers.
-4. Reply to whoever said it with one report line per point, in the order the points were said, each `<...>` filled in.
+2. Split the discussion into points. For each, check for a duplicate by reading (section 1): the area page, the talk's issue (body and comments) and the area's rulings (`RUL-<nn>` files). A point already recorded in other words is a duplicate too.
+3. Sort each point (section 1) into its route: `python3 <chotu-flow's folder>/flow.py sync --root <docs repo> --area <umbrella>/<area, or none> --kind <kind> --said '"<the words>"' [--issue-json issue.json] [--duplicate <where>]`. Pass `--duplicate` when step 2 found the point: the area page's path, the issue's URL (a comment's URL for one comment) or `RUL-<nn>`. `--kind research` is a point to look up first; the other kinds are section 1's.
+4. Write what the route says. Every record links its issue and its PR with numbers.
+5. Reply to whoever said it with one report line per point, in the order the points were said, each `<...>` filled in.
 
 | Route | The sort says | Written | Report line |
 |---|---|---|---|
@@ -957,7 +959,7 @@ When anyone says **sync karo** (the owner's trigger, 1 Dec 2026), the agent that
 | decision | `decision` | a ruling (section 2) or a facts entry, in the owner's exact words, in one docs PR | `decision · <issue> · <PR> · RUL-<nn>` |
 | work | `work` | a spec issue (section 3, `to-spec`), then its tickets (section 4, `to-tickets`) once the owner approves the spec | `work · <issue> · spec <the spec issue>` |
 | knowledge | `knowledge` | a comment on the talk's issue | `knowledge · <the comment's link>` |
-| chit-chat | `none` | nothing, and no log line | `chit-chat · nothing written` |
+| chit-chat | `none`, or already recorded | nothing, and no log line | `chit-chat · nothing written`, and for a duplicate `; already recorded <where>` |
 
 Every route but chit-chat also writes the log line (section 1). A talk with no issue yet gets one in the docs repo first; for research, its body is the 3-line summary.
 
@@ -974,7 +976,16 @@ then: <what follows, ending with the log line>
 report: <route> · <its links with numbers>
 ```
 
-For chit-chat, only three lines follow the duplicate check: `route: chit-chat`, `write: nothing, and no log line` and `report: chit-chat · nothing written`. A point already recorded adds `; link to it instead of copying it` to the second and `; already recorded <where>` to the third.
+For chit-chat, only three lines follow the duplicate check: `route: chit-chat`, `write: nothing, and no log line` and `report: chit-chat · nothing written`. A point already recorded makes the bucket `none (4, not for docs: already recorded)` and the duplicate check `found <where>`, and adds `; link to it instead of copying it` to the second and `; already recorded <where>` to the third. `<where>` is written one way for each place:
+
+| Found in | `--duplicate` | `<where>` |
+|---|---|---|
+| an area page | `areas/<umbrella>/<area>/README.md` | `on the area page areas/<umbrella>/<area>/README.md` |
+| an issue | its URL, or `#<n>` for an issue in the docs repo | `in [#<n>](https://github.com/<owner>/<repo>/issues/<n>)` |
+| one comment on an issue | the comment's URL | `in a comment on [#<n>](https://github.com/<owner>/<repo>/issues/<n>#issuecomment-<id>)` |
+| a ruling | `RUL-<nn>` | `in the ruling RUL-<nn> (decisions/rulings/RUL-<nn>-<slug>.md)` |
+
+A pull request, a path that is not an area page, or a ruling with no file (or two files) is refused, so no point is dropped on a wrong claim.
 
 The research summary, three lines, after the comment line in a comment, or alone as a new issue's body:
 
@@ -1062,4 +1073,16 @@ duplicate check: not found in areas/backend/generation-queue/README.md or [#41](
 route: chit-chat
 write: nothing, and no log line
 report: chit-chat · nothing written
+```
+
+Already recorded: "let's keep 3 videos at once per user on every plan", when the area page already says a user runs at most 3 jobs at the same time, whatever their plan (`[F:jobs.at_once]`, set by RUL-13). The words differ, so the sort alone finds nothing; the agent read the page first and passed `--duplicate areas/backend/generation-queue/README.md`:
+
+<!-- golden: house-rules/sync-duplicate/expected.txt -->
+```text
+guard: example-org/docs, so the chotu flow applies
+bucket: none (4, not for docs: already recorded)
+duplicate check: found on the area page areas/backend/generation-queue/README.md
+route: chit-chat
+write: nothing, and no log line; link to it instead of copying it
+report: chit-chat · nothing written; already recorded on the area page areas/backend/generation-queue/README.md
 ```

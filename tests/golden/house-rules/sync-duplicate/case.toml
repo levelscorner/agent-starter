@@ -1,0 +1,5 @@
+# "sync karo" on a point the agent found already recorded, in other words, by reading the area page:
+# nothing is written, and the reply links where it lives (passed as --duplicate).
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/docs", "--area", "backend/generation-queue", "--kind", "number", "--said", "\"let's keep 3 videos at once per user on every plan\"", "--duplicate", "areas/backend/generation-queue/README.md"]

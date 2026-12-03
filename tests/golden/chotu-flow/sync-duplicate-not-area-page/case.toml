@@ -1,0 +1,4 @@
+# A file under the area that is not its page (a research note): refused.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../house-rules/sync-duplicate/docs", "--area", "backend/generation-queue", "--kind", "number", "--said", "\"let's keep 3 videos at once per user on every plan\"", "--duplicate", "areas/backend/generation-queue/research/2026-11-29-jobs-at-once.md"]

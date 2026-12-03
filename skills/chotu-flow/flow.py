@@ -14,8 +14,9 @@ file, so the skill text is their one home.
   python3 flow.py lessons                   # every lesson in LESSONS.md has a home in a skill
   python3 flow.py guard                     # before writing anything: is this repo's origin under guard.org?
   python3 flow.py sync --root <docs repo> --area <area id, or none> --kind <kind> --said '"the words"' \
-      [--issue-json issue.json] [--six-months yes|no]
-                                            # "sync karo": the guard, log-talk's sort, then the point's route
+      [--issue-json issue.json] [--six-months yes|no] [--duplicate <where you read it>]
+                                            # "sync karo": the guard, log-talk's sort, then the point's route;
+                                            # --duplicate: already recorded in other words, so nothing is written
 """
 import argparse
 import importlib.util
@@ -633,6 +634,47 @@ def talk_issue(args, docs):
     return link, f"[#{url.rsplit('/', 1)[-1]}]({url}#issuecomment-<id>)", f"issue: {link}, the talk's issue"
 
 
+DUPLICATE_FORMS = ("{areas}/<umbrella>/<area>/README.md, the issue's URL (a comment's URL for one comment), "
+                   "#<n> for an issue in the docs repo, or RUL-<nn>")
+COMMENT_URL = re.compile(r"^(https://github\.com/[\w.-]+/[\w.-]+/issues/(\d+))#issuecomment-\d+$")
+
+
+def recorded_at(where, root, conf):
+    """Where the agent read a point already recorded in other words, as the duplicate check words it (--duplicate).
+
+    talk.py's sort finds only the same words, so a point the agent finds by reading is named here; it must be an
+    area page, an issue or a ruling, and a page or ruling must exist, so no point is dropped on a wrong claim."""
+    text, paths = where.strip(), conf["paths"]
+    if m := COMMENT_URL.match(text):
+        return f"in a comment on [#{m.group(2)}]({text})"
+    try:
+        kind, link = flowlinks.parse(text, conf["repos"]["docs"])
+    except ValueError as e:
+        if re.match(r"(#|https?://|RUL-)", text, re.I):
+            sys.exit(f"error: --duplicate: {e}")
+        kind, link = None, None
+    if kind == "issue":
+        return f"in {link}"
+    if kind == "pr":
+        sys.exit("error: --duplicate: a pull request is not where a point is recorded; "
+                 "pass the area page, the issue or the ruling it changed")
+    if kind == "ruling":
+        folder = Path(root) / paths["rulings"]
+        files = sorted(p.name for p in folder.glob(f"{link}*.md") if re.fullmatch(rf"{link}(-.+)?\.md", p.name))
+        if not files:
+            sys.exit(f"error: --duplicate: no {link} file in {paths['rulings']}; pass the ruling you read the point in")
+        if len(files) > 1:
+            sys.exit(f"error: --duplicate: {len(files)} files hold {link} in {paths['rulings']} ({', '.join(files)}); "
+                     "fix the numbers first")
+        return f"in the ruling {link} ({paths['rulings']}/{files[0]})"
+    areas = (Path(root) / paths["areas"]).resolve()
+    page = (Path(root) / text).resolve()
+    if page.name == "README.md" and page.is_file() and areas in page.parents:
+        return f"on the area page {page.relative_to(Path(root).resolve()).as_posix()}"
+    sys.exit(f"error: --duplicate: '{text}' is not an area page in the docs repo; "
+             f"pass {DUPLICATE_FORMS.format(areas=paths['areas'])}")
+
+
 def cmd_sync(args, conf):
     ok, line = flowguard.check(conf)
     print(line)
@@ -647,7 +689,11 @@ def cmd_sync(args, conf):
     paths, docs = conf["paths"], conf["repos"]["docs"]
     no_area = args.area in ("none", paths["no_home"])
     area = paths["no_home"] if args.area == "none" else args.area
-    bucket, why, found, check = talk.sort(argparse.Namespace(**{**vars(args), "area": area}), conf)
+    if args.duplicate is not None:  # found by reading, in other words: bucket 4, linked, never copied
+        where = recorded_at(args.duplicate, args.root, conf)
+        bucket, why, found, check = "none", ": already recorded", True, f"found {where}"
+    else:
+        bucket, why, found, check = talk.sort(argparse.Namespace(**{**vars(args), "area": area}), conf)
     print("\n".join(talk.sort_lines(bucket, why, check)))
     route = "chit-chat" if bucket == "none" else "research" if args.kind == "research" else bucket
     print(f"route: {route}")
@@ -689,6 +735,9 @@ def main(argv=None):
     y.add_argument("--said", required=True, help="the point's words, as said")
     y.add_argument("--issue-json", help="the talk's issue, if it has one: gh issue view N --json number,url,body,comments")
     y.add_argument("--six-months", choices=["yes", "no"], help='with --kind unsure: "will someone need this in 6 months?"')
+    y.add_argument("--duplicate", metavar="WHERE",
+                   help="you read the point already recorded, in other words: the area page's path, the issue's URL "
+                        "(a comment's URL for one comment), #<n>, or RUL-<nn>; nothing is written")
     args = ap.parse_args(argv)
     conf = flowconf.load(args.config, getattr(args, "root", None))
     return {"stage": cmd_stage, "gates": cmd_gates, "claim": cmd_claim, "release": cmd_release,

@@ -1,0 +1,7 @@
+guard: example-org/docs, so the chotu flow applies
+bucket: none (4, not for docs: already recorded)
+duplicate check: found in [#41](https://github.com/example-org/docs/issues/41)
+route: chit-chat
+write: nothing, and no log line; link to it instead of copying it
+report: chit-chat · nothing written; already recorded in [#41](https://github.com/example-org/docs/issues/41)
+exit: 0

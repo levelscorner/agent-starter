@@ -51,7 +51,7 @@ Six of Matt Pocock's skills run beside the stages (the owner's ruling, 30 Nov 20
 When anyone says **sync karo** (the owner's trigger, 1 Dec 2026), the agent that hears it (Claude, Grok, any session) files the discussion so far; nobody has to name a skill.
 
 1. Run the guard. Outside the org it stops there.
-2. Split the discussion into points. For each: `python3 <this skill's folder>/flow.py sync --root <docs repo> --area <area id, or none> --kind <kind> --said '"<the words>"' [--issue-json issue.json]`. It runs `log-talk`'s sort (house rules section 1), then prints the route, what to write and the report line. `--kind research` is a point to look up first.
+2. Split the discussion into points. For each, check for a duplicate by reading first: the area page, the talk's issue (body and comments) and the rulings (`RUL-<nn>` files) of that area. A point already recorded in other words is a duplicate too, and the script's sort finds only the same words. Then run `python3 <this skill's folder>/flow.py sync --root <docs repo> --area <area id, or none> --kind <kind> --said '"<the words>"' [--issue-json issue.json] [--duplicate <where>]`, passing `--duplicate` when you found the point already recorded: the area page's path, the issue's URL (a comment's URL for one comment) or `RUL-<nn>`. It runs `log-talk`'s sort (house rules section 1), then prints the route, what to write and the report line; with `--duplicate`, the route is chit-chat, nothing is written and the report links where it lives. `--kind research` is a point to look up first.
 3. Write what each route says. Every record links its issue and its PR with numbers.
 4. Reply with one report line per point, filled in, in the order the points were said.
 
@@ -61,7 +61,7 @@ When anyone says **sync karo** (the owner's trigger, 1 Dec 2026), the agent that
 | decision | `decision` | a ruling or facts PR in the owner's exact words (`record-decision`) | `decision · <issue> · <PR> · RUL-<nn>` |
 | work | `work` | a spec issue (`to-spec`, `area-spec`), then tickets (`to-tickets`, `area-tickets`) once the owner approves the spec | `work · <issue> · spec <the spec issue>` |
 | knowledge | `knowledge` | a comment on the talk's issue | `knowledge · <the comment's link>` |
-| chit-chat | `none` | nothing | `chit-chat · nothing written` |
+| chit-chat | `none`, or a duplicate | nothing | `chit-chat · nothing written`, and for a duplicate `; already recorded <where>` |
 
 Every route but chit-chat also writes `log-talk`'s log line. Done when each point is routed, each record is written with its links, and the reply has one report line per point. The exact text of each route: house rules section 14.
 

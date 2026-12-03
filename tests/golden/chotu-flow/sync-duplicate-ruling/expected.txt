@@ -1,0 +1,7 @@
+guard: example-org/docs, so the chotu flow applies
+bucket: none (4, not for docs: already recorded)
+duplicate check: found in the ruling RUL-13 (decisions/rulings/RUL-13-three-jobs-at-once.md)
+route: chit-chat
+write: nothing, and no log line; link to it instead of copying it
+report: chit-chat · nothing written; already recorded in the ruling RUL-13 (decisions/rulings/RUL-13-three-jobs-at-once.md)
+exit: 0
