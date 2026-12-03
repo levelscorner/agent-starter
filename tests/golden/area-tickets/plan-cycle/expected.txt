@@ -1,0 +1,3 @@
+--- stderr
+error: blocking cycle: skills -> roles -> skills
+exit: 1

@@ -1,0 +1,10 @@
+# The fixture repo's own settings: only what differs from chotu-flow/config.example.toml.
+[repos]
+docs = "example-org/docs"
+
+[paths]
+no_home = "lab/scouting"
+
+[guard]                          # the sample talk runs in example-org's own repos
+org = "example-org"
+docs = "docs"

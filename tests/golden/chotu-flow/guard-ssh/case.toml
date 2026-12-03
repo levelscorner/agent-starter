@@ -1,0 +1,4 @@
+# An example-org repo cloned over ssh: the flow applies.
+script = "chotu-flow/flow.py"
+origin = "git@github.com:example-org/example-app.git"
+args = ["guard"]

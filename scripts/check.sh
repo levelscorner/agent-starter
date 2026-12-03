@@ -30,8 +30,8 @@ done
 
 # --- Every rule reaches the sync: rules/<r>.md has a link in .rulesync/rules/ ---
 # A rule without the link is never copied to ~/.claude/rules and the other tools.
-# A rule listed here is kept out of the sync on purpose (none today).
-not_synced=""
+# A file listed here is kept out of the sync on purpose: index.md is the generated doc list, not a rule.
+not_synced="index"
 for f in rules/*.md; do
   r=$(basename "$f" .md)
   case " $not_synced " in *" $r "*) continue ;; esac
@@ -41,7 +41,9 @@ done
 # --- Skills: front matter and a credit line each ---
 for s in i-have-adhd antislop antislop-code antislop-copywriting antislop-human \
          antislop-layoutmobile antislop-ui karpathy-coding emil-design-eng break-ui find-skills \
-         agent-starter-onboard agent-starter-status web-quality; do
+         agent-starter-onboard agent-starter-status web-quality \
+         chotu-flow log-talk record-decision area-spec area-tickets \
+         build-ticket ship-fold issue-handoff docs-librarian; do
   [ -d "skills/$s" ] || fail "missing skill folder skills/$s"
 done
 for d in skills/*/; do
@@ -54,6 +56,15 @@ for d in skills/*/; do
   grep -q "| $s |" skills/CREDITS.md 2>/dev/null || fail "skills/CREDITS.md has no row for $s"
 done
 [ -f skills/CHANGES.md ] || fail "missing skills/CHANGES.md"
+
+# --- Every skill reaches the sync: skills/<s>/ has a link in .rulesync/skills/ ---
+for d in skills/*/; do
+  s=$(basename "$d")
+  [ -L ".rulesync/skills/$s" ] || fail "skills/$s has no link in .rulesync/skills/, so the sync never copies it"
+done
+
+# --- Golden tests: each flow skill's script turns a sample input into the expected output ---
+python3 -I scripts/skills_golden_test.py >/dev/null 2>&1 || fail "scripts/skills_golden_test.py fails (run it to see why)"
 
 # --- Repo template and the one prompt ---
 for f in README.md AGENTS.md CLAUDE.md STATE.md docs/architecture.md archive/README.md; do
@@ -70,6 +81,7 @@ python3 scripts/okf_index_test.py >/dev/null 2>&1 || fail "scripts/okf_index_tes
 cmp -s scripts/okf_index.py templates/repo/scripts/okf_index.py || fail "templates/repo/scripts/okf_index.py differs from scripts/okf_index.py"
 [ -f templates/repo/okf.toml ] || fail "missing templates/repo/okf.toml"
 python3 scripts/okf_index.py --root templates/repo --check >/dev/null 2>&1 || fail "templates/repo fails okf_index.py --check"
+python3 scripts/okf_index.py --check >/dev/null 2>&1 || fail "okf_index.py --check failed"
 
 # --- Dated corrections: every entry starts with a date ---
 k=knowledge/what-models-get-wrong.md
@@ -92,8 +104,16 @@ if [ "${SKIP_SYNC:-0}" != "1" ] && [ -d node_modules/rulesync ]; then
   HOME="$home" npx --no-install rulesync generate -s >/dev/null 2>&1 || fail "rulesync global generate failed"
   for p in .claude/CLAUDE.md .claude/rules/how-we-talk.md .claude/rules/how-we-write-docs.md .claude/rules/how-we-design.md .claude/skills/i-have-adhd/SKILL.md \
            .codex/AGENTS.md .agents/skills/antislop/SKILL.md .grok/AGENTS.md .grok/skills/karpathy-coding/SKILL.md \
-           .cursor/skills/find-skills/SKILL.md .hermes/skills/break-ui/SKILL.md; do
+           .cursor/skills/find-skills/SKILL.md .hermes/skills/break-ui/SKILL.md \
+           .claude/skills/chotu-flow/flow.py .agents/skills/log-talk/talk.py .grok/skills/record-decision/ruling.py \
+           .cursor/skills/area-spec/spec.py .hermes/skills/area-tickets/tickets.py .hermes/skills/chotu-flow/config.example.toml \
+           .claude/skills/build-ticket/build.py .agents/skills/ship-fold/ship.py .grok/skills/issue-handoff/handoff.py \
+           .cursor/skills/docs-librarian/librarian.py; do
     [ -e "$home/$p" ] || fail "rulesync did not write ~/$p"
+  done
+  # The flow skills' scripts run from the synced copy and find their sibling skills there.
+  for t in .claude .agents .grok .cursor .hermes; do
+    python3 -I "$home/$t/skills/chotu-flow/flow.py" lessons >/dev/null 2>&1 || fail "chotu-flow's script does not run from ~/$t/skills"
   done
   npx --no-install rulesync generate -s -c rulesync.cursor.jsonc -o "$repo" >/dev/null 2>&1 || fail "rulesync cursor generate failed"
   [ -f "$repo/.cursor/rules/how-we-talk.mdc" ] || fail "rulesync did not write .cursor/rules/how-we-talk.mdc"
@@ -122,8 +142,10 @@ done < <(own_files)
 
 # --- Nothing private or secret anywhere (public repo) ---
 LEAK='/Users/|/home/[a-z]|~/ws/|mycdb|nvapi-|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|BEGIN [A-Z ]*PRIVATE KEY|@gmail\.com'
+# check-more-secrets holds fake key shapes the handoff check must catch. They are not real keys.
 private_hits=$(grep -rIl -E "$LEAK" \
-  --exclude-dir=.git --exclude=.git --exclude-dir=node_modules --exclude-dir=.superpowers --exclude=check.sh . 2>/dev/null)
+  --exclude-dir=.git --exclude=.git --exclude-dir=node_modules --exclude-dir=.superpowers \
+  --exclude-dir=check-more-secrets --exclude=check.sh . 2>/dev/null)
 [ -z "$private_hits" ] || fail "private path or secret in: $(echo $private_hits)"
 
 # The leak pattern must catch common key shapes. Fixtures are built at run time

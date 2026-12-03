@@ -1,0 +1,3 @@
+--- stderr
+error: --time is HH:MM, from 00:00 to 23:59
+exit: 1

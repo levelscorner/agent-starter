@@ -1,0 +1,2 @@
+script = "record-decision/ruling.py"
+args = ["new", "--number", "9", "--title", "Stuck jobs fail after ten minutes", "--date", "2026-11-30", "--area", "backend/generation-queue", "--words", "a job stuck for ten minutes should fail and tell the user", "--source", "chat, planning session, 30 Nov 2026", "--link", "#41", "--link", "the planning chat"]

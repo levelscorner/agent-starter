@@ -1,0 +1,2 @@
+error: no ticket template at .github/ISSUE_TEMPLATE/ticket.md; the docs repo provides it (paths.ticket_template)
+exit: 2

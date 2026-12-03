@@ -1,0 +1,4 @@
+# A point the agent found in a ruling, said there in other words: the ruling and its file are named.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../house-rules/sync-duplicate/docs", "--area", "backend/generation-queue", "--kind", "number", "--said", "\"let's keep 3 videos at once per user on every plan\"", "--duplicate", "RUL-13"]

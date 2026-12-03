@@ -1,4 +1,6 @@
 ---
+type: Rule
+title: "How we talk"
 root: false
 targets: ["*"]
 description: "How we talk to people: answer first, short lists, labelled claims"

@@ -1,0 +1,2 @@
+script = "record-decision/ruling.py"
+args = ["next", "--root", "."]

@@ -1,0 +1,2 @@
+script = "ship-fold/ship.py"
+args = ["ready", "spec.json", "tickets.json"]

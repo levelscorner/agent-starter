@@ -1,4 +1,6 @@
 ---
+type: Rule
+title: "Security"
 root: false
 targets: ["*"]
 description: "Secrets, input checks, public versus private"

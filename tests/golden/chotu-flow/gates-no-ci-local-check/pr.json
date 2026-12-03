@@ -1,0 +1,63 @@
+{
+  "number": 16,
+  "url": "https://github.com/example-org/starter/pull/16",
+  "headRefOid": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "labels": [],
+  "files": [
+    {
+      "additions": 10,
+      "changeType": "MODIFIED",
+      "deletions": 0,
+      "path": "skills/x/x.py"
+    }
+  ],
+  "body": "Closes #9\n\nareas: how-we-build/docs-system (2, 6)\n",
+  "comments": [
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Breaker: Claude Code · round 1 · head a1b2c3d · skills: security-review\n\n**Broke:** nothing at S3 or above\n**Severity:** none\n",
+      "createdAt": "2026-11-28T10:30:00Z",
+      "id": "IC_x",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/example-org/docs/pull/39#issuecomment-1",
+      "viewerDidAuthor": true
+    },
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Proof run: sandbox · head a1b2c3d · pass\n\nThe repo's own check passed in the sandbox.\n",
+      "createdAt": "2026-11-28T10:30:00Z",
+      "id": "IC_x",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/example-org/docs/pull/39#issuecomment-1",
+      "viewerDidAuthor": true
+    },
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Reviewer: Claude Code (review) · head a1b2c3d4e5f60718293a4b5c6d7e8f9012345678\n\n## Standards\n\n- none: the change follows the repo's written rules.\n\n## Spec\n\n- none: the PR does what the ticket asks, and nothing more.\n\n**Summary:** Standards 0 findings. Spec 0 findings.\n**Decision:** approve\n",
+      "createdAt": "2026-11-28T10:30:00Z",
+      "id": "IC_x",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/example-org/docs/pull/39#issuecomment-1",
+      "viewerDidAuthor": true
+    }
+  ],
+  "statusCheckRollup": []
+}

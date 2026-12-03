@@ -1,0 +1,20 @@
+{
+  "number": 36,
+  "title": "The flow as skills, part 1",
+  "state": "OPEN",
+  "body": "> **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 8 h\n\n## Parent\n\n#27\n\n## What to build\n\nThe flow as skills.\n\n## Acceptance criteria\n\n- [ ] five skills\n",
+  "labels": [
+    {
+      "color": "C2E0C6",
+      "description": "",
+      "id": "LA_x",
+      "name": "ready-for-agent"
+    },
+    {
+      "color": "C2E0C6",
+      "description": "",
+      "id": "LA_x",
+      "name": "area:docs-system"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+script = "record-decision/ruling.py"
+args = ["replace", "--root", "../../fixture-docs", "--number", "2", "--by", "RUL-08, 28 Nov 2026"]

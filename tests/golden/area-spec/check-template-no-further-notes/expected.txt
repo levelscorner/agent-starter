@@ -1,0 +1,3 @@
+- spec template: no '## Further Notes', a heading of Pocock's to-spec; keep all seven, in his order
+1 problem
+exit: 1

@@ -1,4 +1,6 @@
 ---
+type: Rule
+title: "How we plan a feature"
 root: false
 targets: ["*"]
 description: "Every new feature gets the six documents and one checklist, before code"
@@ -72,7 +74,7 @@ Keep the research in the feature's plan folder so the next session can read it. 
 
 ## 4. Keep them true
 
-- A PR that changes behaviour names the documents it changes in its `invalidates:` line, and updates them in the same PR.
+- A PR that changes behaviour names the area sections it changes in its `areas:` line, and updates them in the same PR.
 - When the feature ships, mark the folder shipped. Do not leave a plan that says "to do" for work that is done.
 
 ## 5. Names

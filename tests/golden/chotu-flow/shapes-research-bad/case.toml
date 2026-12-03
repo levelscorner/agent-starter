@@ -1,0 +1,2 @@
+script = "chotu-flow/shapes.py"
+args = ["check", "research", "stuck-job-timeout.md"]

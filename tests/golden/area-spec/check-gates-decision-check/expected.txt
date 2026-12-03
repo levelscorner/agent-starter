@@ -1,0 +1,3 @@
+- ## Gates: no PR gets a decision check; a docs PR gets CI and a signed review, then the owner's yes
+1 problem
+exit: 1

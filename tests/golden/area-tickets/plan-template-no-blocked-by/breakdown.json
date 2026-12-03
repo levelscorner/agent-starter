@@ -1,0 +1,19 @@
+{
+  "repo": "example-org/app",
+  "parent": "https://github.com/example-org/docs/issues/42",
+  "area": "backend/generation-queue",
+  "area_name": "Backend › Generation queue",
+  "tickets": [
+    {
+      "key": "stuck-jobs",
+      "title": "Stuck jobs fail and tell the user",
+      "type": "AFK",
+      "estimate": "3 h",
+      "dod": ["T"],
+      "touches": ["app/queue/"],
+      "what": "The queue fails a job with no progress for ten minutes and shows the user why.",
+      "criteria": ["a test job that never finishes fails at ten minutes", "the user sees the message on the live app"],
+      "blocked_by": []
+    }
+  ]
+}

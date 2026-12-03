@@ -1,4 +1,6 @@
 ---
+type: Rule
+title: "How we design"
 root: false
 targets: ["*"]
 description: "How we design UI: the laws every screen follows, and how to check them"

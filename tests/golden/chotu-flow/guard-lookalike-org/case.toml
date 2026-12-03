@@ -1,0 +1,4 @@
+# An org whose name only starts with example-org is another org.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org-labs/example-app.git"
+args = ["guard"]

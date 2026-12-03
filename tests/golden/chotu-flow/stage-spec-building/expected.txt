@@ -1,0 +1,10 @@
+issue: #27 Spec: one docs system
+stage: 4 Build
+status: in progress
+kind: spec
+working now: none
+waits on: nobody
+next: stage 4 Build, after the claim check (flow.py claim)
+skill: build-ticket
+gate: the gates check prints ALLOW; the owner merges
+exit: 0

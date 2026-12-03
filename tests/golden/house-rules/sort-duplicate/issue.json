@@ -1,0 +1,12 @@
+{
+  "number": 41,
+  "url": "https://github.com/example-org/docs/issues/41",
+  "title": "Stuck jobs",
+  "body": "> **Stage:** 1 Decide · waiting on the owner · **Working now:** none · **Area:** Backend › Generation queue\n\nA job that stops moving spins with no end, and the user is never told.",
+  "comments": [
+    {"url": "https://github.com/example-org/docs/issues/41#issuecomment-101",
+     "body": "Claude Code (sample) · stage 0 · talk\n\n- 29 Nov 2026, call: the owner asked how often jobs get stuck."},
+    {"url": "https://github.com/example-org/docs/issues/41#issuecomment-102",
+     "body": "Claude Code (sample) · stage 0 · talk\n\n- 30 Nov 2026 09:30, chat, planning session: the owner said \"a job stuck for ten minutes should fail and tell the user\"."}
+  ]
+}

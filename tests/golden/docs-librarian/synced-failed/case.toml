@@ -1,0 +1,2 @@
+script = "docs-librarian/librarian.py"
+args = ["synced", "runs.json", "--merge", "feedc0de"]

@@ -1,0 +1,2 @@
+script = "record-decision/ruling.py"
+args = ["new", "--number", "5", "--title", "ends with slash\\", "--date", "2026-12-03", "--area", "a/b", "--words", "w", "--source", "s", "--link", "https://github.com/o/r/issues/1"]

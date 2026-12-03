@@ -1,0 +1,2 @@
+script = "ship-fold/ship.py"
+args = ["resolution", "--agent", "Claude Code (sample)", "--stage", "5", "--answer", "done", "--link", "the area page"]

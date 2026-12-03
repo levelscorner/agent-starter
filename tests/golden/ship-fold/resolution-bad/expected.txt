@@ -1,0 +1,3 @@
+--- stderr
+error: a resolution is the answer in 3 to 5 lines (--answer, once per line), not 1; --link: 'the area page' is not a link with a number; use an issue or PR URL, #<n> for an issue in the docs repo, or RUL-<n>
+exit: 1

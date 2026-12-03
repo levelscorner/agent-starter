@@ -1,4 +1,6 @@
 ---
+type: Rule
+title: "How we write docs"
 root: false
 targets: ["*"]
 description: "Every doc gets an agent header and an index line (OKF v0.2); every plan gets an HTML page"
@@ -61,4 +63,14 @@ status: stable
 - Each line has a time, a source, a kind (decision, question, task, fact), a project and one sentence of text.
 - Weekly: a digest accounts for every note from the week. Each one is rolled in or carried forward with a reason. The no-loss check fails if one is missing or counted twice.
 - Monthly: a review compares active decisions with newer notes and flags contradictions. The owner settles them. A new decision supersedes the old one; the old one is marked `deprecated`, never deleted.
-- Agents add notes and draft digests. Only the owner's approved digest changes `STATE.md` or an ADR.
+- Agents add notes and draft digests. Of the inbox notes, only the owner's approved digest changes `STATE.md` or an ADR. A repo's sync after a docs merge may still add its one timeline line per merge to `STATE.md`, through the sync PR the owner merges.
+- The sync opens a PR and never pushes to the main branch. It opens that PR with a token that starts workflows (the repo's `DOCS_SYNC_TOKEN` secret, which the owner adds), never the workflow's built-in `GITHUB_TOKEN`, so the required checks run on it. Without the secret the job stops with a clear message and changes nothing (owner rule, 1 Dec 2026).
+
+## 6. Area first
+
+In a repo with an `areas/` map (one living page per topic):
+
+- Sort a talk first. A talk goes to its GitHub issue (the body is the summary, the comments are the history) and is sorted into one of four buckets: a decision or a number, work to do, lasting knowledge, or not for docs. Not for docs writes nothing. The steps are in the chotu-flow skill's house rules, section 1.
+- A decision or a shipped change updates that topic's area page and adds one changelog line. Edit the area page, never a new dated file.
+- A topic with no area yet goes to the map's scouting area until it has one. A new umbrella needs the owner's yes.
+- Every PR names the area sections it changes as `areas: <umbrella>/<area> (<sections>)`, or writes `areas: none` after checking.

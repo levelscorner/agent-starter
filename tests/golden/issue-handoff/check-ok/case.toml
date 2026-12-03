@@ -1,0 +1,2 @@
+script = "issue-handoff/handoff.py"
+args = ["check", "comment.md"]

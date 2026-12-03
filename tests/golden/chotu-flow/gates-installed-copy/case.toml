@@ -1,0 +1,3 @@
+script = "chotu-flow/flow.py"
+outside = true
+args = ["gates", "pr.json", "--owner-yes", "merge it, 3 Dec 2026"]

@@ -1,0 +1,4 @@
+issue: example-org/docs#36 a ticket
+- claimed by Claude Code (ticket9) reviewer since 2026-11-28 20:15 IST. Leave it and its files alone until it says done. To take it over, ask on the issue and through the owner; only the owner's yes, quoted in the takeover comment, frees it
+BLOCK: 1 problem
+exit: 1

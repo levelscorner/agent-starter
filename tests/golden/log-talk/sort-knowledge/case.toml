@@ -1,0 +1,2 @@
+script = "log-talk/talk.py"
+args = ["sort", "--root", "../../fixture-docs", "--area", "backend/generation-queue", "--issue-json", "issue.json", "--kind", "trade-off", "--said", "\"we check every minute because the queue sends no events\""]

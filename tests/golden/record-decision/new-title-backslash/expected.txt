@@ -1,0 +1,33 @@
+file: decisions/rulings/RUL-05-ends-with-slash.md
+---
+type: Ruling
+title: "RUL-05: ends with slash\\"
+description: "ends with slash\\."
+number: 5
+date: 2026-12-03
+status: stands
+area: a/b
+replaces: "none"
+source: "s"
+confirmed: false
+---
+# RUL-05: ends with slash\
+
+**Status:** stands. **Date:** 2026-12-03. **Area:** a/b.
+
+## The owner's words
+
+- "w"
+
+## Links
+
+- [#1](https://github.com/o/r/issues/1)
+
+## Replaces
+
+none
+
+## Confirmation
+
+Waiting for the owner to confirm these words on the decision's issue.
+exit: 0

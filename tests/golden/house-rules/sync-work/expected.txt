@@ -1,0 +1,9 @@
+guard: example-org/docs, so the chotu flow applies
+bucket: work (2, work to do)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+route: work
+issue: [#41](https://github.com/example-org/docs/issues/41), the talk's issue
+write: a spec issue made from the issue (house rules section 3), with to-spec or area-spec
+then: tickets (house rules section 4), with to-tickets or area-tickets, once the owner approves the spec; then the log line with --area backend/generation-queue --bucket work
+report: work · [#41](https://github.com/example-org/docs/issues/41) · spec [#<spec>](https://github.com/<owner>/<repo>/issues/<spec>)
+exit: 0

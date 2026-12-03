@@ -1,0 +1,2 @@
+script = "chotu-flow/flow.py"
+args = ["claim", "a.json", "b.json", "--agent", "Me (x)", "--now", "2026-12-03 11:00 IST"]

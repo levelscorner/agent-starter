@@ -1,0 +1,4 @@
+guard: example-org/docs, so the chotu flow applies
+--- stderr
+error: --duplicate: no RUL-99 file in decisions/rulings; pass the ruling you read the point in
+exit: 1

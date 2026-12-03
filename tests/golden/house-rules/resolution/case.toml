@@ -1,0 +1,2 @@
+script = "ship-fold/ship.py"
+args = ["resolution", "--agent", "Claude Code (sample)", "--stage", "5", "--answer", "A job with no progress for ten minutes fails.", "--answer", "The user sees a message saying the job timed out.", "--answer", "The area page says so in sections 1 and 2.", "--link", "https://github.com/example-org/docs/pull/44", "--link", "RUL-08"]

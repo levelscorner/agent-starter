@@ -1,0 +1,2 @@
+script = "chotu-flow/flow.py"
+args = ["gates", "pr.json"]

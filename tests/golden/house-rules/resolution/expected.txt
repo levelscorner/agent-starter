@@ -1,0 +1,8 @@
+Claude Code (sample) · stage 5 · resolved
+
+- A job with no progress for ten minutes fails.
+- The user sees a message saying the job timed out.
+- The area page says so in sections 1 and 2.
+
+**Links:** [PR #44](https://github.com/example-org/docs/pull/44), RUL-08
+exit: 0

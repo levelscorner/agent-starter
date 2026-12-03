@@ -1,0 +1,10 @@
+pr: #66 code, head a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+- breaker rounds: present (round 2 findings are still open; the owner decides)
+- Claude review: present (Claude Code (review), head a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, approve)
+- proof run: present (sandbox, head a1b2c3d, pass)
+- areas line: present (areas: backend/generation-queue (3. Flow, 7. Run it))
+- breaker label: MISSING (label breaker:found is still on the PR)
+- CI: present (2 checks passed)
+- owner's yes: present (not asked for on a code PR, as gates.owner_yes = false; the owner still merges)
+BLOCK: 1 gate missing
+exit: 1

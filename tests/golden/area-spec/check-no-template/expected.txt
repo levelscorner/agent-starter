@@ -1,0 +1,2 @@
+error: no spec template at .github/ISSUE_TEMPLATE/spec.md; the docs repo provides it (paths.spec_template)
+exit: 2

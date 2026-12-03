@@ -1,0 +1,7 @@
+{
+  "number": 42,
+  "title": "Fix a typo",
+  "state": "OPEN",
+  "body": "The word 'recieve' on the plans page.\n",
+  "labels": []
+}

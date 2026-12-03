@@ -1,0 +1,3 @@
+- stage block: no '**Working now:**' field (a name since a date, or none)
+1 problem
+exit: 1

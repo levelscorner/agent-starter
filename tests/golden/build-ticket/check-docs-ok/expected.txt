@@ -1,0 +1,2 @@
+ok: 3 of 3 definition-of-done lines answered
+exit: 0

@@ -1,0 +1,2 @@
+script = "log-talk/talk.py"
+args = ["header", "--date", "2026-11-29"]

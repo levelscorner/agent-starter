@@ -1,0 +1,4 @@
+--- stderr
+usage: ship.py ready [-h] spec tickets
+ship.py ready: error: the following arguments are required: tickets
+exit: 2

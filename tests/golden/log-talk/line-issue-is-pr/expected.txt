@@ -1,0 +1,3 @@
+--- stderr
+error: --issue: a log line links the issue where its talk lives, not a pull request
+exit: 1

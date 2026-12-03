@@ -1,0 +1,4 @@
+next: RUL-08 (4 ruling files in decisions/rulings); file: RUL-08-<slug>.md
+duplicate: RUL-02 is used by RUL-02-retries-twice.md, RUL-02-two-plans-a-month.md; give one of them a new number in this PR
+misnamed: RUL-7.md; ruling files are RUL-NN-<slug>.md
+exit: 1

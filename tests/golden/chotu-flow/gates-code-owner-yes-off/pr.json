@@ -1,0 +1,118 @@
+{
+  "number": 66,
+  "url": "https://github.com/example-org/engine/pull/66",
+  "headRefOid": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "labels": [
+    {
+      "color": "C2E0C6",
+      "description": "",
+      "id": "LA_x",
+      "name": "ready-to-break"
+    },
+    {
+      "color": "C2E0C6",
+      "description": "",
+      "id": "LA_x",
+      "name": "breaker:found"
+    }
+  ],
+  "files": [
+    {
+      "additions": 120,
+      "changeType": "MODIFIED",
+      "deletions": 0,
+      "path": "internal/retry/timer.go"
+    },
+    {
+      "additions": 300,
+      "changeType": "MODIFIED",
+      "deletions": 0,
+      "path": "internal/retry/timer_test.go"
+    }
+  ],
+  "body": "Fix the retry timer.\n\nareas: backend/generation-queue (3. Flow, 7. Run it)\n",
+  "comments": [
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Breaker: Bot A · round 1 · head feedc0d · skills: security-review\n\n**Broke:** S2 a retry fires twice\n**Severity:** S2 major\n",
+      "createdAt": "2026-11-28T10:30:00Z",
+      "id": "IC_x",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/example-org/docs/pull/39#issuecomment-1",
+      "viewerDidAuthor": true
+    },
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Breaker: Claude Code · round 2 · head feedc0d · skills: security-review, golang-testing\n\n**Broke:** S3 an edge case\n**Severity:** S3 minor\n",
+      "createdAt": "2026-11-28T10:30:00Z",
+      "id": "IC_x",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/example-org/docs/pull/39#issuecomment-1",
+      "viewerDidAuthor": true
+    },
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Proof run: sandbox · head a1b2c3d · pass\n\n`make check` and the end-to-end run passed in the sandbox.\n",
+      "createdAt": "2026-11-28T10:30:00Z",
+      "id": "IC_x",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/example-org/docs/pull/39#issuecomment-1",
+      "viewerDidAuthor": true
+    },
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Reviewer: Claude Code (review) · head a1b2c3d4e5f60718293a4b5c6d7e8f9012345678\n\n## Standards\n\n- none: the change follows the repo's written rules.\n\n## Spec\n\n- none: the PR does what the ticket asks, and nothing more.\n\n**Summary:** Standards 0 findings. Spec 0 findings.\n**Decision:** approve\n",
+      "createdAt": "2026-11-28T10:30:00Z",
+      "id": "IC_x",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/example-org/docs/pull/39#issuecomment-1",
+      "viewerDidAuthor": true
+    }
+  ],
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T10:24:06Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/example-org/docs/actions/runs/1",
+      "name": "make check",
+      "startedAt": "2026-11-28T10:23:57Z",
+      "status": "COMPLETED",
+      "workflowName": "Docs index"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T10:24:06Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/example-org/docs/actions/runs/1",
+      "name": "lint",
+      "startedAt": "2026-11-28T10:23:57Z",
+      "status": "COMPLETED",
+      "workflowName": "Docs index"
+    }
+  ]
+}

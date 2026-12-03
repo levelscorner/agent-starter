@@ -1,0 +1,4 @@
+issue: #42 Fix a typo
+stage: none (the body has no stage block)
+next: add the stage block as the body's first line (see chotu-flow), choosing the stage with the size table
+exit: 1

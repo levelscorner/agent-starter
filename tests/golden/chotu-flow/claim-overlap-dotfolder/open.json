@@ -1,0 +1,47 @@
+[
+  {
+    "number": 36,
+    "title": "The flow as skills",
+    "state": "OPEN",
+    "url": "https://github.com/example-org/docs/issues/36",
+    "body": "> **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 3 h · **Touches:** `skills/`, `scripts/check.sh`, the issue templates\n\n## Parent\n\n#27\n",
+    "labels": [
+      {
+        "color": "C2E0C6",
+        "description": "",
+        "id": "LA_x",
+        "name": "ready-for-agent"
+      }
+    ]
+  },
+  {
+    "number": 34,
+    "title": "Issue templates",
+    "state": "OPEN",
+    "url": "https://github.com/example-org/docs/issues/34",
+    "body": "> **Stage:** 3 Tickets · ready · **Working now:** Agent B (bot) since 2026-11-28 18:00 UTC · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 3 h · **Touches:** `.github/ISSUE_TEMPLATE/`, `areas/how-we-build/`\n\n## Parent\n\n#27\n",
+    "labels": [
+      {
+        "color": "C2E0C6",
+        "description": "",
+        "id": "LA_x",
+        "name": "ready-for-agent"
+      }
+    ]
+  },
+  {
+    "number": 35,
+    "title": "Role rules, not claimed yet",
+    "state": "OPEN",
+    "url": "https://github.com/example-org/docs/issues/35",
+    "body": "> **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 3 h · **Touches:** `skills/chotu-flow/SKILL.md`\n\n## Parent\n\n#27\n",
+    "labels": [
+      {
+        "color": "C2E0C6",
+        "description": "",
+        "id": "LA_x",
+        "name": "ready-for-agent"
+      }
+    ]
+  }
+]

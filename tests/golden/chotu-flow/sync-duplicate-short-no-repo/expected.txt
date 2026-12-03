@@ -1,0 +1,4 @@
+guard: example-org/docs, so the chotu flow applies
+--- stderr
+error: --duplicate: '#41' needs repos.docs set in docs/agents/flow.toml; pass the full issue URL instead
+exit: 1

@@ -1,0 +1,2 @@
+script = "log-talk/talk.py"
+args = ["line", "--time", "10:10", "--who", "owner", "--source", "call", "--area", "backend/generation-queue", "--bucket", "knowledge", "--issue", "#41"]

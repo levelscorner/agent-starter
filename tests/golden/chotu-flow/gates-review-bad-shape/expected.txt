@@ -1,0 +1,6 @@
+pr: #39 docs-only, head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- signed review: MISSING (no "Reviewer: <bot> · head <sha>" comment)
+- CI: present (1 check passed)
+- owner's yes: present ("merge it, 3 Dec 2026")
+BLOCK: 1 gate missing
+exit: 1

@@ -1,0 +1,2 @@
+script = "build-ticket/build.py"
+args = ["--config", "flow.toml", "check", "body.md"]

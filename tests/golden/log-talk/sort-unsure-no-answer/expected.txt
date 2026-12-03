@@ -1,0 +1,3 @@
+--- stderr
+error: --kind unsure: ask yourself one line, "will someone need this in 6 months?", and pass --six-months yes or no; never ask the owner
+exit: 1

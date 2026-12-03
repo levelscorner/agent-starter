@@ -1,0 +1,2 @@
+script = "log-talk/talk.py"
+args = ["line", "--time", "99:99", "--who", "owner", "--source", "chat", "--area", "money/plans-and-prices", "--bucket", "work", "--issue", "https://github.com/example-org/docs/issues/12"]
