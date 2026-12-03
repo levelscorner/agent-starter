@@ -1,0 +1,4 @@
+- 14:05 · owner · chat, planning session · area: money/plans-and-prices
+  - said: "the starter plan needs more credits"
+  - outcome: decision needed: credits on the starter plan
+exit: 0

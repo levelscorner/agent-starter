@@ -1,0 +1,50 @@
+# Settings for the chotu-flow skills (chotu-flow, log-talk, record-decision, area-spec, area-tickets).
+#
+# Copy this file to docs/agents/flow.toml in the docs repo (the repo that holds the area pages)
+# and replace the placeholders. The scripts read that copy; any key it leaves out falls back
+# to the value in this file. Keep private details (repo names, logins) in the copy, never here.
+
+[repos]
+docs = "OWNER/docs-repo"        # decisions, area pages, docs-only specs and tickets
+code = ["OWNER/app-repo"]       # code work: its specs and tickets live in the code repo
+
+[paths]                          # relative to the docs repo root
+areas = "areas"                  # areas/<umbrella>/<area>/README.md; front matter has area:, title: and aliases:
+log = "log"                      # log/<YYYY-MM-DD>.md, one file a day
+rulings = "decisions/rulings"    # RUL-NN-<slug>.md, one ruling a file, front matter with number:, status:, replaces:
+facts = "facts.toml"             # decided numbers, one home each; TOML because Python reads it with no extra package
+spec_template = ".github/ISSUE_TEMPLATE/spec.md"      # the one spec template; skills read it, never copy it
+ticket_template = ".github/ISSUE_TEMPLATE/ticket.md"  # the one ticket template
+no_home = "lab/scouting"         # area for a talk with no home yet; the weekly sweep places it
+state = "STATE.md"               # one line per merge, written after the merge
+
+[owner]
+channel = "the owner"              # where every owner question, merge-yes request and status report goes,
+                                 # for example "the coordinator session"; its relayed answers count as the owner's
+logins = ["shared-bot-login"]    # GitHub logins whose comments count as a review, a breaker round or a proof run.
+                                 # Replace this placeholder in the base branch's copy. Any other login is ignored.
+
+[labels]
+ready = "ready-for-agent"
+waiting_on_owner = "decision-needed"
+area_prefix = "area:"
+docs_only = "docs-only"
+breaker_clean = "breaker:clean"
+breaker_found = "breaker:found"  # still on the PR means a breaker finding is open; gates block
+
+[commands]                       # the docs repo's own checks; run these, not a test runner a router suggests
+check = ["python3 scripts/okf_index.py --check"]
+
+[gates]
+ci_required = true               # a PR with no CI checks is blocked, unless --local-check names the repo's own check
+owner_yes = true                 # false: a code PR's gates pass without a quoted yes; a docs PR always needs one,
+                                 # since only the owner merges a docs PR, after his yes. The owner merges every PR.
+owner_yes_paths = ["docs/agents/flow.toml"]  # files whose change always needs the owner's yes, such as the merge rules
+break_rounds_max = 2             # code PRs: at most this many breaker rounds, then the owner decides if findings are open
+merge_flags = "--squash"         # how the owner's merge command is printed: only --squash, --merge or --rebase
+ci_checks = []                   # check names that must be green; empty means any green check counts
+# A PR is docs-only when every file is a text doc (docs_files) or an image (image_files) inside image_dirs,
+# and none is under .github/, scripts/ or tools/. An image_dirs entry of "" means anywhere (a docs repo).
+docs_files = [".md", ".mdx"]
+image_files = [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"]
+image_dirs = ["docs/"]

@@ -42,6 +42,7 @@ Agents start at [index.md](index.md): every doc here with one line each, written
 | `knowledge/` | Dated corrections agents keep getting wrong | When the topic comes up |
 | `.rulesync/` | The sync tool's config | When you run the sync |
 | `scripts/check.sh` | Checks this repo is complete and has nothing private in it | Before every commit |
+| `scripts/skills_golden_test.py` | Runs each flow skill's golden tests in `tests/golden/`: a sample input in, the exact expected output out. Offline, standard library only | When a skill or its script changes (`check.sh` runs it) |
 | `scripts/okf_index.py` | Writes and checks each docs folder's `index.md` (Google's OKF v0.2), so agents can find every doc | After adding or changing a doc |
 
 ## Sync your tools

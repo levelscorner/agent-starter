@@ -1,0 +1,3 @@
+size: small (asked tiny, but it touches money; these are never tiny)
+path: issue, PR, merge, one changelog line
+exit: 0

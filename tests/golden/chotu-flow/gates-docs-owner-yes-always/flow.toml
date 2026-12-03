@@ -1,0 +1,3 @@
+[gates]
+owner_yes = false
+owner_yes_paths = ["engineering/merge-rules.md"]

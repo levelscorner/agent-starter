@@ -1,0 +1,4 @@
+[gates]
+docs_files = [".md", ".py"]
+ci_required = false
+merge_flags = "--squash; echo INJECTED"

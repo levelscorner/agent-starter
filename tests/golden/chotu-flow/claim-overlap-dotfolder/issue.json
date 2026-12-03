@@ -1,0 +1,15 @@
+{
+  "number": 39,
+  "title": "CI change",
+  "state": "OPEN",
+  "url": "https://github.com/example-org/docs/issues/39",
+  "body": "> **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** How we build › Docs system · **Type:** AFK · **Estimate:** 3 h · **Touches:** `.github/`\n\n## Parent\n\n#27\n",
+  "labels": [
+    {
+      "color": "C2E0C6",
+      "description": "",
+      "id": "LA_x",
+      "name": "ready-for-agent"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "number": 43,
+  "title": "a ticket",
+  "state": "OPEN",
+  "url": "https://github.com/example-org/docs/issues/43",
+  "body": "> **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** How we build › Docs system · **Touches:** `skills/[ab]/x.py`\n\n## Parent\n\n#27\n",
+  "labels": []
+}

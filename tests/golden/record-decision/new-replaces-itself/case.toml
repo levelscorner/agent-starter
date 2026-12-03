@@ -1,0 +1,2 @@
+script = "record-decision/ruling.py"
+args = ["new", "--number", "8", "--title", "x", "--date", "28 Nov", "--area", "money", "--words", "x", "--source", "chat", "--replaces", "RUL-08"]

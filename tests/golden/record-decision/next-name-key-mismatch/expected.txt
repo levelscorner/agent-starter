@@ -1,0 +1,3 @@
+next: RUL-10 (1 ruling files in decisions/rulings); file: RUL-10-<slug>.md
+mismatch: RUL-05-a.md is RUL-05 in its file name and number: 9
+exit: 1

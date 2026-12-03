@@ -1,0 +1,3 @@
+--- stderr
+error: --source cannot contain a newline or a control character
+exit: 1

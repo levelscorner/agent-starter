@@ -1,0 +1,2 @@
+script = "chotu-flow/flow.py"
+args = ["--config", "flow.toml", "gates", "pr.json", "--owner-yes", "go ahead and merge, 28 Nov 2026"]

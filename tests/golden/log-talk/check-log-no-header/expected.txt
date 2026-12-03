@@ -1,0 +1,3 @@
+line 1: no agent header; start the file with: talk.py header --date 2026-11-29
+problems: 1; good entries: 1, in 2026-11-29.md
+exit: 1

@@ -1,0 +1,9 @@
+pr: #66 code, head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- breaker rounds: present (round 2 findings are still open; the owner decides)
+- Claude review: present (Claude Code (s), as reviewer)
+- proof run: present (sandbox, head aaaaaaa, pass)
+- areas line: present (areas: none)
+- CI: present (1 check passed)
+- owner's yes: present ("merge it, 3 Dec 2026")
+OWNER DECISION: round 2 findings are still open; the owner decides
+exit: 1

@@ -1,0 +1,70 @@
+{
+  "repo": "example-org/docs",
+  "parent": 27,
+  "area": "how-we-build/docs-system",
+  "area_name": "How we build › Docs system",
+  "tickets": [
+    {
+      "key": "skills",
+      "title": "The flow as skills, part 1",
+      "type": "AFK",
+      "estimate": "8 h",
+      "dod": [
+        "A2",
+        "T",
+        "R"
+      ],
+      "touches": [
+        "skills/",
+        "scripts/check.sh"
+      ],
+      "what": "Five house skills, each with a golden test.",
+      "criteria": [
+        "five skills in skills/",
+        "each golden test passes"
+      ],
+      "blocked_by": [
+        "templates",
+        "roles"
+      ]
+    },
+    {
+      "key": "templates",
+      "title": "Issues carry the work: templates",
+      "type": "AFK",
+      "estimate": "7 h",
+      "kind": "docs",
+      "dod": [
+        "R"
+      ],
+      "touches": [
+        ".github/ISSUE_TEMPLATE/"
+      ],
+      "what": "Issue templates with the stage block.",
+      "criteria": [
+        "a spec template with the nine sections"
+      ],
+      "blocked_by": [
+        "https://github.com/example-org/docs/pull/25"
+      ]
+    },
+    {
+      "key": "roles",
+      "title": "Who does what: claim rules",
+      "type": "HITL",
+      "estimate": "1 h",
+      "kind": "docs",
+      "dod": [
+        "R"
+      ],
+      "touches": [
+        "areas/how-we-build/agents-and-roles/"
+      ],
+      "what": "The claim and lock rules, written once.",
+      "criteria": [
+        "the owner confirms the rules"
+      ],
+      "blocked_by": []
+    }
+  ]
+}

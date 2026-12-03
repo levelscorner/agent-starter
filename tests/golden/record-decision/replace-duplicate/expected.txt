@@ -1,0 +1,3 @@
+--- stderr
+error: RUL-02 matches 2 files; fix the numbering first (ruling.py next)
+exit: 1

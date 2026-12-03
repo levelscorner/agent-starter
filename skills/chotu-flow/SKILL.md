@@ -1,0 +1,123 @@
+---
+name: chotu-flow
+description: Entry point of the talk-to-ship flow for a repo that keeps one area page per topic. Use to find which stage an issue is in and which skill runs next, to pick a change's path by size, or before merging any pull request (gates check).
+---
+
+# chotu-flow
+
+A change travels through GitHub issues, the **cache**, and is written into its area page, the **disk**, twice: when it is decided and when it ships. Area pages say what is true now; issues say what is changing. This skill is the map; each stage has its own skill.
+
+**Setup.** The docs repo provides `docs/agents/flow.toml`, a copy of [config.example.toml](config.example.toml) with the repo's own names. Every script takes `--config <path>`. `flow.py` with no `--config` reads `docs/agents/flow.toml` from the base branch, the branch the pull request merges into, and never from the checkout the pull request can edit. A script given `--root` reads `<root>/docs/agents/flow.toml`. Anything left out falls back to the example. Scripts need Python 3.11 or newer and nothing else.
+
+**Wraps:** no single Matt Pocock skill; it routes between his (`to-spec`, `to-tickets`, `implement`, `wayfinder`, `triage`) and the house skills. **Where ours differs:**
+
+- His set moves on when a person types the next command; here the issue's top line says the stage, and `flow.py stage` names the next skill.
+- It adds what his set leaves out: the claim and its lock, the gates check before a merge, and the rule that money, safety and personal data are never Tiny.
+
+## The stages
+
+| Stage | Skill | Writes | Gate to the next stage |
+|---|---|---|---|
+| 0 Talk | `log-talk` | 3 lines in the day's log, with the source and the area | the owner rules, or the talk ends with no decision |
+| 1 Decide | `record-decision` | the ruling with `replaces:`, decided numbers, the area's "Decided, not live" line, one docs PR | CI green and a signed review approves at this head, then the owner's yes; the owner merges the docs PR (no decision check) |
+| 2 Spec | `area-spec` | one spec issue, the nine area headings written as today → after | the owner approves the spec |
+| 3 Tickets | `area-tickets` | sub-issues with native blocking links and the `area:` label | the owner approves the breakdown, a second yes; each ticket is ready for an agent |
+| 4 Build | `build-ticket` | code PR with an `areas:` line, docs twin PR, the definition-of-done answers | the gates check prints ALLOW; the owner merges |
+| 5 Ship | `ship-fold` | deployed; the spec's "Done when" checks pass on the live app; the change folded into the area page; spec and tickets closed | no closed spec still listed in the area's section 9 |
+| 6 After | `retro` | a bug names the definition-of-done line that should have caught it, or adds one | none |
+
+A skill that is not installed yet: do its row by hand, from this table and the rules below.
+
+## Which stage am I in
+
+1. Read the issue body, not its comments: `gh issue view <n> --json number,title,body,labels,state,url > issue.json`. The body's top block is the summary; comments are the history.
+2. Run `python3 <this skill's folder>/flow.py stage issue.json`. It prints the stage, its status, who it waits on, the next skill and that stage's gate.
+3. Done when you have claimed the job (below) and are running the printed skill, or you have sent the issue link to whoever it waits on (for the owner, `owner.channel`).
+
+The **stage block** is the first line of every flow issue body. Whoever changes the state rewrites it:
+
+```
+> **Stage:** 3 Tickets · ready · **Working now:** none · **Area:** Umbrella › Area · **Type:** AFK · **Estimate:** 8 h · **Touches:** `scripts/check.sh`, `skills/`
+```
+
+The `**Working now:**` field says who holds the job, or `none`; `**Touches:**` lists its paths. Status, the words after the stage name: `ready` (this stage's gate passed), `waiting on the owner`, `blocked`, `draft ready` (local work done, waiting on its gates); none, `draft started` or anything else means work in progress. The `labels.waiting_on_owner` label means waiting on the owner, whatever the status says.
+
+## Size: which path
+
+| Size | Example | Path |
+|---|---|---|
+| Tiny | a typo, a broken link | PR only, with `areas: none` |
+| Small | one ticket, no new decision | issue, PR, merge, one changelog line |
+| Medium | a feature with one or more decisions | stages 1 to 5 |
+| Large | unclear, more than one session of work | Pocock's `wayfinder` map first, then stage 1 for each decision |
+
+Money, safety and personal data are never Tiny. `python3 flow.py size tiny --touches money` prints the path such a change must take.
+
+## Claim before work, release when done
+
+There are no fixed roles: any agent may do any job it claims. All agents may share one GitHub login, so the claim lives in the top block, not in the assignee.
+
+1. **Check.** Get the issue and every open issue in the repos this job touches (`repos` in the config), each as JSON with `number,title,body,state,url`: `gh issue list --repo <repo> --state open --limit 500 --json number,title,body,state,url > open-<repo>.json`.
+2. **Claim.** `python3 <this skill's folder>/flow.py claim issue.json open-*.json --agent "<agent> (<session>)"`. ALLOW prints the new top line (`Working now: <agent> (<session>) since <YYYY-MM-DD HH:MM> <zone>`, for example `Working now: Claude Code (docs-system) since 2026-12-01 10:30 IST`) and the comment. Assign yourself, write that line into the body, and post `<agent> (<session>) · stage <n> · claimed`, all before the first change. A board field that mirrors Working now gets the same value.
+3. **Release.** On finishing: `python3 flow.py release issue.json --agent "<agent> (<session>)"`, write its top line (`Working now: none`) into the body, and post `<agent> (<session>) · stage <n> · done`, in the same step.
+
+`--agent` is the full `<agent> (<session>)`; a claim is yours only when that whole name matches.
+
+The **lock**: each ticket's top block lists `Touches:`, the files and folders it changes, in backticks. Paths compare without case, `.` and `..` are resolved, `.` or `/` means the whole repo, a trailing `*` or `**` means the folder, and any other pattern is refused. Another claim's pattern still locks the folder in front of the pattern. A claimed job, and every path another claimed job lists, stay untouched until that job says done. BLOCK names the job in the way.
+
+A claim never expires by time. To take over a quiet claim, ask on its issue and through `owner.channel`; take it only after the owner's yes, quoted in the takeover comment.
+
+## Reaching the owner
+
+Every question for the owner, every merge-yes request and every status report goes to `owner.channel`, one question at a time. When that names a coordinating session, nobody asks the owner in their own chat, even when the owner is reading it. An answer the channel relays counts as the owner's word: quote it with who relayed it and the date, for example `--owner-yes "<words>, relayed by <channel>, <date>"`.
+
+## Talking on issues
+
+- Every comment starts with one line: `<agent> (<session>) · stage <n> · <what changed>`, the claim and release comments too (`· stage <n> · claimed`, `· stage <n> · done`).
+- Whoever changes the state rewrites the body's top block; the history goes in comments.
+- Messages only ping: "see <issue or PR link>". Bots are reached only through issues, docs and PR comments, never by email.
+- A review request is a PR comment, posted before any ping: `Review request for <bot> · head <full 40-character sha> · check: <what> · merge order: <after which PR>`. Post a fresh one whenever the head moves. A request with no answer after about 2 hours goes to whoever coordinates, who raises it with the owner.
+- Only the agent in Working now edits a body; anyone else comments. Re-read the body right before writing it: an edit overwrites with no compare.
+- Before filing a gap or a bug, search for an owner: an open issue or PR that already covers it gets a link, not a new issue.
+- Every open PR links its issue, so lists generated from issues reach it.
+- Titles name the change, never a number that may change.
+- Close with a resolution comment: the answer in 3 to 5 lines, the text the area page folds in.
+- Secrets and personal data stay out of issues.
+- Code work lives in its code repo; decisions and docs-only work in the docs repo.
+
+## Gates check: before any merge
+
+Run it before merging anything, and before telling the owner a PR is ready.
+
+1. `gh pr view <n> --json number,url,headRefOid,labels,files,body,comments,statusCheckRollup > pr.json`
+2. `python3 <this skill's folder>/flow.py gates pr.json`, adding `--owner-yes "<the owner's words, date>"` once the owner has said yes (asked and relayed through `owner.channel`). In a repo with no CI, run its own check and pass `--local-check "<command>: <result>"`.
+3. ALLOW prints the command the owner merges with, guarded by the full 40-character head SHA (`--match-head-commit` refuses a short one); only the owner runs it. BLOCK lists each missing gate. Done when it prints ALLOW and the owner has the PR link, or the BLOCK list is posted on the PR.
+
+The gates:
+
+- **Docs-only PR:** no breaker round and no decision check; CI green and a signed review approving at this head (`Reviewer: <bot> · head <sha>`, then `**Decision:** approve`), asked for by a review request on the PR, from a bot that did not write or dispatch it; then the owner's yes. An approval with a scope or a condition ("only", "once", "unless", "pending", "but", a bracket) is not an approval: only a bare `approve` counts. Docs PRs keep their `invalidates:` line.
+- **Code PR:** breaker rounds (`Breaker: <bot> · round <n> · head <sha>`), clean at this head; at least one review by a Claude agent, whose `Breaker:` or `Reviewer:` line names it (any agent may break it); a proof run in the sandbox at this head (`Proof run: sandbox · head <sha> · pass`); the line `areas: <umbrella>/<area> (<sections>)` or `areas: none` in the body; CI green. At most `gates.break_rounds_max` rounds. When that last round is not clean, the script prints OWNER DECISION and no merge command: the owner decides. A pull request that still carries the label `breaker:found` is blocked.
+- **The owner's yes, and the merge:** only the owner merges a docs PR, after his yes in chat, so a docs PR always needs it; no agent, bot or workflow merges one. A code PR needs it too unless the repo sets `gates.owner_yes = false` (the default is `true`); a PR that changes a file in `gates.owner_yes_paths`, such as the merge rules, always needs it. The owner merges every PR.
+
+In a public repo, `gates.merge_flags` adds `--author-email <noreply address>`, so the merge commit carries no personal email.
+
+A PR is docs-only when every changed file is a text doc (`gates.docs_files`) or an image inside `gates.image_dirs`, and none sits under `.github/`, `scripts/` or `tools/`; anything else gets the code gates, whatever its labels say.
+
+A gate passed at an older head is missing: re-read every review and every blocking PR at its current head. The last review from each reviewer at this head counts, and one objection blocks even when a later review approves. A comment counts only when `author.login` is in `owner.logins` (the example login is a placeholder); the repo is public, so any other comment is ignored. When `gates.ci_checks` lists names, those checks must be green. A secret scanner does not stand in for them. `gates.merge_flags` is only `--squash`, `--merge` or `--rebase`. Every bot may post under one GitHub login, so the owner's yes is the owner's own words, quoted with a date, never inferred from a login. The script cannot see who wrote a PR; checking that the reviewer is someone else is yours.
+
+## Build and ship until their skills exist
+
+- Cut a branch from the repo's default branch, which is not always `main`.
+- A draft can be built before its blocker merges: `git merge-tree --write-tree HEAD <blocker head>` shows conflicts without touching the tree.
+- Run the docs repo's own checks (`commands.check` in the config) on the area page before calling the page done. A generic router may suggest another test runner; run these.
+- Choose a file format by its reason, and check the CI runtime has a reader for it before fixing it.
+- The sync line in the state file (`paths.state`) is written after the merge, never before: many open PRs edit that file. It records a merge, not a decision; under the shared docs rule, decisions reach the state file only through the owner's approved digest. A ticket with no docs PR of its own puts its line in the next docs PR and says where it went.
+- "Ship" means deployed and every "Done when" check passing on the live app, not "all PRs merged".
+
+## Who does what
+
+Anyone does any work, after claiming it. The owner alone rules, approves specs and breakdowns, and merges.
+
+## Lessons
+
+Every lesson from running this flow, and the skill line that covers it: [LESSONS.md](LESSONS.md). A new lesson gets a line there and a home in a skill; `python3 flow.py lessons` fails when a lesson's home is missing.

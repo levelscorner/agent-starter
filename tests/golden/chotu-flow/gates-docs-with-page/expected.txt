@@ -1,0 +1,10 @@
+pr: #39 code, head a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+note: labelled docs-only but changes plans/new-map/page.html; the code gates apply
+- breaker rounds: MISSING (no breaker round yet; post a break request on the PR)
+- Claude review: MISSING (no Breaker: or Reviewer: comment from a Claude agent)
+- proof run: MISSING (no "Proof run: sandbox · head <sha> · pass" comment)
+- areas line: present (areas: how-we-build/docs-system (Now, 3. Flow))
+- CI: present (1 check passed)
+- owner's yes: present ("go ahead and merge, 28 Nov 2026")
+BLOCK: 3 gates missing
+exit: 1

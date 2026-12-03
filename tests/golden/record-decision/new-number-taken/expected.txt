@@ -1,0 +1,3 @@
+--- stderr
+error: RUL-01 is taken by RUL-01-yearly-plans-free-month.md; run ruling.py next
+exit: 1

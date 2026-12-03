@@ -1,0 +1,4 @@
+issue: example-org/docs#43 a ticket
+- Touches path 'skills/[ab]/x.py' uses a pattern; name the file or folder instead (a trailing * means the folder)
+BLOCK: 1 problem
+exit: 1

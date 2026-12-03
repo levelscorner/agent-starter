@@ -1,0 +1,29 @@
+file: decisions/rulings/RUL-05-ruling.md
+---
+type: Ruling
+title: "RUL-05: नियम"
+description: "नियम."
+number: 5
+date: 2026-12-03
+status: stands
+area: a/b
+replaces: "none"
+source: "s"
+confirmed: false
+---
+# RUL-05: नियम
+
+**Status:** stands. **Date:** 2026-12-03. **Area:** a/b.
+
+## The owner's words
+
+- "w"
+
+## Replaces
+
+none
+
+## Confirmation
+
+Waiting for the owner to confirm these words on the decision's issue.
+exit: 0

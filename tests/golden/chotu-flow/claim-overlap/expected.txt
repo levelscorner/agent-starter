@@ -1,0 +1,5 @@
+issue: example-org/docs#36 The flow as skills
+check by hand: Touches names "the issue templates" without a path
+- example-org/docs#37 is claimed by Claude Code (ticket10) since 2026-11-28 19:00 UTC and touches skills/chotu-flow/flow.py; wait for its done
+BLOCK: 1 problem
+exit: 1

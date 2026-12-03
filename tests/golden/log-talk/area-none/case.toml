@@ -1,0 +1,2 @@
+script = "log-talk/talk.py"
+args = ["area", "--root", "../../fixture-docs", "an idea for a launch mascot"]

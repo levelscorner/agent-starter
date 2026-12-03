@@ -41,7 +41,8 @@ done
 # --- Skills: front matter and a credit line each ---
 for s in i-have-adhd antislop antislop-code antislop-copywriting antislop-human \
          antislop-layoutmobile antislop-ui karpathy-coding emil-design-eng break-ui find-skills \
-         agent-starter-onboard agent-starter-status web-quality; do
+         agent-starter-onboard agent-starter-status web-quality \
+         chotu-flow log-talk record-decision area-spec area-tickets; do
   [ -d "skills/$s" ] || fail "missing skill folder skills/$s"
 done
 for d in skills/*/; do
@@ -54,6 +55,15 @@ for d in skills/*/; do
   grep -q "| $s |" skills/CREDITS.md 2>/dev/null || fail "skills/CREDITS.md has no row for $s"
 done
 [ -f skills/CHANGES.md ] || fail "missing skills/CHANGES.md"
+
+# --- Every skill reaches the sync: skills/<s>/ has a link in .rulesync/skills/ ---
+for d in skills/*/; do
+  s=$(basename "$d")
+  [ -L ".rulesync/skills/$s" ] || fail "skills/$s has no link in .rulesync/skills/, so the sync never copies it"
+done
+
+# --- Golden tests: each flow skill's script turns a sample input into the expected output ---
+python3 -I scripts/skills_golden_test.py >/dev/null 2>&1 || fail "scripts/skills_golden_test.py fails (run it to see why)"
 
 # --- Repo template and the one prompt ---
 for f in README.md AGENTS.md CLAUDE.md STATE.md docs/architecture.md archive/README.md; do
@@ -93,8 +103,14 @@ if [ "${SKIP_SYNC:-0}" != "1" ] && [ -d node_modules/rulesync ]; then
   HOME="$home" npx --no-install rulesync generate -s >/dev/null 2>&1 || fail "rulesync global generate failed"
   for p in .claude/CLAUDE.md .claude/rules/how-we-talk.md .claude/rules/how-we-write-docs.md .claude/rules/how-we-design.md .claude/skills/i-have-adhd/SKILL.md \
            .codex/AGENTS.md .agents/skills/antislop/SKILL.md .grok/AGENTS.md .grok/skills/karpathy-coding/SKILL.md \
-           .cursor/skills/find-skills/SKILL.md .hermes/skills/break-ui/SKILL.md; do
+           .cursor/skills/find-skills/SKILL.md .hermes/skills/break-ui/SKILL.md \
+           .claude/skills/chotu-flow/flow.py .agents/skills/log-talk/talk.py .grok/skills/record-decision/ruling.py \
+           .cursor/skills/area-spec/spec.py .hermes/skills/area-tickets/tickets.py .hermes/skills/chotu-flow/config.example.toml; do
     [ -e "$home/$p" ] || fail "rulesync did not write ~/$p"
+  done
+  # The flow skills' scripts run from the synced copy and find their sibling skills there.
+  for t in .claude .agents .grok .cursor .hermes; do
+    python3 -I "$home/$t/skills/chotu-flow/flow.py" lessons >/dev/null 2>&1 || fail "chotu-flow's script does not run from ~/$t/skills"
   done
   npx --no-install rulesync generate -s -c rulesync.cursor.jsonc -o "$repo" >/dev/null 2>&1 || fail "rulesync cursor generate failed"
   [ -f "$repo/.cursor/rules/how-we-talk.mdc" ] || fail "rulesync did not write .cursor/rules/how-we-talk.mdc"

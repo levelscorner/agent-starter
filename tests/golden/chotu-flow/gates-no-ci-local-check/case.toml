@@ -1,0 +1,2 @@
+script = "chotu-flow/flow.py"
+args = ["gates", "pr.json", "--owner-yes", "merge it, 28 Nov 2026", "--local-check", "bash scripts/check.sh: PASS"]
