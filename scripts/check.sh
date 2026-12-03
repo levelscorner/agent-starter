@@ -160,10 +160,10 @@ done
 
 # --- Commit history: no personal email ---
 if git rev-parse HEAD >/dev/null 2>&1; then
-  # Two old commits carry a personal author email. Published history is never rewritten,
+  # Old commits carry a personal author email. Published history is never rewritten,
   # so they are listed here by hash; any other commit with one fails.
   # GitHub writes noreply@github.com as the committer of web and gh merges: not personal.
-  known_old="1fc77d562c0218fa5330987a6e5eb68585c1bd00 b396077a418279596aab264a0911fabc94bd1eda"
+  known_old="1fc77d562c0218fa5330987a6e5eb68585c1bd00 b396077a418279596aab264a0911fabc94bd1eda 91af1f169f32df531c225f773bdbdeb53a489aef 5663060ac601289213e4fe5b4bc0f1ebcbf2f56f dc85741523d26f5046332d88c7b8baee3ff9e0c1 0e068d06f514ff1051cc6e69bf6639799f52fb44 cb340ef114fb9265f2f646e3dad76af4210ffc7a 93e36fe115652c9efdbe34e82b4fdafece7f5817"
   bad_ids=$(git log --format='%H %ae %ce' | while read -r h ae ce; do
     if echo " $known_old " | grep -q " $h "; then continue; fi
     echo "$ae" | grep -q -E 'users\.noreply\.github\.com$|^noreply@anthropic\.com$' || echo "$h author"

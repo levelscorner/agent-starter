@@ -11,7 +11,7 @@ cursor:
 
 # How we plan a feature
 
-This applies to every new feature, in every repo and every session. It applies whether the owner or the agent suggests the feature.
+This applies to every new feature, in every repo and every session. It applies whether the owner or the agent suggests the feature. Section 1b, the research step, applies to every ticket, feature or not.
 
 ## 1. The block, in order
 
@@ -21,6 +21,23 @@ This applies to every new feature, in every repo and every session. It applies w
 4. **Code.** Start only after the owner approves the documents.
 
 Every later triage of the same feature starts again at step 1: read the documents, then update them.
+
+## 1b. Every ticket: understand, research, decide, then build
+
+Before any code for a ticket, the first message on it is this step, not code:
+
+1. **What it is, technically:** the parts it touches, in plain words, taught as if the owner is seeing it for the first time.
+2. **Research 2 or 3 ways:** from primary sources (docs, the repo, papers), each with its date. Label every claim as [how-we-research](https://github.com/levelscorner/agent-starter/blob/main/rules/how-we-research.md#how-to-report) says.
+3. **The pick and why:** the pick first, one line of why, what each other way would cost, a before and after example, and a small picture.
+4. **Discuss, then decide:** code starts only after the owner says go, or picks another way.
+
+How it fits section 1:
+
+- **A new feature:** this step is the research part of triage (section 1, step 1), done before the six documents. The owner's go here and the owner's approval of the documents (section 1, step 4) are one gate, not two.
+- **Any other ticket** (a bug fix, a change to existing work): this step alone, then code after the go.
+- **A one-sentence change** (a typo, a one-line fix): say so in one sentence (`One-sentence change: <what>`) and go. No research page and no separate go.
+
+Keep the research in the feature's plan folder so the next session can read it. One page, pick first: not a long survey.
 
 ## 2. The six documents
 
