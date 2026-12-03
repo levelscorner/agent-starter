@@ -1,4 +1,6 @@
 ---
+type: Rule
+title: "How we plan a feature"
 root: false
 targets: ["*"]
 description: "Every new feature gets the six documents and one checklist, before code"

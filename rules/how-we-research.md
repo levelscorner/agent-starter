@@ -1,4 +1,6 @@
 ---
+type: Rule
+title: "How we research"
 root: false
 targets: ["*"]
 description: "How we look things up and cite them"

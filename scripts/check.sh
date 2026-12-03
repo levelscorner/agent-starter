@@ -30,8 +30,8 @@ done
 
 # --- Every rule reaches the sync: rules/<r>.md has a link in .rulesync/rules/ ---
 # A rule without the link is never copied to ~/.claude/rules and the other tools.
-# A rule listed here is kept out of the sync on purpose (none today).
-not_synced=""
+# A file listed here is kept out of the sync on purpose: index.md is the generated doc list, not a rule.
+not_synced="index"
 for f in rules/*.md; do
   r=$(basename "$f" .md)
   case " $not_synced " in *" $r "*) continue ;; esac
@@ -70,6 +70,7 @@ python3 scripts/okf_index_test.py >/dev/null 2>&1 || fail "scripts/okf_index_tes
 cmp -s scripts/okf_index.py templates/repo/scripts/okf_index.py || fail "templates/repo/scripts/okf_index.py differs from scripts/okf_index.py"
 [ -f templates/repo/okf.toml ] || fail "missing templates/repo/okf.toml"
 python3 scripts/okf_index.py --root templates/repo --check >/dev/null 2>&1 || fail "templates/repo fails okf_index.py --check"
+python3 scripts/okf_index.py --check >/dev/null 2>&1 || fail "okf_index.py --check failed"
 
 # --- Dated corrections: every entry starts with a date ---
 k=knowledge/what-models-get-wrong.md

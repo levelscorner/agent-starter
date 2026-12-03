@@ -1,4 +1,6 @@
 ---
+type: Rule
+title: "Git"
 root: false
 targets: ["*"]
 description: "Commits, pull requests, never deleting, task claims"
