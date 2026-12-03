@@ -1,0 +1,7 @@
+pr: #39 docs-only, head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- signed review: present (Saturn, head aaaaaaaa, approve)
+- CI: present (1 check passed)
+- owner's yes: present ("merge it, 3 Dec 2026")
+ALLOW: every gate present
+the owner merges: gh pr merge 39 --repo o/r --squash --match-head-commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+exit: 0

@@ -190,7 +190,8 @@ def norm_path(p):
     so a claim of one of those overlaps every other claim.
     """
     raw = re.sub(r"^\./", "", p.strip().replace("\\", "/"))
-    folder = re.sub(r"(/\*\*|/\*|\*\*|\*|/)+$", "", raw)
+    # A trailing /* or /** means the folder. A star glued to a name (chotu*) stays a pattern.
+    folder = re.sub(r"(?:/\*\*|/\*|/)+$", "", raw)
     if folder in {"", ".", "/"}:
         return ""
     folder = posixpath.normpath(folder)
@@ -222,17 +223,23 @@ def overlaps(a, b):
     return a == b or a.startswith(b + "/") or b.startswith(a + "/")
 
 
-def glob_prefix(pattern):
-    """The fixed folder in front of the first pattern character. Empty covers the repo."""
-    head = re.split(r"[*?\[\]]", pattern.strip(), maxsplit=1)[0]
-    if not head.strip("./"):
-        return ""
-    return norm_path(head)
-
-
 def overlaps_glob(path, pattern):
-    """A pattern locks its fixed prefix, so `skills/*/flow.py` covers everything under skills/."""
-    return overlaps(path, glob_prefix(pattern))
+    """A pattern locks its fixed prefix.
+
+    `skills/*/flow.py` covers everything under skills/. A star in the middle of a
+    segment (`skills/chotu-*/flow.py`, `skills/chotu*`) covers any continuation of
+    that prefix, so the lock is not limited to a directory boundary.
+    """
+    raw = pattern.strip().replace("\\", "/")
+    head = re.split(r"[*?\[\]]", raw, maxsplit=1)[0]
+    if not head.strip("./"):
+        return True
+    prefix = norm_path(head)
+    if prefix == "":
+        return True
+    if head.endswith("/"):
+        return overlaps(path, prefix)
+    return path == prefix or path.startswith(prefix)
 
 
 def issue_ref(issue):
@@ -349,16 +356,29 @@ def first_line(body):
 
 
 def _review_of(body):
-    m = re.match(rf"Reviewer:\s*([^·\n]+?)\s*(?:·\s*head\s+`?{SHA}`?)?\s*$", first_line(body), re.I)
+    """A review line, its head and its decision.
+
+    Accepted shapes: `Reviewer: <name> · head <sha>`, `Reviewer: <name> (head <sha>)`,
+    or `Reviewer: <name>` with `Head:` or `Head reviewed:` on its own line.
+    The decision is `**Decision:**`, `Decision:` or `Verdict:`.
+    """
+    m = re.match(r"Reviewer:\s*(.+)$", first_line(body), re.I)
     if not m:
         return None
-    sha = m.group(2)
+    rest = m.group(1).strip()
+    hm = re.search(rf"(?:·\s*head|(?:^|\s)\(\s*head)\s+`?{SHA}", rest, re.I)
+    if hm:
+        sha = hm.group(1)
+        name = rest[:hm.start()].strip(" ·")
+    else:
+        sha = None
+        name = re.sub(r"\s*·\s*$", "", rest).strip()
     if not sha:
-        h = re.search(rf"^Head reviewed:\s*`?{SHA}", body, re.I | re.M)
+        h = re.search(rf"^(?:Head reviewed|Head):\s*`?{SHA}", body, re.I | re.M)
         sha = h.group(1) if h else None
-    d = re.search(r"\*\*Decision:\*\*\s*(.+)$|^Verdict:\s*(.+)$", body, re.I | re.M)
-    decision = (d.group(1) or d.group(2)).strip() if d else ""
-    return m.group(1).strip(), sha, decision
+    d = re.search(r"^(?:\*\*)?(?:Decision|Verdict):(?:\*\*)?\s*(.+)$", body, re.I | re.M)
+    decision = d.group(1).strip() if d else ""
+    return name, sha, decision
 
 
 def _not_bare(bot, decision):
@@ -481,6 +501,9 @@ def is_docs_only(pr, conf):
 
 
 def cmd_gates(args, conf):
+    note = flowconf.config_note()
+    if note:
+        print(note)
     pr = json.loads(Path(args.pr).read_text(encoding="utf-8"))
     head, comments = pr["headRefOid"], pr.get("comments", [])
     docs_only, code = is_docs_only(pr, conf)

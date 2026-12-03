@@ -1,12 +1,14 @@
 """Golden tests for the skills' helper scripts: a sample input goes in, the expected output must come out.
 
 Each case is a folder tests/golden/<skill>/<case>/ holding:
-  case.toml     script = "<skill>/<file>.py" (under skills/), args = [...], and optionally origin = "<url>"
+  case.toml     script = "<skill>/<file>.py" (under skills/), args = [...], and optionally origin = "<url>" or outside = true
   inputs        any files the args name (paths are relative to the case folder)
   expected.txt  the exact stdout, then "--- stderr" and stderr if any, then "exit: <code>"
 
 With origin, the script runs in a fresh git repo whose origin remote is that URL ("" for a repo with no
 origin), since chotu-flow's guard reads the remote of the folder it runs in; {case} in an arg is the case folder.
+With outside = true, the script is copied outside the repo and run from there, while the case folder stays the
+working directory, so an installed copy is tested against the repo it was pointed at.
 
 A doc can show a case's text: a fenced block right after the line <!-- golden: <case>/<file> --> must equal
 that file (for expected.txt, the stdout; a run that exits 0 is shown without its exit line, any other run
@@ -30,6 +32,7 @@ import datetime
 import difflib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -58,16 +61,27 @@ def run(case_dir):
     with (case_dir / "case.toml").open("rb") as f:
         case = tomllib.load(f)
     script = ROOT / "skills" / case["script"]
-    if "origin" not in case:
-        return execute(script, case["args"], case_dir)
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # nothing points git elsewhere
-    with tempfile.TemporaryDirectory() as tmp:
-        repo = Path(tmp) / "repo"
-        subprocess.run(["git", "init", "-q", str(repo)], env=env, check=True, capture_output=True)
-        if case["origin"]:
-            subprocess.run(["git", "-C", str(repo), "remote", "add", "origin", case["origin"]],
-                           env=env, check=True, capture_output=True)
-        return execute(script, [a.replace("{case}", str(case_dir)) for a in case["args"]], repo)
+    outside = None
+    if case.get("outside"):
+        # An installed copy sits outside the repo. The case's cwd stays inside it.
+        outside = Path(tempfile.mkdtemp(prefix="skill-"))
+        dest = outside / script.parent.name
+        shutil.copytree(script.parent, dest)
+        script = dest / script.name
+    try:
+        if "origin" not in case:
+            return execute(script, case["args"], case_dir)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # nothing points git elsewhere
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            subprocess.run(["git", "init", "-q", str(repo)], env=env, check=True, capture_output=True)
+            if case["origin"]:
+                subprocess.run(["git", "-C", str(repo), "remote", "add", "origin", case["origin"]],
+                               env=env, check=True, capture_output=True)
+            return execute(script, [a.replace("{case}", str(case_dir)) for a in case["args"]], repo)
+    finally:
+        if outside:
+            shutil.rmtree(outside, ignore_errors=True)
 
 
 def doc_blocks():

@@ -1,0 +1,31 @@
+{
+  "number": 39,
+  "url": "https://github.com/o/r/pull/39",
+  "headRefOid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "labels": [
+    {
+      "name": "docs-only"
+    }
+  ],
+  "files": [
+    {
+      "path": "a.md"
+    }
+  ],
+  "body": "invalidates: none\n",
+  "comments": [
+    {
+      "author": {
+        "login": "shared-bot-login"
+      },
+      "body": "Reviewer: Mars\nHead: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\n**Decision:** APPROVE\n"
+    }
+  ],
+  "statusCheckRollup": [
+    {
+      "name": "okf_index --check",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS"
+    }
+  ]
+}
