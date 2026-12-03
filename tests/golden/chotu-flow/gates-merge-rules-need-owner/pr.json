@@ -18,7 +18,7 @@
       "path": "engineering/merge-rules.md"
     }
   ],
-  "body": "The map.\n\ninvalidates: none\n",
+  "body": "The map.\n\nareas: none\n",
   "comments": [
     {
       "author": {

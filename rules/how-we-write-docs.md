@@ -73,4 +73,4 @@ In a repo with an `areas/` map (one living page per topic):
 - Sort a talk first. A talk goes to its GitHub issue (the body is the summary, the comments are the history) and is sorted into one of four buckets: a decision or a number, work to do, lasting knowledge, or not for docs. Not for docs writes nothing. The steps are in the chotu-flow skill's house rules, section 1.
 - A decision or a shipped change updates that topic's area page and adds one changelog line. Edit the area page, never a new dated file.
 - A topic with no area yet goes to the map's scouting area until it has one. A new umbrella needs the owner's yes.
-- A code PR names the area sections it changes as `areas: <umbrella>/<area> (<sections>)`, or writes `areas: none` after checking. A docs PR keeps its `invalidates:` line.
+- Every PR names the area sections it changes as `areas: <umbrella>/<area> (<sections>)`, or writes `areas: none` after checking.

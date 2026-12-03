@@ -57,7 +57,7 @@ Every later triage of the same feature starts again at step 1: read the document
 
 ## 4. Keep them true
 
-- A PR that changes behaviour names the documents it changes in its `invalidates:` line, and updates them in the same PR.
+- A PR that changes behaviour names the area sections it changes in its `areas:` line, and updates them in the same PR.
 - When the feature ships, mark the folder shipped. Do not leave a plan that says "to do" for work that is done.
 
 ## 5. Names

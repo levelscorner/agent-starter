@@ -31,7 +31,7 @@ The owner rules; the agent writes it down where it is found again: a **ruling** 
    - A number copied from code stays in code spans and is never tagged with the decided key, so a fix-up run cannot overwrite the code's value.
 6. **Area page.** "Now" gets or updates its "Decided, not live" line, linking the ruling. One changelog line: date, one line, then the ruling id and the issue as links with numbers, `(RUL-<nn>, [#<n>](<issue URL>))`. A change to something in flight: edit the spec issue's "Changes by section" and comment `changed by <id> on <date>` on the spec; section 9 is generated from the issues, so nobody edits it by hand.
 7. **Check.** Run every command in `commands.check`. Docs that still cite a replaced ruling are updated in this PR or listed in its body.
-8. **PR.** One small docs PR with an `invalidates:` line. Post one review request on the PR (`chotu-flow`), for the signed review; a docs PR gets no decision check and no breaker round. Then ping. When CI is green and the review approves at this head, ask for the owner's yes through `owner.channel`; only the owner merges it.
+8. **PR.** One small docs PR with an `areas:` line. Post one review request on the PR (`chotu-flow`), for the signed review; a docs PR gets no decision check and no breaker round. Then ping. When CI is green and the review approves at this head, ask for the owner's yes through `owner.channel`; only the owner merges it.
 
 Done when the docs PR is open, every check passes, and the review request for the signed review is on the PR.
 

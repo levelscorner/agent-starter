@@ -1,5 +1,5 @@
 - no ticket link: write 'Closes #<n>' or the ticket's URL, so the generated lists reach this PR
-- no areas: line: a code PR carries 'areas: <umbrella>/<area> (<sections>)', or 'areas: none' after checking; invalidates: is for docs PRs
+- no areas: line: a PR carries 'areas: <umbrella>/<area> (<sections>)', or 'areas: none' after checking
 - B1: blank; tick it or write 'n/a: <reason>'
 - T1: a code PR never marks this line n/a
 BLOCK: 8 of 9 definition-of-done lines answered

@@ -369,7 +369,7 @@ The body fills the repo's ticket template, which keeps Pocock's four headings in
 <one line per open PR it waits for: - <PR URL> merged (a pull request cannot be a native blocker); or none>
 ```
 
-A docs ticket's last checkbox is instead ``- [ ] The PR's `invalidates:` line names the docs it changes or makes stale``. A ticket that waits only for pull requests says `None among the tickets; it waits for the pull requests under Also waits for.` under `## Blocked by`.
+A docs ticket uses the same last checkbox: ``- [ ] The PR's `areas:` line names the area sections it changes``. A ticket that waits only for pull requests says `None among the tickets; it waits for the pull requests under Also waits for.` under `## Blocked by`.
 
 **What ours adds:** the stage block; the definition-of-done and PR-line checkboxes after his criteria; GitHub's native blocking links beside his `## Blocked by` (his skill leaves the section out when native links are set; the owner keeps both, 1 Dec 2026); `## Also waits for` after it, for pull requests, which cannot be native blockers; the area label beside his `ready-for-agent`; the owner as the one his quiz asks.
 
@@ -792,7 +792,7 @@ Short and plain: the plan doc holds the depth, the PR body points to it.
 - `## Summary`: the smallest picture that makes the point, in a fenced block: a diff sketch, a call tree or a file tree.
 - `## Evidence`: before and after, as a run or its output: `- **Before:** <...>`, with `**After:** <...>` on the next line, under it.
 - `## Merge Danger`: `**Door:** <one-way or two-way>`, then `**Blast Radius:** <one word>`, each on its own line, each with an optional line under it. A one-way door cannot be walked back (deleted data, a public promise); a two-way door can.
-- The `areas:` line on a code PR, the `invalidates:` line on a docs PR. The repo's own template, such as the definition of done, follows.
+- The `areas:` line on every PR. The repo's own template, such as the definition of done, follows.
 - At most 30 lines before the definition of done. No Co-Authored-By or "Generated with" lines.
 
 **What ours adds:** his three sections stay with his headings and lines; ours adds the What and Why lines and the issue link before them, and after them the `areas:` line the gates check reads and the repo's own template.

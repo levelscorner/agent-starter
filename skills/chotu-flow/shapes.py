@@ -231,8 +231,8 @@ def check_pr(text, path):
         out.append("no issue link: 'Closes #<n>' or 'Part of #<n>'")
     secs = sections(text)
     out += need_sections(secs, ["Summary", "Evidence", "Merge Danger"]) + pr_sections(secs)  # Pocock's, in his order
-    if not re.search(r"^(areas|invalidates): \S", text, re.M):
-        out.append("no 'areas: <umbrella>/<area> (<sections>)', 'areas: none' or 'invalidates: <docs>' line")
+    if not re.search(r"^areas: \S", text, re.M):
+        out.append("no 'areas: <umbrella>/<area> (<sections>)' or 'areas: none' line")
     out += [f"line {n}: no agent authorship lines (Co-Authored-By, Generated with)"
             for n, ln in enumerate(lines, 1) if re.search(r"(?i)^co-authored-by:|generated with", ln)]
     head = text.split("\n## Definition of done", 1)[0].strip().splitlines()

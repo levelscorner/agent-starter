@@ -3,7 +3,7 @@ note: labelled docs-only but changes app/assets/logo.png; the code gates apply
 - breaker rounds: MISSING (no breaker round yet; post a break request on the PR)
 - Claude review: MISSING (no "Reviewer: <Claude agent> (<session>) · head <sha>" comment (the code-review skill); it comes in addition to the breaker rounds, and a breaker round never counts as it)
 - proof run: MISSING (no "Proof run: sandbox · head <sha> · pass" comment)
-- areas line: MISSING (code PRs carry 'areas: <umbrella>/<area> (<sections>)' or 'areas: none'; invalidates: is for docs PRs)
+- areas line: MISSING (a PR carries 'areas: <umbrella>/<area> (<sections>)' or 'areas: none')
 - CI: present (1 check passed)
 - owner's yes: MISSING (ask through the owner, then quote the words with --owner-yes)
 BLOCK: 5 gates missing
