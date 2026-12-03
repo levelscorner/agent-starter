@@ -19,7 +19,7 @@ A handoff lives on the issue, where every agent, every bot and the owner can rea
 ## Steps
 
 1. **Write** it to the temp folder, as his skill does. `python3 <this skill's folder>/handoff.py write --agent "<agent> (<session>)" --stage <n> --done "<what is finished>" --next "<the next agent's first step>" --read <link or path> [--read ...] [--skill <name> ...] [--waits "<who or what>"] > "${TMPDIR:-/tmp}/handoff-<issue>.md"`
-2. **Check.** `python3 handoff.py check "${TMPDIR:-/tmp}/handoff-<issue>.md"` prints ok: the first line, a next step, links only, his suggested skills part, short, no secrets (a token, a key, a password or a Bearer line, including `GITHUB_TOKEN`), no email addresses.
+2. **Check.** `python3 handoff.py check "${TMPDIR:-/tmp}/handoff-<issue>.md"` prints ok: the first line, a next step, links only, his suggested skills part, short, no secrets (a token, a key or a password, including a quoted key, `GITHUB_TOKEN`, `github_pat_`, a Bearer line or a `Cookie:` line), no email addresses.
 3. **Post** the same file on the issue. In the same step, `flow.py release ... --status "<status>"`, and write that top line, with its `Next:` matching the comment.
 4. **Ping** whoever waits, if anyone: "see <comment link>", and nothing more. When that is the owner, the ping goes to `owner.channel`.
 

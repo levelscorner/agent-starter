@@ -30,16 +30,43 @@ def _git(root, *args):
     return subprocess.run(["git", "-C", root, *args], capture_output=True)
 
 
+def git_root(start):
+    top = _git(str(start), "rev-parse", "--show-toplevel")
+    if top.returncode != 0:
+        return None
+    return top.stdout.decode().strip()
+
+
+def config_note():
+    """A line when the skill is not running inside the repo it gates.
+
+    An installed copy lives outside that repo. Git is then run from the working
+    directory (the repo under review). When neither place is a git repo, the
+    caller must pass --config.
+    """
+    here, cwd = git_root(HERE), git_root(Path.cwd())
+    if cwd and cwd != here:
+        return f"config: base {Path(cwd).name}"
+    if not cwd and not here:
+        return f"config: no base found for {Path.cwd().name}; pass --config"
+    return None
+
+
 def base_config_text():
     """docs/agents/flow.toml as committed on the base branch, or None when it is not there.
 
-    The working tree is never read. The base is the remote's default branch, then
-    origin/main, then main. When git cannot see a base, the example defaults stand.
+    Git starts at the working directory, then the skill folder, so an installed
+    copy still reads the repo it was pointed at. The working tree is never read.
+    The base is the remote's default branch, then origin/main, then main.
     """
-    top = _git(str(HERE), "rev-parse", "--show-toplevel")
-    if top.returncode != 0:
+    roots = []
+    for start in (Path.cwd(), HERE):
+        root = git_root(start)
+        if root and root not in roots:
+            roots.append(root)
+    if not roots:
         return None
-    root = top.stdout.decode().strip()
+    root = roots[0]
     refs = []
     sym = _git(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")
     if sym.returncode == 0 and sym.stdout.strip():

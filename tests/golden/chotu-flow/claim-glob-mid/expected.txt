@@ -1,0 +1,7 @@
+issue: example-org/docs#1 T
+- example-org/docs#2 is claimed by Other (s) since 2026-12-03 10:00 IST and touches skills/chotu-*/flow.py; wait for its done
+- example-org/docs#3 is claimed by Other (s) since 2026-12-03 10:00 IST and touches skills/chotu*; wait for its done
+- example-org/docs#4 is claimed by Other (s) since 2026-12-03 10:00 IST and touches skills/chotu-flow/fl*.py; wait for its done
+- example-org/docs#5 is claimed by Other (s) since 2026-12-03 10:00 IST and touches skills/chotu-?low/flow.py; wait for its done
+BLOCK: 4 problems
+exit: 1

@@ -105,7 +105,8 @@ def cmd_area(args, conf):
 # ---------- sort ----------
 
 def words(text):
-    return re.sub(r"[^a-z0-9]+", " ", text.lower().replace("’", "'")).split()
+    """Words for the duplicate check, in any script. Digits alone must not be the whole sentence."""
+    return re.findall(r"\w+", text.casefold().replace("’", "'"))
 
 
 def places(args, conf):

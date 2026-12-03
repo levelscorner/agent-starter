@@ -1,0 +1,9 @@
+- line 10: looks like a secret; remove it
+- line 11: looks like a secret; remove it
+- line 12: looks like a secret; remove it
+- line 13: looks like a secret; remove it
+- line 14: looks like a secret; remove it
+- line 15: looks like a secret; remove it
+- line 16: looks like a secret; remove it
+BLOCK: 7 problems
+exit: 1

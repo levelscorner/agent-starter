@@ -100,7 +100,7 @@ There are no fixed roles: any agent may do any job it claims. All agents may sha
 
 `--agent` is the full `<agent> (<session>)`; a claim is yours only when that whole name matches.
 
-The **lock**: each ticket's top block lists `Touches:`, the files and folders it changes, in backticks. Paths compare without case, `.` and `..` are resolved, `.` or `/` means the whole repo, a trailing `*` or `**` means the folder, and any other pattern is refused. Another claim's pattern still locks the folder in front of the pattern. A claimed job, and every path another claimed job lists, stay untouched until that job says done. BLOCK names the job in the way.
+The **lock**: each ticket's top block lists `Touches:`, the files and folders it changes, in backticks. Paths compare without case, `.` and `..` are resolved, `.` or `/` means the whole repo, a trailing `*` or `**` means the folder, and any other pattern is refused. Another claim's pattern locks that prefix: a star after a slash locks the folder, and a star inside a name (`skills/chotu*`) locks every path that continues that name. A claimed job, and every path another claimed job lists, stay untouched until that job says done. BLOCK names the job in the way.
 
 A claim never expires by time. To take over a quiet claim, ask on its issue and through `owner.channel`; take it only after the owner's yes, quoted in the takeover comment.
 
@@ -140,7 +140,7 @@ In a public repo, `gates.merge_flags` adds `--author-email <noreply address>`, s
 
 A PR is docs-only when every changed file is a text doc (`gates.docs_files`) or an image inside `gates.image_dirs`, and none sits under `.github/`, `scripts/` or `tools/`; anything else gets the code gates, whatever its labels say.
 
-A gate passed at an older head is missing: re-read every review and every blocking PR at its current head. The last review from each reviewer at this head counts, and one objection blocks even when a later review approves. A comment counts only when `author.login` is in `owner.logins` (the example login is a placeholder); the repo is public, so any other comment is ignored. When `gates.ci_checks` lists names, those checks must be green. A secret scanner does not stand in for them. `gates.merge_flags` is only `--squash`, `--merge` or `--rebase`. Every bot may post under one GitHub login, so the owner's yes is the owner's own words, quoted with a date, never inferred from a login. The script cannot see who wrote a PR; checking that the reviewer is someone else is yours.
+A review names its head as `· head <sha>`, `(head <sha>)`, or a `Head:` or `Head reviewed:` line, and its decision as `**Decision:**`, `Decision:` or `Verdict:`. A gate passed at an older head is missing: re-read every review and every blocking PR at its current head. The last review from each reviewer at this head counts, and one objection blocks even when a later review approves. A comment counts only when `author.login` is in `owner.logins` (the example login is a placeholder); the repo is public, so any other comment is ignored. When `gates.ci_checks` lists names, those checks must be green. A secret scanner does not stand in for them. `gates.merge_flags` is only `--squash`, `--merge` or `--rebase`. Every bot may post under one GitHub login, so the owner's yes is the owner's own words, quoted with a date, never inferred from a login. The script cannot see who wrote a PR; checking that the reviewer is someone else is yours.
 
 ## The other skills
 
