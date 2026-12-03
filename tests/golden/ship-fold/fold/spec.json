@@ -1,0 +1,6 @@
+{
+  "number": 50,
+  "title": "Spec: retries back off",
+  "state": "OPEN",
+  "body": "> **Stage:** 5 Ship · **Working now:** none · **Area:** Backend › Generation queue\n\n## Problem Statement\n\nRetries are too fast.\n\n## Changes by section (area: Backend › Generation queue)\n\n| Section | Today | After this spec |\n|---|---|---|\n| Now | Live: retries at once. | Live: retries back off, 1 s then 2 s then 4 s. |\n| 1. What the user gets | no change | no change |\n| 2. How it works | one retry loop | the retry loop doubles its wait each time, up to 3 tries |\n| 3. Flow | retry at once | wait, retry, then \"still working\" |\n| 4. Look | None, because there is no screen | None, because there is no screen |\n| 7. Run it | no alert | an alert at 5 retries a minute |\n| 9. In flight | this spec | none |\n\n## Done when (the epic's acceptance test)\n\n- [x] A failing provider call retries after 1 s, 2 s and 4 s on the live app (measured, 28 Nov: 1.02 / 2.01 / 4.03 s)\n- [x] The alert fires at 5 retries a minute, seen on the dashboard: https://example.org/alerts/1\n\n## Out of Scope\n\n- Retry for paid renders.\n"
+}

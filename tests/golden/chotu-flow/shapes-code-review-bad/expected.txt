@@ -1,0 +1,7 @@
+- first line: 'Reviewer: <Claude agent> (<session>) · head <full 40-character sha>'
+- sections out of order: ## Standards, ## Spec
+- ## Standards: one '- ' line per finding, or '- none: <why>'
+- no '**Summary:** <findings per axis, and the worst in each>' line
+- last line: '**Decision:** approve' or '**Decision:** changes', with nothing after it
+5 problems
+exit: 1

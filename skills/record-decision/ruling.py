@@ -2,11 +2,13 @@
 
 Standard library only, Python 3.11+. Rulings are files named RUL-NN-<slug>.md in paths.rulings, with
 front matter number:, date:, status: (stands or replaced), area:, replaces:, replaced_by:, source:, confirmed:.
+A new ruling carries its links with numbers (issue, PR or ruling) in a Links section; one with none is refused.
 Settings come from the docs repo's docs/agents/flow.toml (defaults: chotu-flow/config.example.toml).
 
   python3 ruling.py next --root <docs repo>
   python3 ruling.py new --root <docs repo> --number 34 --title "..." --date 2026-11-28 --area <umbrella>/<area> \
-      --words "the owner's exact words" [--words ...] --source "where they said it" [--replaces "RUL-04 (...)"]
+      --words "the owner's exact words" [--words ...] --source "where they said it" [--replaces "RUL-04 (...)"] \
+      --link <issue or PR URL, #<n> for an issue in repos.docs, or RUL-<n>> [--link ...]
   python3 ruling.py replace --root <docs repo> --number 4 --by "RUL-09, 28 Nov 2026"
 """
 import argparse
@@ -19,6 +21,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # no __pycache__ beside a synced skill
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "chotu-flow"))
 import flowconf  # noqa: E402
+import flowlinks  # noqa: E402
 
 FILE = re.compile(r"^RUL-(\d+)-[a-z0-9-]+\.md$")
 
@@ -96,6 +99,11 @@ def cmd_new(args, conf):
     for w in words:
         if err := control_error("--words", w):
             errors.append(err)
+    links, bad = flowlinks.parse_all(args.link, conf["repos"]["docs"])
+    errors += bad
+    if not args.link:
+        errors.append("no links: a ruling carries its links with numbers; pass --link once for each issue, PR or "
+                      f"ruling ({flowlinks.FORMS})")
     rid = f"RUL-{args.number:02d}"
     if args.root:
         folder = Path(args.root) / conf["paths"]["rulings"]
@@ -117,6 +125,8 @@ def cmd_new(args, conf):
         f"**Status:** stands. **Date:** {args.date}. **Area:** {args.area}.", "",
         "## The owner's words", "",
         *[f'- "{w}"' for w in words], "",
+        "## Links", "",
+        *[f"- {link}" for link in links], "",
         "## Replaces", "", replaces, "",
         "## Confirmation", "", "Waiting for the owner to confirm these words on the decision's issue.",
     ]))
@@ -157,6 +167,8 @@ def main(argv=None):
         w.add_argument(f"--{name}", required=True)
     w.add_argument("--words", action="append", required=True, help="the owner's exact words; repeat for more")
     w.add_argument("--replaces", help="what it replaces, for example 'RUL-04 (the old rule)'")
+    w.add_argument("--link", action="append", default=[],
+                   help="an issue or PR URL, #<n> for an issue in repos.docs, or RUL-<n>; repeat; at least one")
     w.add_argument("--root", help="the docs repo; when given, the number must be free there")
     r = sub.add_parser("replace"); r.add_argument("--root", default=".")
     r.add_argument("--number", type=int, required=True); r.add_argument("--by", required=True)

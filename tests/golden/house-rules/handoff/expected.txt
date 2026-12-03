@@ -1,0 +1,9 @@
+Claude Code (sample) · stage 4 · handoff
+
+**Done:** the timeout and its test, on a local branch
+**Next:** open the PR with its areas: line
+**Read:**
+- https://github.com/example-org/app/issues/43
+- `app/queue/timeout.py`
+**Suggested skills:** build-ticket
+exit: 0

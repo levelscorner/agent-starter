@@ -1,0 +1,11 @@
+- file name: research/<YYYY-MM-DD>-<slug>.md
+- header: 'type: Research'
+- header: no 'description:'
+- header: 'date: <YYYY-MM-DD>'
+- no '**Answer:** <the answer and the pick, in one line>' line
+- missing section: ## Not checked
+- ## Findings 1: a research source is a link, its date (updated <date>, published <date> or no date shown) and read <date>
+- ## Findings 2: end with '(research, measured or seen: <source>, <dates>)'
+- ## Options: 2 or 3 options in a table (| Option | For | Against |)
+9 problems
+exit: 1

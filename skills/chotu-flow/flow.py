@@ -8,12 +8,18 @@ file, so the skill text is their one home.
                                             # gh pr view N --json number,url,headRefOid,labels,files,body,comments,statusCheckRollup
   python3 flow.py claim issue.json open-issues.json [...] --agent "Claude Code (session)"
                                             # before work: is it free, and does any claimed job touch the same files?
-  python3 flow.py release issue.json --agent "Claude Code (session)"
-                                            # on finish: Working now back to none
+  python3 flow.py release issue.json --agent "Claude Code (session)" [--status "draft ready"]
+                                            # on finish: Working now back to none, the status updated
   python3 flow.py size tiny --touches money
   python3 flow.py lessons                   # every lesson in LESSONS.md has a home in a skill
+  python3 flow.py guard                     # before writing anything: is this repo's origin under guard.org?
+  python3 flow.py sync --root <docs repo> --area <area id, or none> --kind <kind> --said '"the words"' \
+      [--issue-json issue.json] [--six-months yes|no] [--duplicate <where you read it>]
+                                            # "sync karo": the guard, log-talk's sort, then the point's route;
+                                            # --duplicate: already recorded in other words, so nothing is written
 """
 import argparse
+import importlib.util
 import json
 import posixpath
 import re
@@ -24,6 +30,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # no __pycache__ beside a synced skill
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flowconf  # noqa: E402
+import flowguard  # noqa: E402
+import flowlinks  # noqa: E402
 
 SKILL_MD = flowconf.HERE / "SKILL.md"
 NEVER_TINY = {"money", "safety", "security", "personal-data", "privacy"}
@@ -83,6 +91,13 @@ def set_field(line, name, value):
 def stage_num(line):
     parsed = parse_stage(line)
     return parsed[0] if parsed else "?"
+
+
+def set_status(line, status):
+    m = re.search(r"(\*\*Stage:\*\*\s*\d\s+[A-Za-z]+)((?:\s*·\s*[^·*]+?)?)(?=\s*·\s*\*\*|\s*$)", line)
+    if not m:
+        return line
+    return line[:m.start(2)] + f" · {status}" + line[m.end(2):]
 
 
 def holder(working):
@@ -300,8 +315,12 @@ def cmd_release(args, conf):
     elif holder(working) != me:
         print(f"BLOCK: claimed by {working}, not by {me}; only that agent, or the owner, releases it")
         return 1
-    print(f"top line: {set_field(line, 'Working now', 'none')}")
+    new = set_field(line, "Working now", "none")
+    if args.status:
+        new = set_status(new, args.status)
+    print(f"top line: {new}")
     print(f"comment: {me} · stage {stage_num(line)} · done")
+    print("then: write the top line into the body and post the comment in the same step")
     return 0
 
 
@@ -352,16 +371,24 @@ def _not_bare(bot, decision):
     return None
 
 
-def signed_review(comments, head, conf):
-    """The last review from each allowed reviewer at this head. Any objection blocks."""
+def signed_review(comments, head, conf, claude_only=False):
+    """The last review from each allowed reviewer at this head. Any objection blocks.
+
+    With claude_only, only a Reviewer line that names Claude counts. A breaker round
+    never stands in for that review.
+    """
     latest = {}
     for c in comments:
         if not allowed_author(c, conf):
             continue
         found = _review_of(c["body"])
-        if found:
-            latest[found[0]] = found[1:]
+        if not found or (claude_only and "claude" not in found[0].lower()):
+            continue
+        latest[found[0]] = found[1:]
     if not latest:
+        if claude_only:
+            return False, ('no "Reviewer: <Claude agent> (<session>) · head <sha>" comment (the code-review skill); '
+                           "it comes in addition to the breaker rounds, and a breaker round never counts as it")
         return False, 'no "Reviewer: <bot> · head <sha>" comment'
     current, stale = [], []
     for bot, (sha, decision) in latest.items():
@@ -401,17 +428,6 @@ def breaker_rounds(comments, head, rounds_max, conf):
     if top >= rounds_max:
         return "owner", f"round {top} findings are still open; the owner decides"
     return "missing", f"round {top} is not clean at this head; round {top + 1} at the current head"
-
-
-def claude_review(comments, conf):
-    for c in comments:
-        if not allowed_author(c, conf):
-            continue
-        line = first_line(c["body"])
-        m = re.match(r"(Breaker|Reviewer):\s*([^·\n]*Claude[^·\n]*?)\s*(?:·|$)", line, re.I)
-        if m and "decision check" not in line.lower():
-            return True, f"{m.group(2)}, as {m.group(1).lower()}"
-    return False, "no Breaker: or Reviewer: comment from a Claude agent"
 
 
 def proof_run(comments, head, conf):
@@ -484,7 +500,7 @@ def cmd_gates(args, conf):
         if status == "owner":
             owner_decision = why_rounds
         checks = [("breaker rounds", (status == "pass" or status == "owner", why_rounds)),
-                  ("Claude review", claude_review(comments, conf)),
+                  ("Claude review", signed_review(comments, head, conf, claude_only=True)),
                   ("proof run", proof_run(comments, head, conf)),
                   ("areas line", (bool(areas), areas.group(0).strip() if areas else why))]
     if found_label in label_names:
@@ -569,6 +585,136 @@ def cmd_lessons(args, conf):
     return 1 if problems or not lines else 0
 
 
+# ---------- guard and sync karo ----------
+
+def cmd_guard(args, conf):
+    ok, line = flowguard.check(conf)
+    print(line)
+    return 0 if ok else 1
+
+
+def sibling_script(skill, name):
+    """A sibling skill's script as a module, or None when that skill is not installed."""
+    folder = flowconf.sibling_skill(skill)
+    path = folder / f"{name}.py" if folder else None
+    if not path or not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# route: (what it writes, what follows, its report line after the route's name)
+ROUTES = {
+    "research": ("a research note (house rules section 10) at {folder}/research/<YYYY-MM-DD>-<slug>.md, in one docs PR",
+                 "{summary}{log}", "{issue} · {pr}"),
+    "decision": ("a ruling (house rules section 2) or a facts entry, in the owner's exact words, linking the issue, "
+                 "in one docs PR", "{log}", "{issue} · {pr} · RUL-<nn>"),
+    "work": ("a spec issue made from the issue (house rules section 3), with to-spec or area-spec",
+             "tickets (house rules section 4), with to-tickets or area-tickets, once the owner approves the spec; "
+             "then {log}", "{issue} · spec [#<spec>](https://github.com/<owner>/<repo>/issues/<spec>)"),
+    "knowledge": ("a comment on the issue: the comment line, the words as said in quotes, then why they last in one line",
+                  "{log}", "{comment}"),
+}
+
+
+def talk_issue(args, docs):
+    """(issue link, comment link, the issue line) for the talk's issue, or for the one still to open."""
+    if not args.issue_json:
+        num, url = "<issue>", f"https://github.com/{docs}/issues/<issue>"
+        return f"[#{num}]({url})", f"[#{num}]({url}#issuecomment-<id>)", None
+    url = json.loads(Path(args.issue_json).read_text(encoding="utf-8"))["url"]
+    try:
+        kind, link = flowlinks.parse(url, docs)
+    except ValueError as e:
+        sys.exit(f"error: --issue-json: {e}")
+    if kind != "issue":
+        sys.exit("error: --issue-json: the talk lives in an issue, not a pull request")
+    return link, f"[#{url.rsplit('/', 1)[-1]}]({url}#issuecomment-<id>)", f"issue: {link}, the talk's issue"
+
+
+DUPLICATE_FORMS = ("{areas}/<umbrella>/<area>/README.md, the issue's URL (a comment's URL for one comment), "
+                   "#<n> for an issue in the docs repo, or RUL-<nn>")
+COMMENT_URL = re.compile(r"^(https://github\.com/[\w.-]+/[\w.-]+/issues/(\d+))#issuecomment-\d+$")
+
+
+def recorded_at(where, root, conf):
+    """Where the agent read a point already recorded in other words, as the duplicate check words it (--duplicate).
+
+    talk.py's sort finds only the same words, so a point the agent finds by reading is named here; it must be an
+    area page, an issue or a ruling, and a page or ruling must exist, so no point is dropped on a wrong claim."""
+    text, paths = where.strip(), conf["paths"]
+    if m := COMMENT_URL.match(text):
+        return f"in a comment on [#{m.group(2)}]({text})"
+    try:
+        kind, link = flowlinks.parse(text, conf["repos"]["docs"])
+    except ValueError as e:
+        if re.match(r"(#|https?://|RUL-)", text, re.I):
+            sys.exit(f"error: --duplicate: {e}")
+        kind, link = None, None
+    if kind == "issue":
+        return f"in {link}"
+    if kind == "pr":
+        sys.exit("error: --duplicate: a pull request is not where a point is recorded; "
+                 "pass the area page, the issue or the ruling it changed")
+    if kind == "ruling":
+        folder = Path(root) / paths["rulings"]
+        files = sorted(p.name for p in folder.glob(f"{link}*.md") if re.fullmatch(rf"{link}(-.+)?\.md", p.name))
+        if not files:
+            sys.exit(f"error: --duplicate: no {link} file in {paths['rulings']}; pass the ruling you read the point in")
+        if len(files) > 1:
+            sys.exit(f"error: --duplicate: {len(files)} files hold {link} in {paths['rulings']} ({', '.join(files)}); "
+                     "fix the numbers first")
+        return f"in the ruling {link} ({paths['rulings']}/{files[0]})"
+    areas = (Path(root) / paths["areas"]).resolve()
+    page = (Path(root) / text).resolve()
+    if page.name == "README.md" and page.is_file() and areas in page.parents:
+        return f"on the area page {page.relative_to(Path(root).resolve()).as_posix()}"
+    sys.exit(f"error: --duplicate: '{text}' is not an area page in the docs repo; "
+             f"pass {DUPLICATE_FORMS.format(areas=paths['areas'])}")
+
+
+def cmd_sync(args, conf):
+    ok, line = flowguard.check(conf)
+    print(line)
+    if not ok:
+        return 1
+    talk = sibling_script("log-talk", "talk")
+    if talk is None:
+        print("log-talk is not installed: sort by hand (house rules section 1), then route with section 14")
+        return 1
+    if args.kind not in talk.KINDS:
+        sys.exit(f"error: --kind is one of {', '.join(talk.KINDS)}")
+    paths, docs = conf["paths"], conf["repos"]["docs"]
+    no_area = args.area in ("none", paths["no_home"])
+    area = paths["no_home"] if args.area == "none" else args.area
+    if args.duplicate is not None:  # found by reading, in other words: bucket 4, linked, never copied
+        where = recorded_at(args.duplicate, args.root, conf)
+        bucket, why, found, check = "none", ": already recorded", True, f"found {where}"
+    else:
+        bucket, why, found, check = talk.sort(argparse.Namespace(**{**vars(args), "area": area}), conf)
+    print("\n".join(talk.sort_lines(bucket, why, check)))
+    route = "chit-chat" if bucket == "none" else "research" if args.kind == "research" else bucket
+    print(f"route: {route}")
+    if route == "chit-chat":
+        print("write: nothing, and no log line" + ("; link to it instead of copying it" if found else ""))
+        print("report: chit-chat · nothing written" + (f"; already recorded {check[len('found '):]}" if found else ""))
+        return 0
+    issue, comment, issue_line = talk_issue(args, docs)
+    body = "the 3-line summary" if route == "research" else "the talk's summary"
+    print(issue_line or f"issue: none yet: open one in {docs} first, its body {body}")
+    write, then, report = ROUTES[route]
+    fill = {"folder": f"{paths['areas']}/{paths['research_no_home'] if no_area else area}",
+            "summary": "the 3-line summary as a comment on the issue; then " if issue_line else "",
+            "log": f"the log line with --area {area} --bucket {bucket}", "issue": issue, "comment": comment,
+            "pr": f"[PR #<pr>](https://github.com/{docs}/pull/<pr>)"}
+    print(f"write: {write.format(**fill)}")
+    print(f"then: {then.format(**fill)}")
+    print(f"report: {route} · {report.format(**fill)}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", help="path to the docs repo's flow.toml")
@@ -579,12 +725,23 @@ def main(argv=None):
     c = sub.add_parser("claim"); c.add_argument("issue"); c.add_argument("open_issues", nargs="*")
     c.add_argument("--agent", required=True); c.add_argument("--now", help="'<YYYY-MM-DD HH:MM> <zone>' for 'since' (default: now, with the local zone)")
     r = sub.add_parser("release"); r.add_argument("issue"); r.add_argument("--agent", required=True)
+    r.add_argument("--status", help="the status the top line takes now, for example 'draft ready'")
     z = sub.add_parser("size"); z.add_argument("size"); z.add_argument("--touches")
     sub.add_parser("lessons")
+    sub.add_parser("guard")
+    y = sub.add_parser("sync"); y.add_argument("--root", default=".")
+    y.add_argument("--area", required=True, help="the point's area, from talk.py area, or none")
+    y.add_argument("--kind", required=True, help="a talk.py sort kind, or research for a point to look up first")
+    y.add_argument("--said", required=True, help="the point's words, as said")
+    y.add_argument("--issue-json", help="the talk's issue, if it has one: gh issue view N --json number,url,body,comments")
+    y.add_argument("--six-months", choices=["yes", "no"], help='with --kind unsure: "will someone need this in 6 months?"')
+    y.add_argument("--duplicate", metavar="WHERE",
+                   help="you read the point already recorded, in other words: the area page's path, the issue's URL "
+                        "(a comment's URL for one comment), #<n>, or RUL-<nn>; nothing is written")
     args = ap.parse_args(argv)
-    conf = flowconf.load(args.config)
+    conf = flowconf.load(args.config, getattr(args, "root", None))
     return {"stage": cmd_stage, "gates": cmd_gates, "claim": cmd_claim, "release": cmd_release,
-            "size": cmd_size, "lessons": cmd_lessons}[args.cmd](args, conf)
+            "size": cmd_size, "lessons": cmd_lessons, "guard": cmd_guard, "sync": cmd_sync}[args.cmd](args, conf)
 
 
 if __name__ == "__main__":

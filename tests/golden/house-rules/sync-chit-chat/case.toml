@@ -1,0 +1,4 @@
+# "sync karo" on chit-chat: nothing is written.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../fixture-docs", "--area", "backend/generation-queue", "--issue-json", "{case}/../sort/issue.json", "--kind", "chit-chat", "--said", "\"thanks, that reads well\""]

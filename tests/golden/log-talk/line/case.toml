@@ -1,2 +1,2 @@
 script = "log-talk/talk.py"
-args = ["line", "--time", "14:05", "--who", "owner", "--source", "chat, planning session", "--area", "money/plans-and-prices", "--said", "\"the starter plan needs more credits\"", "--outcome", "decision needed: credits on the starter plan"]
+args = ["line", "--time", "14:05", "--who", "owner", "--source", "chat, planning session", "--area", "money/plans-and-prices", "--bucket", "decision", "--issue", "https://github.com/example-org/docs/issues/12"]

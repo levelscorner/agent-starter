@@ -1,0 +1,5 @@
+- ticked with no proof (a link, or 'measured' / 'seen'): The alert fires at 5 retries a minute
+- not passed on the live app yet: The queue page shows "still working" after 3 tries
+- ticket #52 is still open: Retry alert
+BLOCK: 3 problems; ship means deployed and every check passing
+exit: 1

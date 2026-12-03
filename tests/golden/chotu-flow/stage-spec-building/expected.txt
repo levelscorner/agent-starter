@@ -5,6 +5,6 @@ kind: spec
 working now: none
 waits on: nobody
 next: stage 4 Build, after the claim check (flow.py claim)
-skill: build-ticket (not installed: do its row of the stage table in chotu-flow by hand)
+skill: build-ticket
 gate: the gates check prints ALLOW; the owner merges
 exit: 0

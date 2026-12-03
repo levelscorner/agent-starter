@@ -1,0 +1,4 @@
+bucket: none (4, not for docs)
+duplicate check: skipped, fewer than 3 words to compare
+write: nothing, and no log line
+exit: 0

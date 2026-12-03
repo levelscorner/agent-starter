@@ -1,0 +1,4 @@
+guard: example-org/docs, so the chotu flow applies
+--- stderr
+error: --duplicate: 'areas/backend/generation-queue/research/2026-11-29-jobs-at-once.md' is not an area page in the docs repo; pass areas/<umbrella>/<area>/README.md, the issue's URL (a comment's URL for one comment), #<n> for an issue in the docs repo, or RUL-<nn>
+exit: 1

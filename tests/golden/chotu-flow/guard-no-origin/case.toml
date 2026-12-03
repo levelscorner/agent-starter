@@ -1,0 +1,4 @@
+# A git repo with no origin remote is not an example-org repo.
+script = "chotu-flow/flow.py"
+origin = ""
+args = ["guard"]

@@ -1,0 +1,2 @@
+script = "chotu-flow/shapes.py"
+args = ["check", "pr", "body.md"]

@@ -58,6 +58,10 @@ title: "Spec: "
 
 ## Out of Scope
 
+## Further Notes
+
+<!-- Any further notes about the change, or None. -->
+
 ## Open questions for the owner
 
 1.

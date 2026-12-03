@@ -7,3 +7,7 @@ tags: [area, backend]
 aliases: [jobs, queue, at once, retries, timeouts]
 ---
 # Backend › Generation queue
+
+## Changelog
+
+- 2026-11-20: area page created.

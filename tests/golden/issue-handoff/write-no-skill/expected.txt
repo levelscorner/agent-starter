@@ -1,0 +1,8 @@
+Claude Code (sample) · stage 3 · handoff
+
+**Done:** the breakdown, approved
+**Next:** run publish.sh
+**Read:**
+- https://github.com/example-org/docs/issues/42
+**Suggested skills:** none
+exit: 0

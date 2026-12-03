@@ -1,2 +1,2 @@
 script = "record-decision/ruling.py"
-args = ["new", "--root", "../../fixture-docs", "--number", "1", "--title", "Another ruling", "--date", "2026-11-29", "--area", "money/plans-and-prices", "--words", "a new rule", "--source", "chat"]
+args = ["new", "--root", "../../fixture-docs", "--number", "1", "--title", "Another ruling", "--date", "2026-11-29", "--area", "money/plans-and-prices", "--words", "a new rule", "--source", "chat", "--link", "#12"]

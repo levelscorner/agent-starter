@@ -1,0 +1,4 @@
+# Two ruling files hold one number: refused, since the link would be ambiguous.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../fixture-docs", "--area", "backend/generation-queue", "--kind", "ruling", "--said", "\"retry each job two times\"", "--duplicate", "RUL-02"]

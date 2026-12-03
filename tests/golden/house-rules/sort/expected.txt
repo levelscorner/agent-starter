@@ -1,0 +1,4 @@
+bucket: decision (1, decision or number)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+write: a ruling with record-decision, and a facts entry for a decided number; then the log line with --bucket decision
+exit: 0

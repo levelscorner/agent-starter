@@ -1,0 +1,4 @@
+bucket: none (4, not for docs: already recorded)
+duplicate check: found on the area page areas/backend/generation-queue/README.md
+write: nothing, and no log line; link to it instead of copying it
+exit: 0

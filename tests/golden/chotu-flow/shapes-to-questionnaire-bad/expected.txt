@@ -1,0 +1,13 @@
+- first line: '# Question for the owner: <the decision in a few words>'
+- no '**Purpose:** <why it is asked, and the decision that rides on it>' line
+- no '**From:** <agent> (<session>), **To:** the owner, **How your answers will be used:** <where> · **Issue:** <link> · **Waits on it:** <what waits on the answer>' line
+- missing section: ## Context
+- missing section: ## How to answer
+- missing section: ## Anything else?
+- ## The question: one question, not 2
+- ### And how long is the timeout: end the question with '?'
+- ## The question: mark exactly one option '(recommended)'
+- ## The question: end with Pocock's answer stub, '> **Answer:**'
+- line 7: 'RUL-02' is a bare number; name the thing, with the number only in a link after it
+11 problems
+exit: 1

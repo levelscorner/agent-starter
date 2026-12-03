@@ -1,0 +1,3 @@
+# A docs repo whose new-docs check needs an area: on every new doc, the day logs included.
+[paths]
+log_area = "how-we-build/docs-system"

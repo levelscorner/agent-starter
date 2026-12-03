@@ -1,0 +1,9 @@
+guard: example-org/docs, so the chotu flow applies
+bucket: decision (1, decision or number)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+route: decision
+issue: [#41](https://github.com/example-org/docs/issues/41), the talk's issue
+write: a ruling (house rules section 2) or a facts entry, in the owner's exact words, linking the issue, in one docs PR
+then: the log line with --area backend/generation-queue --bucket decision
+report: decision · [#41](https://github.com/example-org/docs/issues/41) · [PR #<pr>](https://github.com/example-org/docs/pull/<pr>) · RUL-<nn>
+exit: 0

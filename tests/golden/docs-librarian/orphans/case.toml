@@ -1,0 +1,2 @@
+script = "docs-librarian/librarian.py"
+args = ["orphans", "--root", "../../fixture-docs"]

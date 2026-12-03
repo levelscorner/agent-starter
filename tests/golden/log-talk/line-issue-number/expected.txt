@@ -1,0 +1,3 @@
+--- stderr
+error: --issue: '#41' needs repos.docs set in docs/agents/flow.toml; pass the full issue URL instead
+exit: 1

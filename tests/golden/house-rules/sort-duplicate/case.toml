@@ -1,0 +1,3 @@
+# The same words said again, after issue 41 already holds them: linked, not copied.
+script = "log-talk/talk.py"
+args = ["sort", "--root", "../../fixture-docs", "--area", "backend/generation-queue", "--issue-json", "issue.json", "--kind", "ruling", "--said", "\"A job stuck for ten minutes should fail, and tell the user!\""]

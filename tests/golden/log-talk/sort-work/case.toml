@@ -1,0 +1,3 @@
+# Work to do, with no issue yet: only the area page is checked.
+script = "log-talk/talk.py"
+args = ["sort", "--root", "../../fixture-docs", "--area", "backend/generation-queue", "--kind", "work", "--said", "\"show each job's retry count on the queue page\""]

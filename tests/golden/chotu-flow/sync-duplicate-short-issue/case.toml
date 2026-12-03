@@ -1,0 +1,4 @@
+# #<n> names an issue in the docs repo that flow.toml sets (repos.docs).
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../fixture-docs", "--area", "backend/generation-queue", "--kind", "number", "--said", "\"let's keep 3 videos at once per user on every plan\"", "--duplicate", "#41"]

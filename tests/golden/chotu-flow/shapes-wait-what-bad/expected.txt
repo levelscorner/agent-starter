@@ -1,0 +1,7 @@
+- no '**Example:**' part
+- line 1: a sentence of 37 words (most 20): split it
+- line 1: 'RUL-08' is a bare number; name the thing, with the number only in a link after it
+- line 1: 'PR 44' is a bare number; name the thing, with the number only in a link after it
+- line 3: '#41' is a bare number; name the thing, with the number only in a link after it
+5 problems
+exit: 1

@@ -1,0 +1,3 @@
+--- stderr
+error: --bucket is decision, work or knowledge, from talk.py sort; a talk sorted none writes no log line
+exit: 1

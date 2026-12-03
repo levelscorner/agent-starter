@@ -1,0 +1,4 @@
+guard: example-org/docs, so the chotu flow applies
+--- stderr
+error: --duplicate: a pull request is not where a point is recorded; pass the area page, the issue or the ruling it changed
+exit: 1

@@ -1,0 +1,6 @@
+{
+  "number": 27,
+  "title": "Spec",
+  "state": "OPEN",
+  "body": "> **Stage:** 5 Ship · **Working now:** none · **Area:** How we build › Docs system · **Touches:** the area page\n\n## Problem Statement\n\nEvery talk makes a new file.\n\n## Changes by section\n\n### Now\n\n- **Today:** Live: no area page.\n- **After:** Live: the map, nine sections, flow, checks. Decided, not live: the visual site (phase 3)\n\n### 1. What the user gets\n\n- **Today:** a new dated file per talk\n- **After:** one home per topic\n\n### 4. Look\n\n- **Today:** per-plan pages\n- **After:** No change.\n\n### 9. In flight\n\n- **Today:** none\n- **After:** this spec and its tickets\n\n## Done when\n\n- [x] A fresh agent finds a price in 3 reads (measured, 1,000 tokens)\n"
+}

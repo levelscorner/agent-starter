@@ -1,3 +1,5 @@
 line 1: no agent header; start the file with: talk.py header --date 2026-11-29
-problems: 1; good entries: 1, in 2026-11-29.md
+line 3: no issue link; the line ends with ' · issue: [#<n>](https://github.com/<owner>/<repo>/issues/<n>)', the issue where the talk lives
+line 4: one line per talk; the said words and the outcome go in the talk's issue, not the log
+problems: 3; good entries: 0, in 2026-11-29.md
 exit: 1

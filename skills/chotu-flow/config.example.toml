@@ -11,12 +11,18 @@ code = ["OWNER/app-repo"]       # code work: its specs and tickets live in the c
 [paths]                          # relative to the docs repo root
 areas = "areas"                  # areas/<umbrella>/<area>/README.md; front matter has area:, title: and aliases:
 log = "log"                      # log/<YYYY-MM-DD>.md, one file a day
+log_area = ""                    # the area: a day log's header names, for a docs repo whose new-doc check needs one
 rulings = "decisions/rulings"    # RUL-NN-<slug>.md, one ruling a file, front matter with number:, status:, replaces:
 facts = "facts.toml"             # decided numbers, one home each; TOML because Python reads it with no extra package
 spec_template = ".github/ISSUE_TEMPLATE/spec.md"      # the one spec template; skills read it, never copy it
 ticket_template = ".github/ISSUE_TEMPLATE/ticket.md"  # the one ticket template
 no_home = "lab/scouting"         # area for a talk with no home yet; the weekly sweep places it
+research_no_home = "lab"         # folder under areas for a research note no area fits: areas/lab/research/
 state = "STATE.md"               # one line per merge, written after the merge
+
+[guard]                          # the chotu flow acts only in a repo whose origin remote is on github.com under org;
+org = "example-org"             # anywhere else it prints one line, falls back to the plain Pocock flow and writes
+docs = "example-docs"           # nothing to the org's docs repo, named here. Real names stay in the docs repo copy, never here.
 
 [owner]
 channel = "the owner"              # where every owner question, merge-yes request and status report goes,
@@ -48,3 +54,27 @@ ci_checks = []                   # check names that must be green; empty means a
 docs_files = [".md", ".mdx"]
 image_files = [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"]
 image_dirs = ["docs/"]
+
+[dod]                            # build-ticket: the PR template's definition of done
+heading = "## Definition of done"
+never_na = []                    # line ids a code PR may never mark n/a, for example ["T1", "R2"]
+
+[dod.lands]                      # where a category's answers land on the area page: sections 6 to 8 only;
+T = "6. Tests"                   # a category not listed stays in the PR, and section 9 is generated
+A = "6. Tests"
+O = "7. Run it"
+S = "8. Risks and cost"
+P = "8. Risks and cost"
+
+[ship]                           # ship-fold: a ticked "Done when" line carries one of these as its proof
+evidence = ["measured", "seen", "https://"]
+
+[handoff]
+max_lines = 25                   # a handoff is links and next steps; the content lives in what it links
+
+[librarian]
+# Paths the orphan sweep skips: "folder/" is a folder, "**/name" that file name in any folder, anything else
+# one path from the repo root. index.md files are generated, so they are skipped everywhere.
+skip = ["**/index.md", "README.md", "STATE.md", "AGENTS.md", "CLAUDE.md", "areas/", "log/", "decisions/", "archive/", "docs/agents/", ".github/"]
+sync_workflow = ""               # the docs repo's sync-after-merge workflow file, if it has one; it owns the state line,
+                                 # opens a PR (never pushes to main) with a token that starts workflows, and the owner merges it

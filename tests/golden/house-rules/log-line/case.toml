@@ -1,0 +1,4 @@
+# One sample talk through every stage. Each expected.txt was written by hand from skills/chotu-flow/house-rules.md,
+# and the runner checks that house-rules.md shows the same text.
+script = "log-talk/talk.py"
+args = ["--config", "../../fixture-docs/docs/agents/flow.toml", "line", "--time", "09:30", "--who", "owner", "--source", "chat, planning session", "--area", "backend/generation-queue", "--bucket", "decision", "--issue", "#41"]

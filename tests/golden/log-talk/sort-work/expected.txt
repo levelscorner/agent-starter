@@ -1,0 +1,4 @@
+bucket: work (2, work to do)
+duplicate check: not found in areas/backend/generation-queue/README.md
+write: the work's issue: a spec (area-spec, to-spec) or tickets (area-tickets, to-tickets); then the log line with --bucket work
+exit: 0

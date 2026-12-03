@@ -60,7 +60,11 @@ One price list, quoted by tag.
 
 ## Gates
 
-- One decision check; a signed review on the docs PR.
+- Docs PR: CI green and a signed review at its head, then the owner's yes; only the owner merges it.
+
+## Further Notes
+
+None.
 
 ## Open questions for the owner
 

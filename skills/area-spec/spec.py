@@ -1,5 +1,7 @@
 """area-spec helper: check a spec issue body against the repo's own spec template before it is published.
 
+The template must keep Matt Pocock's seven to-spec headings, in his order; ours only adds (owner, 1 Dec 2026).
+
 Standard library only, Python 3.11+. The template is the docs repo's file at paths.spec_template
 (settings: docs/agents/flow.toml, defaults in chotu-flow/config.example.toml); this skill keeps no copy.
 
@@ -16,6 +18,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "chotu-flow"))
 import flowconf  # noqa: E402
 
 CHANGES = "Changes by section"
+# Matt Pocock's to-spec headings (1.3.1), in his order. The template keeps every one; ours are added between and
+# after them, never in their place (the owner's ruling, 1 Dec 2026).
+POCOCK = ["Problem Statement", "Solution", "User Stories", "Implementation Decisions", "Testing Decisions",
+          "Out of Scope", "Further Notes"]
+
+
+def pocock_gaps(headings):
+    """What the template lacks of Pocock's headings, or that they are out of his order."""
+    missing = [h for h in POCOCK if h not in headings]
+    if missing:
+        return [f"spec template: no '## {h}', a heading of Pocock's to-spec; keep all seven, in his order" for h in missing]
+    if [h for h in headings if h in POCOCK] != POCOCK:
+        return ["spec template: Pocock's to-spec headings are out of his order: " + ", ".join(f"## {h}" for h in POCOCK)]
+    return []
 
 
 def clean(text):
@@ -50,6 +66,7 @@ def check(body, template):
             problems.append("stage block: '**Area:**' names the area page this spec changes")
     want = re.findall(r"^## (.+)$", t, re.M)
     have = re.findall(r"^## (.+)$", b, re.M)
+    problems += pocock_gaps([w.strip() for w in want])
     for w in want:
         if not any(h.startswith(w) for h in have):
             problems.append(f"missing section: ## {w}")
@@ -73,6 +90,12 @@ def check(body, template):
     done = next((h for h in have if h.startswith("Done when")), None)
     if done and not re.search(r"^- \[ \] \S", section(b, 2, done) or "", re.M):
         problems.append("## Done when: at least one '- [ ] <check>' line")
+    gates = next((h for h in have if h.startswith("Gates")), None)
+    # "no decision check" is the rule. Any other use of the phrase still asks for one.
+    gates_text = section(b, 2, gates) or "" if gates else ""
+    asked = re.sub(r"\bno\s+decision[ -]check", "", gates_text, flags=re.I)
+    if re.search(r"decision[ -]check", asked, re.I):
+        problems.append("## Gates: no PR gets a decision check; a docs PR gets CI and a signed review, then the owner's yes")
     return problems
 
 

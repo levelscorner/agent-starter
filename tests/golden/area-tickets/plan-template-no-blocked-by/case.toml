@@ -1,0 +1,3 @@
+# A docs repo's ticket template that dropped Pocock's "## Blocked by": no ticket is planned until it is back.
+script = "area-tickets/tickets.py"
+args = ["plan", "breakdown.json", "--root", "../../fixture-docs", "--template", "ticket.md", "--stdout"]

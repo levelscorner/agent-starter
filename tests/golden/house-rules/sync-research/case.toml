@@ -1,0 +1,4 @@
+# "sync karo" on a point that needs looking up first: a research note, its PR, its summary on the issue.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../fixture-docs", "--area", "backend/generation-queue", "--issue-json", "{case}/../sort/issue.json", "--kind", "research", "--said", "\"find out how a Python worker can fail a job that stops moving\""]

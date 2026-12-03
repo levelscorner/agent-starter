@@ -1,0 +1,4 @@
+# "sync karo" on a lasting why: a comment on the talk issue.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../fixture-docs", "--area", "backend/generation-queue", "--issue-json", "{case}/../sort/issue.json", "--kind", "why", "--said", "\"the timeout counts from the last progress tick, so a slow job that still moves never fails\""]

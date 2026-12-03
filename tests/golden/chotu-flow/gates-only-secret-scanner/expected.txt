@@ -1,6 +1,6 @@
 pr: #66 code, head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 - breaker rounds: present (round 1 clean at this head)
-- Claude review: present (Claude Code (s), as reviewer)
+- Claude review: present (Claude Code (s), head aaaaaaa, approve)
 - proof run: present (sandbox, head aaaaaaa, pass)
 - areas line: present (areas: none)
 - CI: MISSING (missing golden)

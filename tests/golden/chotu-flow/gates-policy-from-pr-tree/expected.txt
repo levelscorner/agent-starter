@@ -1,6 +1,6 @@
 pr: #99 code, head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 - breaker rounds: MISSING (no breaker round yet; post a break request on the PR)
-- Claude review: MISSING (no Breaker: or Reviewer: comment from a Claude agent)
+- Claude review: MISSING (no "Reviewer: <Claude agent> (<session>) · head <sha>" comment (the code-review skill); it comes in addition to the breaker rounds, and a breaker round never counts as it)
 - proof run: MISSING (no "Proof run: sandbox · head <sha> · pass" comment)
 - areas line: present (areas: none)
 - CI: MISSING (no CI checks ran)

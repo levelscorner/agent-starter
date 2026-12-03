@@ -1,0 +1,3 @@
+# A spec whose Gates still ask for a decision check: refused, since no PR gets one (the owner's ruling, 1 Dec 2026).
+script = "area-spec/spec.py"
+args = ["check", "body.md", "--root", "../../fixture-docs"]

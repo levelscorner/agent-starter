@@ -42,7 +42,8 @@ done
 for s in i-have-adhd antislop antislop-code antislop-copywriting antislop-human \
          antislop-layoutmobile antislop-ui karpathy-coding emil-design-eng break-ui find-skills \
          agent-starter-onboard agent-starter-status web-quality \
-         chotu-flow log-talk record-decision area-spec area-tickets; do
+         chotu-flow log-talk record-decision area-spec area-tickets \
+         build-ticket ship-fold issue-handoff docs-librarian; do
   [ -d "skills/$s" ] || fail "missing skill folder skills/$s"
 done
 for d in skills/*/; do
@@ -105,7 +106,9 @@ if [ "${SKIP_SYNC:-0}" != "1" ] && [ -d node_modules/rulesync ]; then
            .codex/AGENTS.md .agents/skills/antislop/SKILL.md .grok/AGENTS.md .grok/skills/karpathy-coding/SKILL.md \
            .cursor/skills/find-skills/SKILL.md .hermes/skills/break-ui/SKILL.md \
            .claude/skills/chotu-flow/flow.py .agents/skills/log-talk/talk.py .grok/skills/record-decision/ruling.py \
-           .cursor/skills/area-spec/spec.py .hermes/skills/area-tickets/tickets.py .hermes/skills/chotu-flow/config.example.toml; do
+           .cursor/skills/area-spec/spec.py .hermes/skills/area-tickets/tickets.py .hermes/skills/chotu-flow/config.example.toml \
+           .claude/skills/build-ticket/build.py .agents/skills/ship-fold/ship.py .grok/skills/issue-handoff/handoff.py \
+           .cursor/skills/docs-librarian/librarian.py; do
     [ -e "$home/$p" ] || fail "rulesync did not write ~/$p"
   done
   # The flow skills' scripts run from the synced copy and find their sibling skills there.

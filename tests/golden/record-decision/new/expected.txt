@@ -19,6 +19,11 @@ confirmed: false
 
 - "make it two months free on yearly"
 
+## Links
+
+- [#12](https://github.com/example-org/docs/issues/12)
+- RUL-01
+
 ## Replaces
 
 RUL-01 (one free month)

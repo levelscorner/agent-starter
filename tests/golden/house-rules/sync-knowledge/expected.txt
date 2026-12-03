@@ -1,0 +1,9 @@
+guard: example-org/docs, so the chotu flow applies
+bucket: knowledge (3, lasting knowledge)
+duplicate check: not found in areas/backend/generation-queue/README.md or [#41](https://github.com/example-org/docs/issues/41)
+route: knowledge
+issue: [#41](https://github.com/example-org/docs/issues/41), the talk's issue
+write: a comment on the issue: the comment line, the words as said in quotes, then why they last in one line
+then: the log line with --area backend/generation-queue --bucket knowledge
+report: knowledge · [#41](https://github.com/example-org/docs/issues/41#issuecomment-<id>)
+exit: 0

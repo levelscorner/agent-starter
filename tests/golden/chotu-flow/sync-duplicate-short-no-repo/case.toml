@@ -1,0 +1,4 @@
+# #<n> with no repos.docs in flow.toml: refused with the reason, not read as a path.
+script = "chotu-flow/flow.py"
+origin = "https://github.com/example-org/docs.git"
+args = ["sync", "--root", "{case}/../../house-rules/sync-duplicate/docs", "--area", "backend/generation-queue", "--kind", "number", "--said", "\"let's keep 3 videos at once per user on every plan\"", "--duplicate", "#41"]
